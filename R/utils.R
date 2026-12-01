@@ -623,10 +623,13 @@ determine_select_valid <- function(args, select = NULL) {
 #'
 #' @param ... construct `dims` arguments, from rows/cols vectors or objects that
 #'   can be coerced to data frame. `x`, `rows`, `cols`, `from_row`, `from_col`, `from_dims`
-#'   `row_names`, `col_names`, and `selection` are accepted. `selection` is a logical
-#'   matrix or data frame (e.g. `df < 4`). The `dims` of all `TRUE` cells are returned,
-#'   positioned relative to `from_row` / `from_col`, `col_names` and `row_names`.
-#'   If `x` is supplied as well, it must have the same dimensions as `selection`.
+#'   `row_names`, `col_names`, and `selection` are accepted.
+#'
+#'   `selection` is a logical vector, matrix, array or data frame (e.g. `df < 4`).
+#'   A vector is treated as a single column and an array is flattened like
+#'   `as.data.frame()` does. The `dims` of all `TRUE` cells are returned, positioned
+#'   relative to `from_row` / `from_col`, `col_names` and `row_names`. If `x` is
+#'   supplied as well, it must have the same dimensions as `selection`.
 #'   `selection` can not be combined with `rows`, `cols` or `select`.
 #' @param select A string, one of the followings.
 #'    it improves the selection of various parts of `x`
@@ -703,7 +706,7 @@ determine_select_valid <- function(args, select = NULL) {
 #' df <- mtcars[14:19, ]
 #' wb_dims(x = df, selection = df < 4)
 #' wb_dims(selection = df < 4, col_names = FALSE, from_row = 2)
-wb_dims <-function(..., select = NULL) {
+wb_dims <- function(..., select = NULL) {
   args <- list(...)
   len <- length(args)
 
@@ -883,14 +886,33 @@ wb_dims <-function(..., select = NULL) {
       stop("Can't supply `select`, `rows` or `cols` together with `selection`.", call. = FALSE)
     }
 
-    if (is.data.frame(sel)) sel <- as.matrix(sel)
-
-    if (!is.logical(sel) || length(dim(sel)) != 2L) {
-      stop("`selection` must be a logical matrix or data.frame.", call. = FALSE)
+    if (is.data.frame(sel)) {
+      sel <- as.matrix(sel)
+    } else if (is.logical(sel)) {
+      # same shape as as.data.frame() gives for x: vectors are a single column,
+      # arrays are flattened to a matrix with dim(x)[1] rows
+      sel_dim <- dim(sel)
+      sel <- unclass(sel)
+      sel <- if (length(sel_dim) < 2L) {
+        matrix(sel, ncol = 1L)
+      } else {
+        matrix(sel, nrow = sel_dim[1L], ncol = prod(sel_dim[-1L]))
+      }
     }
 
-    if (!is.null(args$x) && !identical(dim(sel), dim(as.matrix(args$x)))) {
-      stop("`selection` must have the same dimensions as `x`.", call. = FALSE)
+    if (!is.logical(sel) || length(dim(sel)) != 2L) {
+      stop("`selection` must be a logical vector, matrix, array or data.frame.", call. = FALSE)
+    }
+
+    if (!is.null(args$x)) {
+      x_dim <- dim(as.data.frame(args$x, stringsAsFactors = FALSE))
+      if (!identical(dim(sel), x_dim)) {
+        stop(
+          "`selection` must have the same dimensions as `x` (", x_dim[1L], " x ", x_dim[2L], ")",
+          ", but it is ", nrow(sel), " x ", ncol(sel), ".",
+          call. = FALSE
+        )
+      }
     }
 
     if (length(args$fix) > 1L) {
