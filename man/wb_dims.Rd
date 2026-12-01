@@ -9,7 +9,11 @@ wb_dims(..., select = NULL)
 \arguments{
 \item{...}{construct \code{dims} arguments, from rows/cols vectors or objects that
 can be coerced to data frame. \code{x}, \code{rows}, \code{cols}, \code{from_row}, \code{from_col}, \code{from_dims}
-\code{row_names}, and \code{col_names} are accepted.}
+\code{row_names}, \code{col_names}, and \code{selection} are accepted. \code{selection} is a logical
+matrix or data frame (e.g. \code{df < 4}). The \code{dims} of all \code{TRUE} cells are returned,
+positioned relative to \code{from_row} / \code{from_col}, \code{col_names} and \code{row_names}.
+If \code{x} is supplied as well, it must have the same dimensions as \code{selection}.
+\code{selection} can not be combined with \code{rows}, \code{cols} or \code{select}.}
 
 \item{select}{A string, one of the followings.
 it improves the selection of various parts of \code{x}
@@ -162,4 +166,9 @@ wb_dims(x = mtcars, fix = "all") # $A$1:$K$33
 wb_dims(x = mtcars, fix = "row") # A$1:K$33
 wb_dims(x = mtcars, fix = "col") # $A1:$K33
 wb_dims(x = mtcars, fix = c("col", "row")) # $A1:K$33
+
+# select cells by a condition
+df <- mtcars[14:19, ]
+wb_dims(x = df, selection = df < 4)
+wb_dims(selection = df < 4, col_names = FALSE, from_row = 2)
 }

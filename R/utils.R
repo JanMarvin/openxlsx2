@@ -623,7 +623,11 @@ determine_select_valid <- function(args, select = NULL) {
 #'
 #' @param ... construct `dims` arguments, from rows/cols vectors or objects that
 #'   can be coerced to data frame. `x`, `rows`, `cols`, `from_row`, `from_col`, `from_dims`
-#'   `row_names`, and `col_names` are accepted.
+#'   `row_names`, `col_names`, and `selection` are accepted. `selection` is a logical
+#'   matrix or data frame (e.g. `df < 4`). The `dims` of all `TRUE` cells are returned,
+#'   positioned relative to `from_row` / `from_col`, `col_names` and `row_names`.
+#'   If `x` is supplied as well, it must have the same dimensions as `selection`.
+#'   `selection` can not be combined with `rows`, `cols` or `select`.
 #' @param select A string, one of the followings.
 #'    it improves the selection of various parts of `x`
 #'    One of "x", "data", "col_names", or "row_names".
@@ -694,7 +698,12 @@ determine_select_valid <- function(args, select = NULL) {
 #' wb_dims(x = mtcars, fix = "row") # A$1:K$33
 #' wb_dims(x = mtcars, fix = "col") # $A1:$K33
 #' wb_dims(x = mtcars, fix = c("col", "row")) # $A1:K$33
-wb_dims <- function(..., select = NULL) {
+#'
+#' # select cells by a condition
+#' df <- mtcars[14:19, ]
+#' wb_dims(x = df, selection = df < 4)
+#' wb_dims(selection = df < 4, col_names = FALSE, from_row = 2)
+wb_dims <-function(..., select = NULL) {
   args <- list(...)
   len <- length(args)
 
@@ -705,7 +714,7 @@ wb_dims <- function(..., select = NULL) {
   # nams cannot be NULL now
   nams <- names(args) %||% rep("", len)
   valid_arg_nams <- c("x", "rows", "cols", "from_row", "from_col", "from_dims", "row_names", "col_names",
-                      "left", "right", "above", "below", "select", "fix")
+                      "left", "right", "above", "below", "select", "selection", "fix")
   any_args_named <- any(nzchar(nams))
   # unused, but can be used, if we need to check if any, but not all
   # Check if valid args were provided if any argument is named.
@@ -867,13 +876,52 @@ wb_dims <- function(..., select = NULL) {
     stop("can only be one direction")
   }
 
+  sel <- args$selection
+
+  if (!is.null(sel)) {
+    if (!is.null(select) || !is.null(rows_arg) || !is.null(cols_arg)) {
+      stop("Can't supply `select`, `rows` or `cols` together with `selection`.", call. = FALSE)
+    }
+
+    if (is.data.frame(sel)) sel <- as.matrix(sel)
+
+    if (!is.logical(sel) || length(dim(sel)) != 2L) {
+      stop("`selection` must be a logical matrix or data.frame.", call. = FALSE)
+    }
+
+    if (!is.null(args$x) && !identical(dim(sel), dim(as.matrix(args$x)))) {
+      stop("`selection` must have the same dimensions as `x`.", call. = FALSE)
+    }
+
+    if (length(args$fix) > 1L) {
+      stop("`fix` must be of length one if `selection` is supplied.", call. = FALSE)
+    }
+
+    x_named <- inherits(args$x, "data.frame") || inherits(args$x, "matrix")
+    sel_cnms <- args$col_names %||% x_named
+    sel_rnms <- args$row_names %||% FALSE
+
+    if (!(is.logical(sel_cnms) && length(sel_cnms) == 1L && !is.na(sel_cnms)) ||
+        !(is.logical(sel_rnms) && length(sel_rnms) == 1L && !is.na(sel_rnms))) {
+      stop("`col_names` and `row_names` must be TRUE or FALSE.", call. = FALSE)
+    }
+  }
+
   # default is column names and no row names
   cnms <- args$col_names %||% 1
   rnms <- args$row_names %||% 0
 
+  if (!is.null(sel)) {
+    cnms <- sel_cnms
+    rnms <- sel_rnms
+  }
+
   # NCOL(NULL)/NROW(NULL) could work as well, but the behavior might have
   # changed recently.
-  if (!is.null(args$x)) {
+  if (!is.null(sel)) {
+    width_x  <- ncol(sel) + rnms
+    height_x <- nrow(sel) + cnms
+  } else if (!is.null(args$x)) {
     width_x  <- NCOL(args$x) + rnms
     height_x <- NROW(args$x) + cnms
   } else {
@@ -913,6 +961,34 @@ wb_dims <- function(..., select = NULL) {
       warning("rows cannot be above of row 1 (integer position 1). resetting", call. = FALSE)
     }
     frow <- 1L
+  }
+
+  if (!is.null(sel)) {
+    idx <- which(sel, arr.ind = TRUE)
+
+    if (nrow(idx) == 0L) {
+      stop("`selection` does not select any cell.", call. = FALSE)
+    }
+
+    sel_row <- idx[, 1L] + (frow - 1L) + as.integer(sel_cnms)
+    sel_col <- idx[, 2L] + (fcol - 1L) + as.integer(sel_rnms)
+
+    if (max(sel_row) > 1048576L || max(sel_col) > 16384L) {
+      stop("`selection` exceeds the valid range of a worksheet.", call. = FALSE)
+    }
+
+    sel_fix <- if (is.null(args$fix)) "none" else match.arg(args$fix, c("all", "col", "row", "none"))
+    sel_cl  <- int2col(sel_col)
+
+    dims <- switch(
+      sel_fix,
+      all  = paste0("$", sel_cl, "$", sel_row),
+      col  = paste0("$", sel_cl, sel_row),
+      row  = paste0(sel_cl, "$", sel_row),
+      none = paste0(sel_cl, sel_row)
+    )
+
+    return(paste0(dims, collapse = ","))
   }
 
   # After this point, all unnamed problems are solved ;)

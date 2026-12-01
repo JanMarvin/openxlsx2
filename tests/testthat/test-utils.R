@@ -1051,3 +1051,94 @@ test_that("dims helpers handle empty and infinite input", {
   expect_error(dims_to_row_col_fill("Inf:-Inf"), "dims are inf:-inf")
   expect_equal(copy(1:2), 1:2)
 })
+
+test_that("wb_dims() selection works", {
+  ref <- function(sel, frow = 1L, fcol = 1L, cn = 0L, rn = 0L, fix = "none") {
+    idx <- which(sel, arr.ind = TRUE)
+    cl <- int2col(idx[, 2] + fcol - 1L + rn)
+    rw <- idx[, 1] + frow - 1L + cn
+    out <- switch(fix,
+      none = paste0(cl, rw),
+      all  = paste0("$", cl, "$", rw),
+      col  = paste0("$", cl, rw),
+      row  = paste0(cl, "$", rw)
+    )
+    paste0(out, collapse = ",")
+  }
+
+  df <- mtcars[14:19, ]
+  sel <- df < 4
+
+  expect_equal(wb_dims(selection = sel), ref(sel))
+  expect_equal(wb_dims(selection = sel, col_names = FALSE), ref(sel))
+  expect_equal(wb_dims(selection = sel, col_names = TRUE), ref(sel, cn = 1L))
+  expect_equal(wb_dims(x = df, selection = sel), ref(sel, cn = 1L))
+  expect_equal(wb_dims(x = df, selection = sel, col_names = FALSE), ref(sel))
+  expect_equal(wb_dims(x = df, selection = sel, row_names = TRUE), ref(sel, cn = 1L, rn = 1L))
+  expect_equal(wb_dims(x = df, selection = sel, from_row = 4, from_col = 3), ref(sel, 4L, 3L, 1L))
+  expect_equal(wb_dims(x = df, selection = sel, from_col = "C", from_row = "4"), ref(sel, 4L, 3L, 1L))
+  expect_equal(wb_dims(x = df, selection = sel, from_dims = "C4"), ref(sel, 4L, 3L, 1L))
+  expect_equal(wb_dims(selection = sel, from_dims = "C4"), ref(sel, 4L, 3L))
+  expect_equal(wb_dims(x = df, selection = as.data.frame(sel)), ref(sel, cn = 1L))
+  expect_equal(wb_dims(x = as.matrix(df), selection = sel), ref(sel, cn = 1L))
+
+  expect_equal(wb_dims(x = df, selection = sel, right = 2), ref(sel, 1L, 3L, 1L))
+  expect_equal(wb_dims(x = df, selection = sel, below = 2), ref(sel, 3L, 1L, 1L))
+  expect_equal(wb_dims(selection = sel, from_col = 20, left = 1, col_names = FALSE), ref(sel, 1L, 20L - 1L - ncol(sel) + 1L))
+  expect_equal(wb_dims(selection = sel, from_row = 20, above = 1, col_names = FALSE), ref(sel, 20L - 1L - nrow(sel) + 1L, 1L))
+  expect_equal(wb_dims(x = df, selection = sel, from_col = 20, left = 1), ref(sel, 1L, 20L - 1L - ncol(sel) + 1L, 1L))
+  expect_equal(wb_dims(x = df, selection = sel, from_row = 30, above = 1), ref(sel, 30L - 1L - (nrow(sel) + 1L) + 1L, 1L, 1L))
+
+  for (fx in c("all", "col", "row", "none")) {
+    expect_equal(wb_dims(selection = sel, fix = fx), ref(sel, fix = fx))
+  }
+  expect_error(wb_dims(selection = sel, fix = c("col", "row")), "length one")
+  expect_error(wb_dims(selection = sel, fix = "bad"))
+
+  m <- matrix(c(TRUE, FALSE, FALSE, TRUE), 2, 2)
+  expect_equal(wb_dims(selection = m), "A1,B2")
+  expect_equal(wb_dims(selection = m, row_names = TRUE), "B1,C2")
+  expect_equal(wb_dims(selection = matrix(TRUE, 1, 1)), "A1")
+  expect_equal(wb_dims(selection = matrix(c(FALSE, TRUE, NA, FALSE), 2, 2)), "A2")
+  expect_equal(wb_dims(selection = matrix(TRUE, 1, 1), from_col = 16384, from_row = 1048576), "XFD1048576")
+
+  set.seed(1)
+  for (i in 1:25) {
+    nr <- sample(1:15, 1)
+    nc <- sample(1:15, 1)
+    r <- matrix(runif(nr * nc) > 0.5, nr, nc)
+    r[sample(length(r), 1)] <- TRUE
+    fr <- sample(1:50, 1)
+    fc <- sample(1:50, 1)
+    expect_equal(wb_dims(selection = r, from_row = fr, from_col = fc), ref(r, fr, fc))
+    expect_equal(
+      wb_dims(x = as.data.frame(r), selection = r, from_row = fr, from_col = fc),
+      ref(r, fr, fc, cn = 1L)
+    )
+  }
+
+  big <- matrix(TRUE, 300, 100)
+  expect_equal(wb_dims(selection = big), ref(big))
+
+  wb <- wb_workbook()$add_worksheet()$add_data(x = df, col_names = FALSE)
+  wb$add_fill(dims = wb_dims(selection = sel, col_names = FALSE), color = wb_color("yellow"))
+  filled <- wb_to_df(wb, col_names = FALSE, dims = "A1:K6")
+  expect_equal(dim(filled), c(6L, 11L))
+  d <- dims_to_dataframe(wb_dims(selection = sel), fill = TRUE)
+  expect_equal(nrow(d), nrow(df))
+
+  expect_error(wb_dims(selection = df), "logical matrix")
+  expect_error(wb_dims(selection = 1:3), "Supplying a single unnamed|logical matrix")
+  expect_error(wb_dims(selection = c(TRUE, FALSE)), "logical matrix")
+  expect_error(wb_dims(selection = array(TRUE, c(2, 2, 2))), "logical matrix")
+  expect_error(wb_dims(selection = df > 1e6), "does not select any cell")
+  expect_error(wb_dims(selection = matrix(NA, 2, 2)), "does not select any cell")
+  expect_error(wb_dims(selection = matrix(logical(), 0, 0)), "does not select any cell")
+  expect_error(wb_dims(x = df, selection = sel[, 1:2]), "same dimensions")
+  expect_error(wb_dims(x = df, selection = sel, cols = 1), "together with")
+  expect_error(wb_dims(x = df, selection = sel, rows = 1), "together with")
+  expect_error(wb_dims(x = df, selection = sel, select = "data"), "together with")
+  expect_error(wb_dims(selection = sel, col_names = NA), "TRUE or FALSE")
+  expect_error(wb_dims(selection = sel, from_col = 16384), "exceeds")
+  expect_error(wb_dims(selection = sel, from_row = 1048576), "exceeds")
+})
