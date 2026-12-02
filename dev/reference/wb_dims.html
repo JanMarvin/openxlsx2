@@ -82,7 +82,13 @@ All parameters are numeric unless stated otherwise.</p>
 <dl><dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>construct <code>dims</code> arguments, from rows/cols vectors or objects that
 can be coerced to data frame. <code>x</code>, <code>rows</code>, <code>cols</code>, <code>from_row</code>, <code>from_col</code>, <code>from_dims</code>
-<code>row_names</code>, and <code>col_names</code> are accepted.</p></dd>
+<code>row_names</code>, <code>col_names</code>, and <code>selection</code> are accepted.</p>
+<p><code>selection</code> is a logical vector, matrix, array or data frame (e.g. <code>df &lt; 4</code>).
+A vector is treated as a single column and an array is flattened like
+<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> does. The <code>dims</code> of all <code>TRUE</code> cells are returned, positioned
+relative to <code>from_row</code> / <code>from_col</code>, <code>col_names</code> and <code>row_names</code>. If <code>x</code> is
+supplied as well, it must have the same dimensions as <code>selection</code>.
+<code>selection</code> can not be combined with <code>rows</code>, <code>cols</code> or <code>select</code>.</p></dd>
 
 
 <dt id="arg-select">select<a class="anchor" aria-label="anchor" href="#arg-select"></a></dt>
@@ -237,6 +243,13 @@ performed seamlessly.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "$A1:$K33"</span>
 <span class="r-in"><span><span class="fu">wb_dims</span><span class="op">(</span>x <span class="op">=</span> <span class="va">mtcars</span>, fix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"col"</span>, <span class="st">"row"</span><span class="op">)</span><span class="op">)</span> <span class="co"># $A1:K$33</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "$A1:K$33"</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># select cells by a condition</span></span></span>
+<span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="va">mtcars</span><span class="op">[</span><span class="fl">14</span><span class="op">:</span><span class="fl">19</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu">wb_dims</span><span class="op">(</span>x <span class="op">=</span> <span class="va">df</span>, selection <span class="op">=</span> <span class="va">df</span> <span class="op">&lt;</span> <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "E2,E3,E4,E5,F2,F6,F7,H2,H3,H4,H5,H6,H7,I2,I3,I4,I5,I6,I7,J2,J3,J4,J5,K2,K6,K7"</span>
+<span class="r-in"><span><span class="fu">wb_dims</span><span class="op">(</span>selection <span class="op">=</span> <span class="va">df</span> <span class="op">&lt;</span> <span class="fl">4</span>, col_names <span class="op">=</span> <span class="cn">FALSE</span>, from_row <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "E2,E3,E4,E5,F2,F6,F7,H2,H3,H4,H5,H6,H7,I2,I3,I4,I5,I6,I7,J2,J3,J4,J5,K2,K6,K7"</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
