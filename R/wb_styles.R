@@ -1743,6 +1743,10 @@ get_numfmt_style <- function(wb, cc) {
   )
   styles$style_id <- names(uni_styles)
 
+  if (is.null(styles$numFmtId) || is.null(styles$applyNumberFormat)) {
+    return(cc)
+  }
+
   # in an xlsx file created by LibreOffice there were duplicates in
   # numFmtId for some reason
   sel <- !duplicated(styles[c("numFmtId", "style_id")]) & styles$applyNumberFormat %in% c("1", "true")
@@ -1772,6 +1776,9 @@ get_numfmt_style <- function(wb, cc) {
   # This prevents errors if idx contains NAs
   matches <- !is.na(idx)
   cc$num_fmt[matches] <- styles$formatCode[idx[matches]]
+
+  # General (numFmtId 0) and ids without a format code have no format to apply
+  cc$num_fmt[is.na(cc$num_fmt)] <- ""
 
   cc
 }
