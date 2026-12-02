@@ -1863,3 +1863,21 @@ test_that("add_cell_style sets all xf attributes", {
   got <- wb$styles_mgr$styles$cellXfs[length(wb$styles_mgr$styles$cellXfs)]
   expect_equal(got, exp)
 })
+
+test_that("apply_numfmts works with the general number format and without numFmtId", {
+  for (nf in list(0, NULL)) {
+    wb <- wb_workbook()$add_worksheet("S")$add_data(x = data.frame(x = 1:3, y = 2 * (1:3)))
+    wb$styles_mgr$add(create_font(b = TRUE), "header")
+    args <- list(font_id = wb$styles_mgr$get_font_id("header"))
+    if (!is.null(nf)) args$num_fmt_id <- nf
+    wb$styles_mgr$add(do.call(create_cell_style, args), "header")
+    wb$set_cell_style(style = "header", sheet = "S", dims = "A1:B1")
+
+    exp <- wb_to_df(wb, col_names = FALSE)
+    expect_silent(got <- wb_to_df(wb, col_names = FALSE, apply_numfmts = TRUE))
+    expect_equal(as.character(unlist(got)), as.character(unlist(exp)))
+
+    expect_silent(wb$set_col_widths("S", cols = 1:2, widths = "auto"))
+    expect_match(wb$worksheets[[1]]$cols_attr, "customWidth", fixed = TRUE)
+  }
+})
