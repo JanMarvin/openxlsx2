@@ -21,15 +21,15 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/JanMarvin/openxlsx2/blob/v1.31/inst/CITATION)
+[`inst/CITATION`](https://github.com/JanMarvin/openxlsx2/blob/main/inst/CITATION)
 
 (2026). openxlsx2: Read, Write and Edit 'xlsx' Files. R package version
-1.31. URL https://github.com/JanMarvin/openxlsx2.
+1.32. URL https://github.com/JanMarvin/openxlsx2.
 
     @Manual{,
       title = {openxlsx2: Read, Write and Edit 'xlsx' Files},
       year = {2026},
-      note = {R package version 1.31},
+      note = {R package version 1.32},
       url = {https://janmarvin.github.io/openxlsx2/},
     }
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">openxlsx2</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.31</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,9 +44,40 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/JanMarvin/openxlsx2/blob/v1.31/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/JanMarvin/openxlsx2/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.32" id="openxlsx2-132">openxlsx2 1.32<a class="anchor" aria-label="anchor" href="#openxlsx2-132"></a></h2>
+<div class="section level3">
+<h3 id="fixes-1-32">Fixes<a class="anchor" aria-label="anchor" href="#fixes-1-32"></a></h3>
+<ul><li>Speedup <code><a href="../reference/wb_add_border.html">wb_add_border()</a></code>. <a href="https://github.com/JanMarvin/openxlsx2/pull/1728" class="external-link">#1728</a>
+</li>
+<li>Speedup for <code><a href="../reference/wb_add_comment.html">wb_add_comment()</a></code>. <a href="https://github.com/JanMarvin/openxlsx2/pull/1731" class="external-link">#1731</a>
+</li>
+<li>
+<code>wb_merge_cells(..., solve = TRUE)</code> failed if the new range was inside the rows of an existing merged range. <a href="https://github.com/JanMarvin/openxlsx2/pull/1735" class="external-link">#1735</a>
+</li>
+<li>
+<code><a href="../reference/col_widths-wb.html">wb_remove_col_widths()</a></code> was not functional at all. <a href="https://github.com/JanMarvin/openxlsx2/pull/1735" class="external-link">#1735</a>
+</li>
+<li>Behavior of <code><a href="../reference/wb_to_df.html">wb_to_df()</a></code> with <code>start_row</code> or <code>start_col</code> in regions without data has been aligned. <a href="https://github.com/JanMarvin/openxlsx2/pull/1735" class="external-link">#1735</a>
+</li>
+<li>
+<code><a href="../reference/wb_dims.html">wb_dims()</a></code> now has a selection argument. <a href="https://github.com/JanMarvin/openxlsx2/pull/1742" class="external-link">#1742</a>
+</li>
+</ul></div>
+<div class="section level3">
+<h3 id="internal-changes-1-32">Internal Changes<a class="anchor" aria-label="anchor" href="#internal-changes-1-32"></a></h3>
+<ul><li>Instead of importing <code>stringi</code>, a set of shims was added. <a href="https://github.com/JanMarvin/openxlsx2/pull/1734" class="external-link">#1734</a>
+</li>
+</ul></div>
+<div class="section level3">
+<h3 id="breaking-changes-1-32">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-32"></a></h3>
+<ul><li>
+<code><a href="../reference/wb_dims.html">wb_dims()</a></code> errors now, if <code><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer()</a></code> is passed to either rows or cols. Previously it would have warned and returned either <code>1</code> or <code>"A"</code>.</li>
+</ul><hr></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.31" id="openxlsx2-131">openxlsx2 1.31<a class="anchor" aria-label="anchor" href="#openxlsx2-131"></a></h2><p class="text-muted">CRAN release: 2026-11-07</p>
 <div class="section level3">

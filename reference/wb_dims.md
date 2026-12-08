@@ -23,7 +23,16 @@ wb_dims(..., select = NULL)
 
   construct `dims` arguments, from rows/cols vectors or objects that can
   be coerced to data frame. `x`, `rows`, `cols`, `from_row`, `from_col`,
-  `from_dims` `row_names`, and `col_names` are accepted.
+  `from_dims` `row_names`, `col_names`, and `selection` are accepted.
+
+  `selection` is a logical vector, matrix, array or data frame (e.g.
+  `df < 4`). A vector is treated as a single column and an array is
+  flattened like
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) does.
+  The `dims` of all `TRUE` cells are returned, positioned relative to
+  `from_row` / `from_col`, `col_names` and `row_names`. If `x` is
+  supplied as well, it must have the same dimensions as `selection`.
+  `selection` can not be combined with `rows`, `cols` or `select`.
 
 - select:
 
@@ -219,4 +228,11 @@ wb_dims(x = mtcars, fix = "col") # $A1:$K33
 #> [1] "$A1:$K33"
 wb_dims(x = mtcars, fix = c("col", "row")) # $A1:K$33
 #> [1] "$A1:K$33"
+
+# select cells by a condition
+df <- mtcars[14:19, ]
+wb_dims(x = df, selection = df < 4)
+#> [1] "E2,E3,E4,E5,F2,F6,F7,H2,H3,H4,H5,H6,H7,I2,I3,I4,I5,I6,I7,J2,J3,J4,J5,K2,K6,K7"
+wb_dims(selection = df < 4, col_names = FALSE, from_row = 2)
+#> [1] "E2,E3,E4,E5,F2,F6,F7,H2,H3,H4,H5,H6,H7,I2,I3,I4,I5,I6,I7,J2,J3,J4,J5,K2,K6,K7"
 ```
