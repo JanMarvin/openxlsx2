@@ -36,8 +36,8 @@ library(openxlsx2)
 wb_to_df(file)
 ```
 
-The output is created as a data frame and contains data types date, logical, numeric and character. The function to import the file to R, `wb_to_df()` provides similar options as the `openxlsx` functions `read.xlsx()` and `readWorkbook()` and a few new functions we will go through the options. As you might have noticed, we return the column of the xlsx file as the row name of the data frame returned.
-Per default the first sheet in the workbook is imported. If you want to switch this, either provide the `sheet` parameter with the correct index or provide the sheet name.
+The output is created as a data frame and contains data types date, logical, numeric and character. The function to import the file to R, `wb_to_df()` provides similar options as the `openxlsx` functions `read.xlsx()` and `readWorkbook()` and a few new functions we will go through the options. By default, the first row supplies column names, and the first column remains a data column (`row_names = FALSE`).
+By default, the first sheet in the workbook is imported. If you want to switch this, either provide the `sheet` parameter with the correct index or provide the sheet name.
 
 ### `col_names` - first row as column name
 In the previous example the first imported row was used as column name for the data frame. This is the default behavior, but not always wanted or expected. Therefore this behavior can be disabled by the user.
@@ -75,49 +75,49 @@ wb_to_df(file, dims = wb_dims(rows = 2:5, cols = 1:3), col_names = FALSE)
 ```
 
 ### `cols` - read selected columns
-If you do not want to read a specific cell, but a cell range you can use the column attribute. This attribute takes a numeric vector as argument
+To read selected columns, use `cols` with a numeric vector or spreadsheet column letters and ranges, as in the example below.
 ```{r}
 # read selected cols
 wb_to_df(file, cols = c("A:B", "G"))
 ```
 
 ### `rows` - read selected rows
-The same goes with rows. You can select them using numeric vectors
+You can select rows using numeric vectors. Negative row or column indices exclude the corresponding rows or columns.
 ```{r}
 # read selected rows
 wb_to_df(file, rows = c(2, 4, 6))
 ```
 
 ### `convert` - convert input to guessed type
-In xml exists no difference between value types. All values are per default characters. To provide these as numerics, logicals or dates, `openxlsx2` and every other software dealing with xlsx files has to make assumptions about the cell type. This is especially tricky due to the notion of worksheets. Unlike in a data frame, a worksheet can have a wild mix of all types of data. Even though the conversion process from character to date or numeric is rather solid, sometimes the user might want to see the data without any conversion applied. This might be useful in cases where something unexpected happened or the import created warnings. In such a case you can look at the raw input data. If you want to disable date detection as well, please see the entry above.
+Spreadsheet XML stores cell values together with type and formatting information. `openxlsx2` uses this information to infer appropriate R column types, such as numeric, logical or date. This is especially tricky due to the notion of worksheets. Unlike in a data frame, a worksheet can have a wild mix of all types of data. Even though the conversion process from character to date or numeric is rather solid, sometimes the user might want to see the data without any conversion applied. This might be useful in cases where something unexpected happened or the import created warnings. In such a case you can look at the raw input data. If you want to disable date detection as well, please see the entry above.
 ```{r}
-# convert characters to numerics and date (logical too?)
+# disable automatic column type conversion
 wb_to_df(file, convert = FALSE)
 ```
 
 ### `skip_empty_rows` - remove empty rows
-Even though `openxlsx2` imports everything as requested, sometimes it might be helpful to remove empty lines from the data. These might be either left empty intentionally or empty because they are were formatted, but the cell value was removed afterwards. This was added mostly for backward compatibility, but the default has been changed to `FALSE`. The behavior has changed a bit as well. Previously empty cells were removed prior to the conversion to R data frames, now they are removed after the conversion and are removed only if they are completely empty
+Set `skip_empty_rows = TRUE` to remove rows containing only missing values. This can be useful for intentionally blank rows or rows with formatting but no data. The default is `FALSE`, which retains these rows within the selected range.
 ```{r}
 # erase empty rows from dataset
 tail(wb_to_df(file, sheet = 1, skip_empty_rows = TRUE))
 ```
 
 ### `skip_empty_cols` - remove empty columns
-The same for columns
+Set `skip_empty_cols = TRUE` to remove columns containing only missing values. The default is `FALSE`.
 ```{r}
 # erase empty cols from dataset
 wb_to_df(file, skip_empty_cols = TRUE)
 ```
 
 ### `row_names` - keep rownames from input
-Sometimes the data source might provide rownames as well. In such a case you can tell `openxlsx2` to treat the first column as rowname
+If the data source includes row names, set `row_names = TRUE` to use the first column of the selected range as row names.
 ```{r}
-# convert first row to rownames
+# use the first column as row names
 wb_to_df(file, sheet = 2, dims = "C6:G9", row_names = TRUE)
 ```
 
 ### `types` - convert column to specific type
-If the user know better than the software what type to expect in a worksheet, this can be provided via types. This parameter takes a named numeric. `0` is character, `1` is numeric and `2` is date
+To override automatic type inference, supply a named numeric or character vector to `types`. Supported numeric codes and their corresponding character names are `0` (`character`), `1` (`numeric`), `2` (`Date`), `3` (`POSIXct`), `4` (`logical`), `5` (`hms`) and `6` (`formula`).
 ```{r}
 # define type of the data.frame
 wb_to_df(file, cols = c(2, 5), types = c("Var1" = 0, "Var3" = 1))
@@ -131,7 +131,7 @@ wb_to_df(file, start_row = 5, col_names = FALSE)
 ```
 
 ### `na` - define missing values
-There is the "#N/A" string, but often the user will be faced with custom missing values and other values we are not interested. Such strings can be passed as character vector via `na`
+By default, `"#N/A"` is treated as missing. You can specify other missing-value markers using a character vector or a named list, for example `na = list(strings = "", numbers = -99)`.
 ```{r}
 # na strings
 wb_to_df(file, na = "")
