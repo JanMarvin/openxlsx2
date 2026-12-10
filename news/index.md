@@ -1,5 +1,9 @@
 # Changelog
 
+## openxlsx2 (development version)
+
+------------------------------------------------------------------------
+
 ## openxlsx2 1.32
 
 CRAN release: 2026-12-08
