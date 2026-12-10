@@ -21,7 +21,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/JanMarvin/openxlsx2/blob/v1.32/inst/CITATION)
+[`inst/CITATION`](https://github.com/JanMarvin/openxlsx2/blob/main/inst/CITATION)
 
 (2026). openxlsx2: Read, Write and Edit 'xlsx' Files. R package version
 1.32. URL https://github.com/JanMarvin/openxlsx2.
@@ -55,6 +55,7 @@ Source:
     Gregory Warnes
     Henrik Seidel
     iagogv
+    James Hayes
     Jan Marvin Garbuszus
     Jean-Marie Pivette
     Jiří Moravec

@@ -2,6 +2,8 @@
 
 ## openxlsx2 1.32
 
+CRAN release: 2026-12-08
+
 ### Fixes
 
 - Speedup
