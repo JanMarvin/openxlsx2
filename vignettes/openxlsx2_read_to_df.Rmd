@@ -53,6 +53,35 @@ The creators of the openxml standard are well known for mistakenly treating some
 wb_to_df(file, detect_dates = FALSE)
 ```
 
+If you disable date detection, keep track of the workbook's date system before
+comparing the raw values. The
+[1900 date-system workbook](https://spreadsheettoapp.ai/examples/delivery-dates-1900.xlsx)
+and the
+[1904 date-system workbook](https://spreadsheettoapp.ai/examples/delivery-dates-1904.xlsx)
+record the same three fictional deliveries. Save both files in your working
+directory to compare their imported dates with their stored numbers.
+
+```{r, eval = FALSE}
+files <- c("delivery-dates-1900.xlsx", "delivery-dates-1904.xlsx")
+dates <- lapply(files, function(path) wb_to_df(path)[["Due date"]])
+serials <- lapply(files, function(path) {
+  wb_to_df(path, detect_dates = FALSE)[["Due date"]]
+})
+
+dates[[1]]
+# [1] "2027-02-01" "2027-01-02" NA
+dates[[2]]
+# [1] "2027-02-01" "2027-01-02" NA
+serials[[1]]
+# [1] 46419 46389    NA
+serials[[2]]
+# [1] 44957 44927    NA
+```
+
+With date detection enabled, both imports give the same two calendar dates
+and one missing value. The nonmissing raw serials differ by 1,462 days. Keep
+the converted dates when combining rows across the two workbooks.
+
 ### `show_formula` - show formulas instead of results
 Sometimes things might feel off. This can be because the openxml files are not updating formula results in the sheets unless they are opened in software that provides such functionality as certain tabular calculation software. Therefore the user might be interested in the underlying functions to see what is going on in the sheet. Using `show_formula` this is possible
 ```{r}
