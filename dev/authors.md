@@ -24,12 +24,12 @@ Source:
 [`inst/CITATION`](https://github.com/JanMarvin/openxlsx2/blob/main/inst/CITATION)
 
 (2026). openxlsx2: Read, Write and Edit 'xlsx' Files. R package version
-1.31.0.9000. URL https://github.com/JanMarvin/openxlsx2.
+1.32.0.9000. URL https://github.com/JanMarvin/openxlsx2.
 
     @Manual{,
       title = {openxlsx2: Read, Write and Edit 'xlsx' Files},
       year = {2026},
-      note = {R package version 1.31.0.9000},
+      note = {R package version 1.32.0.9000},
       url = {https://janmarvin.github.io/openxlsx2/},
     }
 
@@ -55,6 +55,7 @@ Source:
     Gregory Warnes
     Henrik Seidel
     iagogv
+    James Hayes
     Jan Marvin Garbuszus
     Jean-Marie Pivette
     Jiří Moravec

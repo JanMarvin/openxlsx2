@@ -2,6 +2,12 @@
 
 ## openxlsx2 (development version)
 
+------------------------------------------------------------------------
+
+## openxlsx2 1.32
+
+CRAN release: 2026-12-08
+
 ### Fixes
 
 - Speedup
@@ -20,6 +26,9 @@
   [`wb_to_df()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_to_df.md)
   with `start_row` or `start_col` in regions without data has been
   aligned. [\#1735](https://github.com/JanMarvin/openxlsx2/pull/1735)
+- [`wb_dims()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_dims.md)
+  now has a selection argument.
+  [\#1742](https://github.com/JanMarvin/openxlsx2/pull/1742)
 
 ### Internal Changes
 
