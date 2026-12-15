@@ -50,7 +50,7 @@ convert_datetime <- function(x, origin = "1900-01-01", tz = "UTC") {
 #' @rdname convert_date
 #' @export
 convert_hms <- function(x) {
-  if (isNamespaceLoaded("hms")) {
+  if (isNamespaceLoaded("hms") || isNamespaceLoaded("hmslite")) {
     x <- convert_datetime(x, origin = "1970-01-01", tz = "UTC")
     class(x) <- c("hms", "difftime")
   } else {
