@@ -21,7 +21,7 @@ jobs:
         config:
           - {os: macos-latest,   r: 'release'}
           - {os: windows-latest, r: 'release'}
-          - {os: windows-latest, r: '4.1'}
+          - {os: windows-latest, r: '4.1', cran: 'https://oldcran.github.io/4.1'}
           - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,  r: 'release', openxlsx2_testthat_fullrun: true}
           - {os: ubuntu-latest,  r: 'oldrel-1'}
@@ -40,6 +40,8 @@ jobs:
         with:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
+          use-public-rspm: ${{ matrix.config.r != '4.1' }}
+          cran: ${{ matrix.config.cran }}
 
       # isatty() in R 4.1 on Windows can read past a buffer when stdout is a pipe, as in
       # parallel testthat workers, and crash them (R bug 19104)
@@ -48,27 +50,10 @@ jobs:
         shell: bash
         run: echo "TESTTHAT_PARALLEL=FALSE" >> "$GITHUB_ENV"
 
-      - name: Use CRAN archive binaries only
-        if: matrix.config.r == '4.1'
-        shell: Rscript {0}
-        run: |
-          cat('options(repos = c(CRAN = "https://cran-archive.r-project.org"))\n',
-              file = file.path(R.home("etc"), "Rprofile.site"), append = TRUE)
-
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: |
-            any::rcmdcheck
-            ${{ (matrix.config.r == '4.1') && 'rvg=?source' || '' }}
+          extra-packages: any::rcmdcheck
           needs: check
-
-      - name: Restore the default repositories for the check
-        if: matrix.config.r == '4.1'
-        shell: Rscript {0}
-        run: |
-          f <- file.path(R.home("etc"), "Rprofile.site")
-          x <- readLines(f)
-          writeLines(x[!grepl("cran-archive.r-project.org", x, fixed = TRUE)], f)
 
       - uses: r-lib/actions/check-r-package@v2
         with:
