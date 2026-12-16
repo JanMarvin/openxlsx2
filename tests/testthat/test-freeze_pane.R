@@ -149,9 +149,9 @@ test_that("Unfreeze Panes", {
   on.exit(unlink(temp), add = TRUE)
   wb_u3$save(temp)
 
-  sheet1_con <- unz(temp, "xl/worksheets/sheet1.xml")
-  sheet1_xml <- paste(readLines(sheet1_con, warn = FALSE), collapse = "")
-  close(sheet1_con)
+  sheet_dir <- temp_dir("sheet")
+  on.exit(unlink(sheet_dir, recursive = TRUE), add = TRUE)
+  sheet1_xml <- read_xml(unzip(temp, files = "xl/worksheets/sheet1.xml", exdir = sheet_dir), pointer = FALSE)
   expect_length(xml_node(sheet1_xml, "worksheet", "sheetViews", "sheetView"), 1L)
   expect_false(grepl("<pane", sheet1_xml, fixed = TRUE))
   expect_false(grepl("pane=", sheet1_xml, fixed = TRUE))
