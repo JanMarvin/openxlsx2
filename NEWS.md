@@ -1,5 +1,9 @@
 # openxlsx2 (development version)
 
+## New features
+
+* Add `wb_unfreeze_pane()` and `wbWorkbook$unfreeze_pane()` to remove frozen panes from a worksheet (Part of [#1010](https://github.com/JanMarvin/openxlsx2/issues/1010), @greglum).
+
 
 ***************************************************************************
 
