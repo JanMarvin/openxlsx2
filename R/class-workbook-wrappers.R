@@ -1332,8 +1332,8 @@ wb_clone_worksheet <- function(wb, old = current_sheet(), new = next_sheet(), fr
 #' is achieved by defining a "split" point, where all content above or to the
 #' left of the designated active region remains fixed.
 #'
-#' `wb_unfreeze_pane()` removes frozen panes and pane-scoped selections while
-#' preserving split panes and other `<sheetView>` settings.
+#' `wb_unfreeze_pane()` removes frozen panes and keeps the active cell and
+#' selected range. Split panes and other `<sheetView>` settings are preserved.
 #'
 #' @details
 #' The function operates by calculating `xSplit` and `ySplit` values based on

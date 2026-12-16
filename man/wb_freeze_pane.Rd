@@ -44,7 +44,8 @@ rows or columns visible while scrolling through other parts of the data. This
 is achieved by defining a "split" point, where all content above or to the
 left of the designated active region remains fixed.
 
-\code{wb_unfreeze_pane()} removes frozen panes and pane-scoped selections while preserving split panes and other \verb{<sheetView>} settings.
+\code{wb_unfreeze_pane()} removes frozen panes and keeps the active cell and
+selected range. Split panes and other \verb{<sheetView>} settings are preserved.
 }
 \details{
 The function operates by calculating \code{xSplit} and \code{ySplit} values based on

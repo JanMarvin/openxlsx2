@@ -337,14 +337,22 @@ unfreeze_sheet_view_xml <- function(sv) {
   }
 
   if (!length(xml_node(sv, "sheetView", "pane"))) {
+    active <- pane_attrs[[1L]]["activePane"]
     for (tag in c("selection", "pivotSelection")) {
       nodes <- xml_node(sv, "sheetView", tag)
       if (length(nodes)) {
-        drop_node <- vapply(
-          xml_attr(nodes, tag),
-          function(a) "pane" %in% names(a),
-          logical(1)
-        )
+        attrs <- xml_attr(nodes, tag)
+        drop_node <- vapply(attrs, function(a) "pane" %in% names(a), logical(1))
+        if (tag == "selection" && !is.na(active)) {
+          # Keep the active pane's selection in place, ahead of any extensions.
+          selected <- vapply(attrs, function(a) {
+            isTRUE(a["pane"] == active) && all(c("activeCell", "sqref") %in% names(a))
+          }, logical(1))
+          if (any(selected)) {
+            drop_node <- !selected
+            sv <- xml_attr_mod(sv, c(pane = ""), path = c("sheetView", "selection"))
+          }
+        }
         for (idx in rev(which(drop_node))) {
           sv <- xml_rm_child(sv, xml_child = tag, which = idx)
         }

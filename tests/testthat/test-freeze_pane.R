@@ -175,7 +175,8 @@ test_that("Unfreeze Panes on loaded workbook preserves non-pane settings and spl
   wb$worksheets[[1]]$freezePane <- paste0(
     "<pane ySplit=\"2\" xSplit=\"1\" topLeftCell=\"B3\" activePane=\"bottomRight\" state=\"frozen\"/>",
     "<selection activeCell=\"A1\" sqref=\"A1\"/>",
-    "<selection pane=\"bottomRight\" activeCell=\"B3\" sqref=\"B3\"/>",
+    "<selection pane=\"bottomRight\" activeCell=\"B5\" sqref=\"B5:C6\"/>",
+    "<selection pane=\"topRight\" activeCell=\"D1\" sqref=\"D1\"/>",
     "<extLst><ext uri=\"{00000000-0000-0000-0000-000000000000}\"/></extLst>"
   )
   wb$freeze_pane("StillFrozen", first_row = TRUE)
@@ -194,11 +195,11 @@ test_that("Unfreeze Panes on loaded workbook preserves non-pane settings and spl
   wb_loaded$unfreeze_pane("Frozen")
   wb_loaded$unfreeze_pane("Split")
 
-  # Sheet 1 keeps sheetViews attributes, ordinary selection, and extLst; drops frozen pane and pane selection
+  # The active pane selection replaces A1 and loses only its pane reference.
   expect_identical(wb_loaded$worksheets[[1]]$sheetViews, sheet1_views_before)
   expect_equal(
     wb_loaded$worksheets[[1]]$freezePane,
-    "<selection activeCell=\"A1\" sqref=\"A1\"/><extLst><ext uri=\"{00000000-0000-0000-0000-000000000000}\"/></extLst>"
+    "<selection activeCell=\"B5\" sqref=\"B5:C6\"/><extLst><ext uri=\"{00000000-0000-0000-0000-000000000000}\"/></extLst>"
   )
   # Sheet 2 remains frozen
   expect_equal(
@@ -218,7 +219,7 @@ test_that("Unfreeze Panes on loaded workbook preserves non-pane settings and spl
   expect_identical(wb_after$worksheets[[1]]$sheetViews, sheet1_views_before)
   expect_equal(
     wb_after$worksheets[[1]]$freezePane,
-    "<selection activeCell=\"A1\" sqref=\"A1\"/><extLst><ext uri=\"{00000000-0000-0000-0000-000000000000}\"/></extLst>"
+    "<selection activeCell=\"B5\" sqref=\"B5:C6\"/><extLst><ext uri=\"{00000000-0000-0000-0000-000000000000}\"/></extLst>"
   )
   expect_equal(
     wb_after$worksheets[[2]]$freezePane,
@@ -254,7 +255,7 @@ test_that("Unfreeze Panes handles loaded worksheets with multiple sheetViews", {
     '<sheetViews><sheetView workbookViewId="0" showGridLines="0" tabSelected="1" zoomScale="85">',
     '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>',
     '<selection activeCell="C3" sqref="C3"/>',
-    '<selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView>',
+    '<selection pane="bottomLeft"/></sheetView>',
     '<sheetView workbookViewId="1" zoomScale="110"><pane xSplit="1000" activePane="topRight" state="split"/>',
     '<selection pane="topRight" activeCell="B1" sqref="B1"/></sheetView></sheetViews>'
   )
