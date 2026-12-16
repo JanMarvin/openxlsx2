@@ -88,7 +88,8 @@ vector, unless specified otherwise.
   [`wb_get_thread()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_thread.md)
   : Add threaded comments to a cell in a worksheet
 - [`wb_freeze_pane()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_freeze_pane.md)
-  : Freeze panes of a worksheet
+  [`wb_unfreeze_pane()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_freeze_pane.md)
+  : Freeze or unfreeze panes of a worksheet
 - [`wb_merge_cells()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_merge_cells.md)
   [`wb_unmerge_cells()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_merge_cells.md)
   : Merge cells within a worksheet

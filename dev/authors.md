@@ -51,6 +51,7 @@ Source:
     Evan Cortens
     Felix Ventura de Oliveira
     Florian Weimer
+    Greg Lum
     Gregory Fiumara
     Gregory Warnes
     Henrik Seidel

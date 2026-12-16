@@ -386,6 +386,8 @@ rather than `?wbWorkbook`).
 
 - [`wbWorkbook$freeze_pane()`](#method-wbWorkbook-freeze_pane)
 
+- [`wbWorkbook$unfreeze_pane()`](#method-wbWorkbook-unfreeze_pane)
+
 - [`wbWorkbook$add_comment()`](#method-wbWorkbook-add_comment)
 
 - [`wbWorkbook$get_comment()`](#method-wbWorkbook-get_comment)
@@ -2672,6 +2674,26 @@ Set freeze panes for a sheet
 - `...`:
 
   additional arguments
+
+#### Returns
+
+The `wbWorkbook` object, invisibly
+
+------------------------------------------------------------------------
+
+### `wbWorkbook$unfreeze_pane()`
+
+Remove freeze panes from a sheet
+
+#### Usage
+
+    wbWorkbook$unfreeze_pane(sheet = current_sheet())
+
+#### Arguments
+
+- `sheet`:
+
+  The name or index of the worksheet
 
 #### Returns
 

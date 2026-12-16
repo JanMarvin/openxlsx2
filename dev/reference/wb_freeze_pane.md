@@ -1,9 +1,13 @@
-# Freeze panes of a worksheet
+# Freeze or unfreeze panes of a worksheet
 
 The `wb_freeze_pane()` function locks a specific area of a worksheet to
 keep rows or columns visible while scrolling through other parts of the
 data. This is achieved by defining a "split" point, where all content
 above or to the left of the designated active region remains fixed.
+
+`wb_unfreeze_pane()` removes frozen panes and keeps the active cell and
+selected range. Split panes and other `<sheetView>` settings are
+preserved.
 
 ## Usage
 
@@ -17,6 +21,8 @@ wb_freeze_pane(
   first_col = FALSE,
   ...
 )
+
+wb_unfreeze_pane(wb, sheet = current_sheet())
 ```
 
 ## Arguments
@@ -53,6 +59,12 @@ wb_freeze_pane(
 - ...:
 
   Additional arguments for internal case standardization.
+
+## Value
+
+The
+[wbWorkbook](https://janmarvin.github.io/openxlsx2/dev/reference/wbWorkbook.md)
+object, invisibly.
 
 ## Details
 
@@ -139,4 +151,5 @@ wb$freeze_pane("Sheet 1", first_active_row = 5, first_active_col = 3)
 wb$freeze_pane("Sheet 2", first_col = TRUE) ## shortcut to first_active_col = 2
 wb$freeze_pane(3, first_row = TRUE) ## shortcut to first_active_row = 2
 wb$freeze_pane(4, first_active_row = 1, first_active_col = "D")
+wb$unfreeze_pane("Sheet 1")
 ```
