@@ -337,15 +337,17 @@ unfreeze_sheet_view_xml <- function(sv) {
   }
 
   if (!length(xml_node(sv, "sheetView", "pane"))) {
-    sels <- xml_node(sv, "sheetView", "selection")
-    if (length(sels)) {
-      drop_sel <- vapply(
-        xml_attr(sels, "selection"),
-        function(a) "pane" %in% names(a),
-        logical(1)
-      )
-      for (idx in rev(which(drop_sel))) {
-        sv <- xml_rm_child(sv, xml_child = "selection", which = idx)
+    for (tag in c("selection", "pivotSelection")) {
+      nodes <- xml_node(sv, "sheetView", tag)
+      if (length(nodes)) {
+        drop_node <- vapply(
+          xml_attr(nodes, tag),
+          function(a) "pane" %in% names(a),
+          logical(1)
+        )
+        for (idx in rev(which(drop_node))) {
+          sv <- xml_rm_child(sv, xml_child = tag, which = idx)
+        }
       }
     }
   }

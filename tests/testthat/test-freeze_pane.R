@@ -225,11 +225,20 @@ test_that("Unfreeze Panes on loaded workbook preserves non-pane settings and spl
     "<pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/>"
   )
 
-  # Also verify frozenSplit is removed and default current_sheet() works
+  # Also verify frozenSplit and pane-scoped pivotSelection are removed,
+  # while ordinary pivotSelection without a pane attribute is preserved
   wb_fs <- wb_workbook()$add_worksheet("FS")
-  wb_fs$worksheets[[1]]$freezePane <- "<pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozenSplit\"/><selection pane=\"bottomLeft\"/>"
+  wb_fs$worksheets[[1]]$freezePane <- paste0(
+    '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozenSplit"/>',
+    '<selection pane="bottomLeft"/>',
+    '<pivotSelection pane="bottomLeft" showHeader="1" axis="axisRow"/>',
+    '<pivotSelection showHeader="1" axis="axisCol"/>'
+  )
   wb_fs$unfreeze_pane()
-  expect_identical(wb_fs$worksheets[[1]]$freezePane, character())
+  expect_equal(
+    wb_fs$worksheets[[1]]$freezePane,
+    '<pivotSelection showHeader="1" axis="axisCol"/>'
+  )
 })
 
 test_that("Unfreeze Panes handles loaded worksheets with multiple sheetViews", {
