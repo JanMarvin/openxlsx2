@@ -6574,6 +6574,16 @@ wbWorkbook <- R6::R6Class(
       invisible(self)
     },
 
+    #' @description Remove freeze panes from a sheet
+    #' @return The `wbWorkbook` object, invisibly
+    unfreeze_pane = function(sheet = current_sheet()) {
+      for (s in private$get_sheet_index(sheet)) {
+        if (is.na(s) || s < 1L || isTRUE(self$is_chartsheet[s])) next
+        wb_unfreeze_worksheet_pane(self$worksheets[[s]])
+      }
+      invisible(self)
+    },
+
     ## comment ----
 
     #' @description Add comment

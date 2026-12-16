@@ -260,7 +260,6 @@ wbWorksheet <- R6::R6Class(
       if (length(self$freezePane)) {
         if (length(xml_node(sheetViews, "sheetViews", "sheetView")) == 1) {
           # get sheetView node and append freezePane
-          # TODO Can we unfreeze a pane? It should be possible to simply null freezePane
           sheetViews <- xml_add_child(sheetViews, xml_child = self$freezePane, level = "sheetView")
         } else {
           message("Sheet contains multiple sheetViews. Could not freeze pane") #nocov

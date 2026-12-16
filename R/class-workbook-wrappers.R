@@ -1324,13 +1324,16 @@ wb_clone_worksheet <- function(wb, old = current_sheet(), new = next_sheet(), fr
 
 # worksheets --------------------------------------------------------------
 
-#' Freeze panes of a worksheet
+#' Freeze or unfreeze panes of a worksheet
 #'
 #' @description
 #' The `wb_freeze_pane()` function locks a specific area of a worksheet to keep
 #' rows or columns visible while scrolling through other parts of the data. This
 #' is achieved by defining a "split" point, where all content above or to the
 #' left of the designated active region remains fixed.
+#'
+#' `wb_unfreeze_pane()` removes frozen panes and keeps the active cell and
+#' selected range. Split panes and other `<sheetView>` settings are preserved.
 #'
 #' @details
 #' The function operates by calculating `xSplit` and `ySplit` values based on
@@ -1360,6 +1363,7 @@ wb_clone_worksheet <- function(wb, old = current_sheet(), new = next_sheet(), fr
 #' @param first_row Logical; if `TRUE`, freezes the first row of the worksheet.
 #' @param first_col Logical; if `TRUE`, freezes the first column of the worksheet.
 #' @param ... Additional arguments for internal case standardization.
+#' @return The [wbWorkbook] object, invisibly.
 #'
 #' @section Notes:
 #' * If `first_active_row` and `first_active_col` are both set to 1, or if all
@@ -1381,6 +1385,7 @@ wb_clone_worksheet <- function(wb, old = current_sheet(), new = next_sheet(), fr
 #' wb$freeze_pane("Sheet 2", first_col = TRUE) ## shortcut to first_active_col = 2
 #' wb$freeze_pane(3, first_row = TRUE) ## shortcut to first_active_row = 2
 #' wb$freeze_pane(4, first_active_row = 1, first_active_col = "D")
+#' wb$unfreeze_pane("Sheet 1")
 #'
 #' @family workbook wrappers
 #' @family worksheet content functions
@@ -1402,6 +1407,13 @@ wb_freeze_pane <- function(
     first_row        = first_row,
     first_col        = first_col
   )
+}
+
+#' @export
+#' @rdname wb_freeze_pane
+wb_unfreeze_pane <- function(wb, sheet = current_sheet()) {
+  assert_workbook(wb)
+  wb$clone(deep = TRUE)$unfreeze_pane(sheet = sheet)
 }
 
 
