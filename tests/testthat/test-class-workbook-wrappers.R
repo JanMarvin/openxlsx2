@@ -91,7 +91,10 @@ test_that("wb_unfreeze_pane() is a wrapper", {
 test_that("wb_clone_worksheet() is a wrapper", {
   wb <- wbWorkbook$new()$add_worksheet("sheet")
   expect_wrapper("clone_worksheet", wb = wb, params = list(old = "sheet", new = "new"))
-  from <- wb_workbook()$add_worksheet("from")$add_fill(dims = "A1", color = wb_color("yellow"))
+  from <- wb_workbook()$add_worksheet("from")$add_fill(dims = "A1", color = wb_color("yellow"))$add_worksheet()
+  # `from` keeps its current sheet
+  wb_clone_worksheet(wb, old = "from", new = "new", from = from)
+  expect_equal(from$.__enclos_env__$private$current_sheet, 2L)
   expect_wrapper("clone_worksheet", wb = wb, params = list(old = "from", new = "new", from = from))
 })
 

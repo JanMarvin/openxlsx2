@@ -1319,6 +1319,7 @@ wb_add_worksheet <- function(
 #'
 wb_clone_worksheet <- function(wb, old = current_sheet(), new = next_sheet(), from = NULL) {
   assert_workbook(wb)
+  if (!is.null(from)) from <- from$clone()
   wb$clone(deep = TRUE)$clone_worksheet(old = old, new = new, from = from)
 }
 
