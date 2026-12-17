@@ -2206,7 +2206,7 @@ apply_numfmt <- function(value, format_code) {
     # --- Value Processing ---
     # format each distinct value once, columns often repeat values.
     # unique() does not tell -0 from 0, so use 0 for both
-    if (is.double(v_subset)) v_subset[v_subset %in% 0] <- 0
+    if (is.numeric(v_subset)) v_subset[v_subset %in% 0] <- 0
     v_unique <- unique(v_subset)
     res_unique <- vapply(v_unique, function(v) {
       if (is.na(v)) return(NA_character_)
