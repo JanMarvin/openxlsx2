@@ -142,6 +142,29 @@ test_that("hyperlinks work", {
 
 })
 
+test_that("remove_hyperlink() keeps the other hyperlinks", {
+  wb <- wb_workbook()$add_worksheet()$add_worksheet()$
+    add_data(x = c("a", "b", "c"), dims = "B1", col_names = FALSE)$
+    add_hyperlink(dims = "B1:B3", target = "https://example.com")
+  hls <- wb$worksheets[[2]]$hyperlinks
+
+  # dims without a hyperlink change nothing
+  wb$remove_hyperlink(dims = "D1")
+  expect_equal(wb$worksheets[[2]]$hyperlinks, hls)
+
+  wb$remove_hyperlink(dims = "B2")
+  expect_equal(wb$worksheets[[2]]$hyperlinks, hls[-2])
+
+  # the hyperlink font is reset on the removed cell only
+  font_id <- function(dims) {
+    s <- as.integer(wb$get_cell_style(dims = dims))
+    xml_attr(wb$styles_mgr$styles$cellXfs[s + 1L], "xf")[[1]][["fontId"]]
+  }
+  expect_equal(font_id("B2"), "0")
+  expect_false(font_id("B1") == "0")
+  expect_equal(wb$get_cell_style(sheet = 2, dims = "A1"), c(A1 = ""))
+})
+
 test_that("dont bail on phone number in hyperlink target", {
   temp_file <- openxlsx2::temp_xlsx()
   on.exit(unlink(temp_file, recursive = TRUE), add = TRUE)
