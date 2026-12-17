@@ -143,21 +143,22 @@ test_that("hyperlinks work", {
 })
 
 test_that("remove_hyperlink() keeps the other hyperlinks", {
-  wb <- wb_workbook()$add_worksheet()$add_worksheet()$
+  wb <- wb_workbook()$add_worksheet()$
     add_data(x = c("a", "b", "c"), dims = "B1", col_names = FALSE)$
-    add_hyperlink(dims = "B1:B3", target = "https://example.com")
-  hls <- wb$worksheets[[2]]$hyperlinks
+    add_hyperlink(dims = "B1:B3", target = "https://example.com")$
+    add_worksheet()
+  hls <- wb$worksheets[[1]]$hyperlinks
 
   # dims without a hyperlink change nothing
-  wb$remove_hyperlink(dims = "D1")
-  expect_equal(wb$worksheets[[2]]$hyperlinks, hls)
+  wb$remove_hyperlink(sheet = 1, dims = "D1")
+  expect_equal(wb$worksheets[[1]]$hyperlinks, hls)
 
-  wb$remove_hyperlink(dims = "B2")
-  expect_equal(wb$worksheets[[2]]$hyperlinks, hls[-2])
+  wb$remove_hyperlink(sheet = 1, dims = "B2")
+  expect_equal(wb$worksheets[[1]]$hyperlinks, hls[-2])
 
   # the hyperlink font is reset on the removed cell only
   font_id <- function(dims) {
-    s <- as.integer(wb$get_cell_style(dims = dims))
+    s <- as.integer(wb$get_cell_style(sheet = 1, dims = dims))
     xml_attr(wb$styles_mgr$styles$cellXfs[s + 1L], "xf")[[1]][["fontId"]]
   }
   expect_equal(font_id("B2"), "0")
