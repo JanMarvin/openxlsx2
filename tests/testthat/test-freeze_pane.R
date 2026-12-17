@@ -170,6 +170,22 @@ test_that("Freeze Panes keeps the active selection and other sheetView children"
   )
 })
 
+test_that("Freeze Panes accepts rows beyond the column limit", {
+  wb <- wb_workbook()$add_worksheet()$freeze_pane(first_active_row = 20000)
+  expect_equal(
+    wb$worksheets[[1]]$freezePane,
+    '<pane ySplit="19999" topLeftCell="A20000" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/>'
+  )
+  expect_error(
+    wb_workbook()$add_worksheet()$freeze_pane(first_active_row = "C"),
+    "first_active_row"
+  )
+  expect_error(
+    wb_workbook()$add_worksheet()$freeze_pane(first_active_row = 2.5),
+    "first_active_row"
+  )
+})
+
 test_that("Unfreeze Panes", {
   # first_row, first_col, and combined active row/col
   wb <- wb_workbook()$
