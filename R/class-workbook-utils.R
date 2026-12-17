@@ -385,8 +385,8 @@ unfreeze_sheet_view_xml <- function(sv) {
 #' Merge a new frozen pane into a worksheet's freezePane vector
 #'
 #' Replaces any existing `<pane>` and pane-scoped selections. The active
-#' selection is kept and moved to the new active pane if its active cell is in
-#' the scrollable area. The range is kept as it is. Unscoped `<pivotSelection>` and `<extLst>` are kept.
+#' selection is kept and moved to the new active pane. Unscoped
+#' `<pivotSelection>` and `<extLst>` are kept.
 #' @param fp Character vector stored in `wbWorksheet$freezePane`
 #' @param pane_node The new `<pane>` node, optionally followed by a `<selection>`
 #' @return Updated character vector
@@ -398,26 +398,19 @@ freeze_pane_xml <- function(fp, pane_node) {
   pane <- xml_node(new, "sheetView", "pane")
   selection <- xml_node(new, "sheetView", "selection")
   new_attr <- xml_attr(pane, "pane")[[1]]
-  top_left <- new_attr[["topLeftCell"]]
 
   sv <- xml_node_create("sheetView", xml_children = fp)
   old_pane <- xml_node(sv, "sheetView", "pane")
   old_active <- if (length(old_pane)) xml_attr(old_pane, "pane")[[1]]["activePane"] else NA
   if (is.na(old_active)) old_active <- "topLeft"
 
-  # keep the active cell and range if they stay in the scrollable pane
   sels <- xml_attr(xml_node(sv, "sheetView", "selection"), "selection")
   sel_panes <- vapply(sels, function(a) if (is.na(a["pane"])) "topLeft" else a[["pane"]], "")
   a <- sels[sel_panes == old_active]
   if (length(a) && !is.na(a[[1]]["activeCell"])) {
     a <- a[[1]]
-    row <- function(x) as.integer(gsub("\\D", "", x))
-    col <- function(x) col2int(gsub("[^A-Za-z]", "", x))
-    cell <- a[["activeCell"]]
-    if (row(cell) >= row(top_left) && col(cell) >= col(top_left)) {
-      a <- c(pane = new_attr[["activePane"]], a[names(a) != "pane"])
-      selection <- xml_node_create("selection", xml_attributes = a)
-    }
+    a <- c(pane = new_attr[["activePane"]], a[names(a) != "pane"])
+    selection <- xml_node_create("selection", xml_attributes = a)
   }
 
   keep <- character()

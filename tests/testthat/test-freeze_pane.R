@@ -147,13 +147,15 @@ test_that("Freeze Panes keeps the active selection and other sheetView children"
     )
   }
 
-  # A selection in the frozen area is not moved into the scrollable pane
   wb <- wb_workbook()$add_worksheet()
-  wb$worksheets[[1]]$freezePane <- '<selection activeCell="A1" sqref="A1"/>'
-  wb$freeze_pane(first_active_row = 3, first_active_col = 3)
+  wb$worksheets[[1]]$freezePane <- paste0(
+    '<pane ySplit="10" topLeftCell="A11" activePane="bottomLeft" state="frozen"/>',
+    '<selection pane="bottomLeft" activeCell="B5" sqref="B5"/>'
+  )
+  wb$freeze_pane(first_active_row = 11)
   expect_equal(
     wb$worksheets[[1]]$freezePane,
-    '<pane ySplit="2" xSplit="2" topLeftCell="C3" activePane="bottomRight" state="frozen"/><selection pane="bottomRight"/>'
+    '<pane ySplit="10" topLeftCell="A11" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="B5" sqref="B5"/>'
   )
 
   # Save and reload keeps the selection

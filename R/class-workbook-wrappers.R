@@ -1370,8 +1370,7 @@ wb_clone_worksheet <- function(wb, old = current_sheet(), new = next_sheet(), fr
 #'     arguments are omitted, the function returns the workbook unchanged as
 #'     there is no region to freeze.
 #' * This function overwrites any existing pane configuration for the
-#'     specified worksheet. The selected range is kept if its active cell is
-#'     in the scrollable pane.
+#'     specified worksheet. The active cell and selected range are kept.
 #'
 #' @examples
 #' wb <- wb_workbook()

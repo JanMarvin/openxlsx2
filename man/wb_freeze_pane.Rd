@@ -72,8 +72,7 @@ correct cursor behavior within the spreadsheet software.
 arguments are omitted, the function returns the workbook unchanged as
 there is no region to freeze.
 \item This function overwrites any existing pane configuration for the
-specified worksheet. The selected range is kept if its active cell is
-in the scrollable pane.
+specified worksheet. The active cell and selected range are kept.
 }
 }
 

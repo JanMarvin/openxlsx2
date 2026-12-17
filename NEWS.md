@@ -7,8 +7,8 @@
 
 ## Fixes
 
-* `wb_freeze_pane()` now keeps the active cell and selected range of a loaded worksheet when they are in the scrollable pane. Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>` are kept as well. (@greglum)
-* `wb_freeze_pane()` checked `first_active_row` against the column limit, so rows above 16384 failed with "Column exceeds valid range". It now accepts rows up to 1048576. (@greglum)
+* `wb_freeze_pane()` now keeps the active cell and selected range of a loaded worksheet. Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>` are kept as well. ([#1752](https://github.com/JanMarvin/openxlsx2/pull/1752), @greglum)
+* `wb_freeze_pane()` checked `first_active_row` against the column limit, so rows above 16384 failed with "Column exceeds valid range". It now accepts rows up to 1048576. ([#1752](https://github.com/JanMarvin/openxlsx2/pull/1752), @greglum)
 
 ***************************************************************************
 
