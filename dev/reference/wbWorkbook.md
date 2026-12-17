@@ -2693,7 +2693,7 @@ Remove freeze panes from a sheet
 
 - `sheet`:
 
-  The name or index of the worksheet
+  The name of the sheet
 
 #### Returns
 

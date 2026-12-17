@@ -94,7 +94,7 @@ software.
   as there is no region to freeze.
 
 - This function overwrites any existing pane configuration for the
-  specified worksheet.
+  specified worksheet. The active cell and selected range are kept.
 
 ## See also
 

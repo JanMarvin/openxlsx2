@@ -52,6 +52,13 @@
 <div class="section level3">
 <h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
 <ul><li>Add <code><a href="../reference/wb_freeze_pane.html">wb_unfreeze_pane()</a></code> and <code>wbWorkbook$unfreeze_pane()</code> to remove frozen panes from a worksheet (Part of <a href="https://github.com/JanMarvin/openxlsx2/issues/1010" class="external-link">#1010</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/wb_freeze_pane.html">wb_freeze_pane()</a></code> now keeps the active cell and selected range of a loaded worksheet. Other <code>&lt;sheetView&gt;</code> children such as <code>&lt;pivotSelection&gt;</code> and <code>&lt;extLst&gt;</code> are kept as well. (<a href="https://github.com/JanMarvin/openxlsx2/pull/1752" class="external-link">#1752</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>)</li>
+<li>
+<code><a href="../reference/wb_freeze_pane.html">wb_freeze_pane()</a></code> checked <code>first_active_row</code> against the column limit, so rows above 16384 failed with “Column exceeds valid range”. It now accepts rows up to 1048576. (<a href="https://github.com/JanMarvin/openxlsx2/pull/1752" class="external-link">#1752</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>)</li>
 </ul><hr></div>
 </div>
     <div class="section level2">
