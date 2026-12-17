@@ -72,7 +72,7 @@ correct cursor behavior within the spreadsheet software.
 arguments are omitted, the function returns the workbook unchanged as
 there is no region to freeze.
 \item This function overwrites any existing pane configuration for the
-specified worksheet.
+specified worksheet. The active cell and selected range are kept.
 }
 }
 

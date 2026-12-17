@@ -1874,7 +1874,7 @@ are repeated across length of \code{cols}}
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{sheet}}{The name or index of the worksheet}
+      \item{\code{sheet}}{The name of the sheet}
     }
     \if{html}{\out{</div>}}
   }

@@ -106,6 +106,88 @@ test_that("Freeze Panes", {
 
 })
 
+test_that("Freeze Panes keeps the active selection and other sheetView children", {
+  ext <- '<extLst><ext uri="{00000000-0000-0000-0000-000000000000}"/></extLst>'
+
+  # Unfrozen sheet as written by spreadsheet software
+  wb <- wb_workbook()$add_worksheet()
+  wb$worksheets[[1]]$freezePane <- paste0(
+    '<selection activeCell="B5" sqref="B5:C6"/>',
+    '<pivotSelection showHeader="1" axis="axisRow"><pivotArea/></pivotSelection>',
+    ext
+  )
+  wb$freeze_pane(first_row = TRUE)
+  expect_equal(
+    wb$worksheets[[1]]$freezePane,
+    paste0(
+      '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>',
+      '<selection pane="bottomLeft" activeCell="B5" sqref="B5:C6"/>',
+      '<pivotSelection showHeader="1" axis="axisRow"><pivotArea/></pivotSelection>',
+      ext
+    )
+  )
+
+  # Re-freezing moves the active selection and drops the old pane and its
+  # pane-scoped nodes, for frozen and split panes alike
+  for (state in c("frozen", "split")) {
+    wb <- wb_workbook()$add_worksheet()
+    wb$worksheets[[1]]$freezePane <- paste0(
+      '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="', state, '"/>',
+      '<selection activeCell="B1" sqref="B1"/>',
+      '<selection pane="bottomLeft" activeCell="D7" sqref="D7"/>',
+      '<pivotSelection pane="bottomLeft" showHeader="1" axis="axisRow"><pivotArea/></pivotSelection>'
+    )
+    wb$freeze_pane(first_active_row = 3, first_active_col = 3)
+    expect_equal(
+      wb$worksheets[[1]]$freezePane,
+      paste0(
+        '<pane ySplit="2" xSplit="2" topLeftCell="C3" activePane="bottomRight" state="frozen"/>',
+        '<selection pane="bottomRight" activeCell="D7" sqref="D7"/>'
+      )
+    )
+  }
+
+  wb <- wb_workbook()$add_worksheet()
+  wb$worksheets[[1]]$freezePane <- paste0(
+    '<pane ySplit="10" topLeftCell="A11" activePane="bottomLeft" state="frozen"/>',
+    '<selection pane="bottomLeft" activeCell="B5" sqref="B5"/>'
+  )
+  wb$freeze_pane(first_active_row = 11)
+  expect_equal(
+    wb$worksheets[[1]]$freezePane,
+    '<pane ySplit="10" topLeftCell="A11" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="B5" sqref="B5"/>'
+  )
+
+  # Save and reload keeps the selection
+  temp <- temp_xlsx()
+  on.exit(unlink(temp), add = TRUE)
+  wb <- wb_workbook()$add_worksheet()
+  wb$worksheets[[1]]$freezePane <- '<selection activeCell="B5" sqref="B5:C6"/>'
+  wb$save(temp)
+  wb <- wb_load(temp)$freeze_pane(first_col = TRUE)
+  wb$save(temp)
+  expect_equal(
+    wb_load(temp)$worksheets[[1]]$freezePane,
+    '<pane xSplit="1" topLeftCell="B1" activePane="topRight" state="frozen"/><selection pane="topRight" activeCell="B5" sqref="B5:C6"/>'
+  )
+})
+
+test_that("Freeze Panes accepts rows beyond the column limit", {
+  wb <- wb_workbook()$add_worksheet()$freeze_pane(first_active_row = 20000)
+  expect_equal(
+    wb$worksheets[[1]]$freezePane,
+    '<pane ySplit="19999" topLeftCell="A20000" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/>'
+  )
+  expect_error(
+    wb_workbook()$add_worksheet()$freeze_pane(first_active_row = "C"),
+    "first_active_row"
+  )
+  expect_error(
+    wb_workbook()$add_worksheet()$freeze_pane(first_active_row = 2.5),
+    "first_active_row"
+  )
+})
+
 test_that("Unfreeze Panes", {
   # first_row, first_col, and combined active row/col
   wb <- wb_workbook()$

@@ -6525,9 +6525,10 @@ wbWorkbook <- R6::R6Class(
         first_active_row <- first_active_row %||% 1L
         first_active_col <- first_active_col %||% 1L
 
+        if (length(first_active_row) != 1L || !in_xml_range(first_active_row, list(1, 1048576, whole = TRUE)))
+          stop("`first_active_row` must be a whole number from 1 to 1048576")
+        first_active_row <- as.integer(first_active_row)
         # Convert to numeric if column letter given
-        # TODO is col2int() safe for non characters?
-        first_active_row <- col2int(first_active_row)
         first_active_col <- col2int(first_active_col)
       }
 
@@ -6570,7 +6571,8 @@ wbWorkbook <- R6::R6Class(
           )
         }
 
-      self$worksheets[[sheet]]$freezePane <- paneNode
+      ws <- self$worksheets[[sheet]]
+      ws$freezePane <- freeze_pane_xml(ws$freezePane, paneNode)
       invisible(self)
     },
 
