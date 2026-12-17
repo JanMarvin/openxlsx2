@@ -153,3 +153,14 @@ test_that("solving merges that overlap an existing merge", {
   got <- wb$worksheets[[1]]$mergeCells
   expect_equal(got, exp)
 })
+
+test_that("filling merged cells preserves dates", {
+  dates <- as.Date(c("2025-03-05", NA, NA, "2025-03-07"))
+  wb <- wb_workbook()$add_worksheet()$
+    add_data(x = data.frame(dt = dates))$
+    merge_cells(dims = "A2:A4")
+
+  got <- wb_to_df(wb, fill_merged_cells = TRUE)$dt
+  exp <- dates[c(1, 1, 1, 4)]
+  expect_equal(got, exp)
+})

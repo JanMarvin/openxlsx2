@@ -546,9 +546,18 @@ wb_to_df <- function(
 
   keep_rows <- intersect(keep_rows, rnams)
 
-  # reduce data to selected cases only
-  if (has_dims && length(keep_rows) && length(keep_cols))
-    cc <- cc[cc$row_r %in% keep_rows & cc$c_r %in% keep_cols, ]
+  mc <- if (fill_merged_cells) unlist(xml_attr(ws$mergeCells, "mergeCell"))
+  if (length(mc)) {
+    first <- sub(":.*", "", gsub("$", "", mc, fixed = TRUE))
+    anchors <- vapply(first, function(x) needed_cells(x, all = FALSE)[1], "")
+  }
+
+  # Keep the first cell of each merge even when it is outside the selection.
+  if (has_dims && length(keep_rows) && length(keep_cols)) {
+    sel <- cc$row_r %in% keep_rows & cc$c_r %in% keep_cols
+    if (length(mc)) sel <- sel | cc$r %in% anchors
+    cc <- cc[sel, ]
+  }
 
   cc$val <- rep_len(NA_character_, nrow(cc))
   cc$typ <- rep_len(NA_integer_, nrow(cc))
@@ -687,6 +696,16 @@ wb_to_df <- function(
 
   }
 
+  # convert "na_string" to missing
+  if (has_na_string) cc$typ[cc$typ == -1] <- NA_integer_
+  if (has_na_number) cc$typ[cc$typ == -2] <- NA_integer_
+
+  # Merged cells use the unformatted value and type, including for dates.
+  if (length(mc)) {
+    fill <- cc[match(anchors, cc$r), c("val", "typ")]
+    fill[which(fill$val == ""), ] <- NA
+  }
+
   if (show_hyperlinks) {
 
     if (length(ws$hyperlinks)) {
@@ -704,10 +723,6 @@ wb_to_df <- function(
     }
 
   }
-
-  # convert "na_string" to missing
-  if (has_na_string) cc$typ[cc$typ == -1] <- NA_integer_
-  if (has_na_number) cc$typ[cc$typ == -2] <- NA_integer_
 
   if (apply_numfmts) {
 
@@ -745,48 +760,18 @@ wb_to_df <- function(
   if (any(zz$val == "", na.rm = TRUE)) zz <- zz[zz$val != "", ]
   long_to_wide(z, tt, zz)
 
-  # backward compatible option. get the mergedCells dimension and fill it with
-  # the value of the first cell in the range. do the same for tt.
-  if (fill_merged_cells) {
-    mc <- ws$mergeCells
-    if (length(mc)) {
+  if (length(mc)) {
+    z_rows <- rownames(z)
+    for (i in seq_along(mc)) {
+      dms <- dims_to_dataframe(mc[i])
+      row_sel <- which(z_rows %in% rownames(dms))
+      if (!length(row_sel)) next
 
-      mc <- unlist(xml_attr(mc, "mergeCell"))
-
-      for (i in seq_along(mc)) {
-        filler <- stri_split_fixed(mc[i], pattern = ":")[[1]][1]
-
-
-        dms <- dims_to_dataframe(mc[i])
-
-        if (any(row_sel <- rownames(z) %in% rownames(dms)) &&
-            any(col_sel <- colnames(z) %in% colnames(dms))) {
-
-          # TODO there probably is a better way in not reducing cc above, so
-          # that we do not have to go through large xlsx files multiple times
-          z_fill <- wb_to_df(
-            file            = wb,
-            sheet           = sheet,
-            dims            = filler,
-            na              = list(
-              strings = na_strings,
-              numbers = na_numbers
-            ),
-            convert         = FALSE,
-            col_names       = FALSE,
-            detect_dates    = detect_dates,
-            show_formula    = show_formula,
-            keep_attributes = TRUE
-          )
-
-          tt_fill <- attr(z_fill, "tt")
-
-          z[row_sel,  col_sel] <- z_fill
-          tt[row_sel, col_sel] <- tt_fill
-        }
+      for (j in which(colnames(z) %in% colnames(dms))) {
+        z[[j]][row_sel]  <- fill$val[i]
+        tt[[j]][row_sel] <- fill$typ[i]
       }
     }
-
   }
 
   # the following two skip hidden columns and row and need a valid keep_rows and
