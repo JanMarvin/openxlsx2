@@ -5,6 +5,10 @@
 * Add `wb_unfreeze_pane()` and `wbWorkbook$unfreeze_pane()` to remove frozen panes from a worksheet (Part of [#1010](https://github.com/JanMarvin/openxlsx2/issues/1010), @greglum).
 
 
+## Fixes
+
+* `wb_freeze_pane()` now keeps the active cell and selected range of a loaded worksheet when they are in the scrollable pane. Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>` are kept as well. (@greglum)
+
 ***************************************************************************
 
 # openxlsx2 1.32

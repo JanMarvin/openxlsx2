@@ -6570,7 +6570,8 @@ wbWorkbook <- R6::R6Class(
           )
         }
 
-      self$worksheets[[sheet]]$freezePane <- paneNode
+      ws <- self$worksheets[[sheet]]
+      ws$freezePane <- freeze_pane_xml(ws$freezePane, paneNode)
       invisible(self)
     },
 
