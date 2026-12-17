@@ -7,7 +7,7 @@
 
 ## Fixes
 
-* `apply_numfmt()` formats each distinct value only once. This speeds up `wb_set_col_widths(widths = "auto")` and `write_xlsx(col_widths = "auto")` on date columns, which had become much slower since [#1501](https://github.com/JanMarvin/openxlsx2/pull/1501). `-0` is now formatted like `0` in scientific formats. (@greglum)
+* `apply_numfmt()` formats each distinct value only once. This speeds up `wb_set_col_widths(widths = "auto")` and `write_xlsx(col_widths = "auto")` on date columns, which had become much slower since [#1501](https://github.com/JanMarvin/openxlsx2/pull/1501). `-0` is now formatted like `0` in scientific formats. ([#1756](https://github.com/JanMarvin/openxlsx2/pull/1756), @greglum)
 * `wb_freeze_pane()` now keeps the active cell and selected range of a loaded worksheet. Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>` are kept as well. ([#1752](https://github.com/JanMarvin/openxlsx2/pull/1752), @greglum)
 * `wb_freeze_pane()` checked `first_active_row` against the column limit, so rows above 16384 failed with "Column exceeds valid range". It now accepts rows up to 1048576. ([#1752](https://github.com/JanMarvin/openxlsx2/pull/1752), @greglum)
 
