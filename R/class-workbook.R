@@ -4179,6 +4179,7 @@ wbWorkbook <- R6::R6Class(
       # featurePropertyBag
       if (length(self$featurePropertyBag)) {
         featurePropertyBagDir <- dir_create(xlDir, "featurePropertyBag")
+        ct <- c(ct, '<Override PartName="/xl/featurePropertyBag/featurePropertyBag.xml" ContentType="application/vnd.ms-excel.featurepropertybag+xml"/>')
 
         write_file(
           body = self$featurePropertyBag,
@@ -10397,6 +10398,94 @@ wbWorkbook <- R6::R6Class(
         )
         self$styles_mgr$add(xf_new_cellstyle, xf_new_cellstyle)
         s_id <- self$styles_mgr$get_xf_id(xf_new_cellstyle)
+        private$set_cell_style_sel(sheet, dim_sel, s_id)
+      }
+
+      invisible(self)
+    },
+
+    #' @description Add checkboxes to cells
+    #' @param sheet A worksheet
+    #' @param dims Cell range
+    #' @param value `NULL` or a logical vector. See [wb_add_checkbox()].
+    #' @return The `wbWorkbook` object, invisibly
+    add_checkbox = function(
+        sheet = current_sheet(),
+        dims  = "A1",
+        value = NULL
+    ) {
+      private$check_args(dims = "dims")
+      if (!is.null(value) && !is.logical(value)) {
+        stop("`value` must be NULL or a logical vector.", call. = FALSE)
+      }
+
+      sheet <- private$get_sheet_index(sheet)
+      sel <- private$do_cell_init(sheet, dims, return_sel = TRUE)
+
+      cc <- self$worksheets[[sheet]]$sheet_data$cc
+      if (is.null(value)) {
+        empty <- sel[!is.na(sel)]
+        empty <- empty[cc$v[empty] == "" & cc$f[empty] == "" & cc$is[empty] == ""]
+        cc$c_t[empty] <- "b"
+        cc$v[empty]   <- "0"
+      } else {
+        value <- rep_len(value, length(sel))
+        keep  <- !is.na(sel)
+        cc[sel[keep], c("c_t", "v", "f", "f_attr", "is")] <- ""
+        keep  <- keep & !is.na(value)
+        cc$c_t[sel[keep]] <- "b"
+        cc$v[sel[keep]]   <- as.character(as.integer(value[keep]))
+      }
+      self$worksheets[[sheet]]$sheet_data$cc <- cc
+
+      checkbox <- feature_property_bag_checkbox(self$featurePropertyBag)
+      self$featurePropertyBag <- checkbox$xml
+
+      sel <- sel[!is.na(sel)]
+      cc <- cc[sel, c("r", "c_s")]
+      for (style in unique(cc[["c_s"]])) {
+        dim <- cc[cc$c_s == style, "r"]
+        dim_sel <- sel[cc$c_s == style]
+        xf_prev <- get_cell_styles(self, sheet, dim[[1]])
+        xf_new <- xf_match_existing(
+          self$styles_mgr$styles$cellXfs,
+          xf_set_checkbox(xf_prev, checkbox$i)
+        )
+        self$styles_mgr$add(xf_new, xf_new)
+        s_id <- self$styles_mgr$get_xf_id(xf_new)
+        private$set_cell_style_sel(sheet, dim_sel, s_id)
+      }
+
+      invisible(self)
+    },
+
+    #' @description Remove checkboxes from cells
+    #' @param sheet A worksheet
+    #' @param dims Cell range
+    #' @return The `wbWorkbook` object, invisibly
+    remove_checkbox = function(
+        sheet = current_sheet(),
+        dims  = "A1"
+    ) {
+      private$check_args(dims = "dims")
+      sheet <- private$get_sheet_index(sheet)
+
+      cc <- self$worksheets[[sheet]]$sheet_data$cc
+      if (is.null(cc)) return(invisible(self))
+
+      cells <- unlist(dims_to_dataframe(dims, fill = TRUE), use.names = FALSE)
+      sel <- match(cell_to_key(cells[!is.na(cells) & cells != ""]), cc$key)
+      sel <- sel[!is.na(sel)]
+      cc <- cc[sel, c("r", "c_s")]
+
+      for (style in unique(cc[["c_s"]])) {
+        dim <- cc[cc$c_s == style, "r"]
+        dim_sel <- sel[cc$c_s == style]
+        xf_prev <- get_cell_styles(self, sheet, dim[[1]])
+        if (!grepl(checkbox_ext_uri, xf_prev, fixed = TRUE)) next
+        xf_new <- xf_remove_checkbox(xf_prev)
+        self$styles_mgr$add(xf_new, xf_new)
+        s_id <- self$styles_mgr$get_xf_id(xf_new)
         private$set_cell_style_sel(sheet, dim_sel, s_id)
       }
 

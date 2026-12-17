@@ -93,6 +93,7 @@ wb <- wb_set_cell_style_across(wb, style = "C3", cols = "C:D", rows = 3:4)
 Other styles:
 \code{\link[=wb_add_border]{wb_add_border()}},
 \code{\link[=wb_add_cell_style]{wb_add_cell_style()}},
+\code{\link[=wb_add_checkbox]{wb_add_checkbox()}},
 \code{\link[=wb_add_fill]{wb_add_fill()}},
 \code{\link[=wb_add_font]{wb_add_font()}},
 \code{\link[=wb_add_named_style]{wb_add_named_style()}},

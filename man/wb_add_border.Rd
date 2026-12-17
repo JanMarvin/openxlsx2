@@ -161,6 +161,7 @@ wb$add_worksheet()$
 
 Other styles:
 \code{\link[=wb_add_cell_style]{wb_add_cell_style()}},
+\code{\link[=wb_add_checkbox]{wb_add_checkbox()}},
 \code{\link[=wb_add_fill]{wb_add_fill()}},
 \code{\link[=wb_add_font]{wb_add_font()}},
 \code{\link[=wb_add_named_style]{wb_add_named_style()}},

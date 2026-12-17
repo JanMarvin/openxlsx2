@@ -98,6 +98,7 @@ wb <- wb_add_fill(wb, "S2", dims = "A7:K10", gradient_fill = gradient_fill2)
 Other styles:
 \code{\link[=wb_add_border]{wb_add_border()}},
 \code{\link[=wb_add_cell_style]{wb_add_cell_style()}},
+\code{\link[=wb_add_checkbox]{wb_add_checkbox()}},
 \code{\link[=wb_add_font]{wb_add_font()}},
 \code{\link[=wb_add_named_style]{wb_add_named_style()}},
 \code{\link[=wb_add_numfmt]{wb_add_numfmt()}},

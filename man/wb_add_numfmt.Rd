@@ -109,6 +109,7 @@ wb$add_numfmt("S1", "A1:A33", numfmt = 1)
 Other styles:
 \code{\link[=wb_add_border]{wb_add_border()}},
 \code{\link[=wb_add_cell_style]{wb_add_cell_style()}},
+\code{\link[=wb_add_checkbox]{wb_add_checkbox()}},
 \code{\link[=wb_add_fill]{wb_add_fill()}},
 \code{\link[=wb_add_font]{wb_add_font()}},
 \code{\link[=wb_add_named_style]{wb_add_named_style()}},

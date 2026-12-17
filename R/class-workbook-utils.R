@@ -487,3 +487,128 @@ wb_unfreeze_worksheet_pane <- function(ws) {
   ws$sheetViews <- unfreeze_sheet_views_xml(ws$sheetViews)
   invisible(NULL)
 }
+
+#' Add the checkbox extension to a cell xf
+#' @param xf An `xf` node
+#' @param i Index into the `MappedFeaturePropertyBags` of the feature property bag
+#' @return The `xf` node with the `xfComplement` extension
+#' @noRd
+xf_set_checkbox <- function(xf, i) {
+  z <- read_xf(read_xml(xf))
+  exts <- xf_ext_nodes(z$extLst)
+  exts <- c(
+    exts[!grepl(checkbox_ext_uri, exts, fixed = TRUE)],
+    sprintf(
+      '<ext uri="%s" xmlns:xfpb="%s"><xfpb:xfComplement i="%s"/></ext>',
+      checkbox_ext_uri, feature_property_bag_ns, i
+    )
+  )
+  z$extLst <- xml_node_create("extLst", xml_children = exts)
+  write_xf(z)
+}
+
+#' Remove the checkbox extension from a cell xf
+#' @param xf An `xf` node
+#' @return The `xf` node without the `xfComplement` extension
+#' @noRd
+xf_remove_checkbox <- function(xf) {
+  z <- read_xf(read_xml(xf))
+  exts <- xf_ext_nodes(z$extLst)
+  exts <- exts[!grepl(checkbox_ext_uri, exts, fixed = TRUE)]
+  z$extLst <- if (length(exts)) xml_node_create("extLst", xml_children = exts) else ""
+  write_xf(z)
+}
+
+#' Find an existing xf that only differs in the order of its attributes
+#'
+#' Excel and openxlsx2 write the attributes of an `xf` in a different order, so
+#' an xf from a loaded file is not found by comparing strings.
+#' @param cell_xfs The `cellXfs` of the styles manager
+#' @param xf An `xf` node
+#' @return The matching xf of `cell_xfs`, or `xf` if there is none
+#' @noRd
+xf_match_existing <- function(cell_xfs, xf) {
+  canonical <- vapply(cell_xfs, function(x) write_xf(read_xf(read_xml(x))), "", USE.NAMES = FALSE)
+  found <- match(xf, canonical)
+  if (is.na(found)) xf else cell_xfs[[found]]
+}
+
+xf_ext_nodes <- function(ext_lst) {
+  if (length(ext_lst) && nzchar(ext_lst)) xml_node(ext_lst, "extLst", "ext") else character()
+}
+
+checkbox_ext_uri <- "{C7286773-470A-42A8-94C5-96B5CB345126}"
+feature_property_bag_ns <- "http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag"
+
+#' Find or create the checkbox chain in a feature property bag
+#'
+#' Bags refer to each other by their position in the part. An `xfComplement`
+#' index points into the list of mapped bags of the `XFComplements` bag, from
+#' there to an `XFComplement`, an `XFControls` and finally a `Checkbox` bag.
+#' An existing chain is reused. Otherwise the missing bags are appended, so
+#' that all bags already in the part keep their position.
+#' @param x The feature property bag xml, or `NULL`
+#' @return A list with the (possibly extended) xml `x` and the index `i`
+#' @noRd
+feature_property_bag_checkbox <- function(x) {
+  if (!length(x) || !nzchar(x)) {
+    x <- sprintf('<FeaturePropertyBags xmlns="%s"/>', feature_property_bag_ns)
+  }
+
+  bags  <- xml_node(x, "FeaturePropertyBags", "bag")
+  types <- vapply(bags, bag_attr, "", "type", USE.NAMES = FALSE)
+
+  # bag id for a key, NA if there is none
+  bag_id <- function(bag, k) {
+    ids <- xml_value(bag, "bag", "bagId")
+    ks  <- vapply(xml_attr(bag, "bag", "bagId"), function(a) if ("k" %in% names(a)) a[["k"]] else "", "")
+    ids <- as.integer(ids[ks == k])
+    if (length(ids)) ids[[1]] else NA_integer_
+  }
+  has_type <- function(id, type) !is.na(id) && id < length(bags) && identical(types[id + 1L], type)
+
+  is_checkbox <- function(id) {
+    if (!has_type(id, "XFComplement")) return(FALSE)
+    controls <- bag_id(bags[id + 1L], "XFControls")
+    if (!has_type(controls, "XFControls")) return(FALSE)
+    has_type(bag_id(bags[controls + 1L], "CellControl"), "Checkbox")
+  }
+
+  mapper <- which(types == "XFComplements")[1]
+  mapped <- if (is.na(mapper)) integer() else as.integer(xml_value(bags[mapper], "bag", "a", "bagId"))
+
+  found <- which(vapply(mapped, is_checkbox, NA))
+  if (length(found)) return(list(xml = x, i = found[[1]] - 1L))
+
+  n <- length(bags)
+  new_bags <- c(
+    '<bag type="Checkbox"/>',
+    sprintf('<bag type="XFControls"><bagId k="CellControl">%s</bagId></bag>', n),
+    sprintf('<bag type="XFComplement"><bagId k="XFControls">%s</bagId></bag>', n + 1L)
+  )
+  complement <- n + 2L
+
+  if (is.na(mapper)) {
+    new_bags <- c(new_bags, sprintf(
+      '<bag type="XFComplements" extRef="XFComplementsMapperExtRef"><a k="MappedFeaturePropertyBags"><bagId>%s</bagId></a></bag>',
+      complement
+    ))
+  } else {
+    bags[mapper] <- xml_add_child(
+      bags[mapper], sprintf("<bagId>%s</bagId>", complement), level = "a"
+    )
+  }
+
+  x <- xml_node_create(
+    "FeaturePropertyBags",
+    xml_children   = c(bags, new_bags),
+    xml_attributes = xml_attr(x, "FeaturePropertyBags")[[1]]
+  )
+
+  list(xml = x, i = length(mapped))
+}
+
+bag_attr <- function(bag, name) {
+  a <- xml_attr(bag, "bag")[[1]]
+  if (name %in% names(a)) a[[name]] else NA_character_
+}
