@@ -1256,6 +1256,10 @@ test_that("apply_numfmt works with vectors", {
 
   got <- apply_numfmt(cars$speed, rep_len("#,##0.00", nrow(cars)))
   expect_identical(got, exp)
+
+  # -0 and 0 give the same output whichever comes first
+  got <- apply_numfmt(c(-0, 0), "0.00E+00")
+  expect_identical(got, c("0.00E+00", "0.00E+00"))
 })
 
 test_that("apply_numfmts works", {
