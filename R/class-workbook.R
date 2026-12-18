@@ -3491,8 +3491,8 @@ wbWorkbook <- R6::R6Class(
         } else {
           # get cells in dims, get required cells, replace these and reduce refs
           ddims <- dims_to_dataframe(dims = dims, fill = TRUE)
-          sel <- which(hls_df$ref %in% unlist(ddims, use.names = FALSE))
-          self$worksheets[[sheet]]$hyperlinks <- hls_df$ref[-sel]
+          sel <- hls_df$ref %in% unlist(ddims, use.names = FALSE)
+          self$worksheets[[sheet]]$hyperlinks <- hls[!sel]
           refs <- hls_df$ref[sel]
         }
 
@@ -3500,7 +3500,7 @@ wbWorkbook <- R6::R6Class(
 
         # reset font style
         for (ref in refs) {
-          self$add_cell_style(font_id = 0)
+          self$add_cell_style(sheet = sheet, dims = ref, font_id = 0)
         }
       }
 
