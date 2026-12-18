@@ -4453,13 +4453,15 @@ wb_add_cell_style <- function(
 #' Add or remove checkboxes in worksheet cells
 #'
 #' @description
-#' `wb_add_checkbox()` turns cells into Excel checkboxes (Excel 365 and later).
+#' `wb_add_checkbox()` turns cells into checkboxes. Checkboxes are a Microsoft
+#' 365 feature. Other spreadsheet software may not support them.
 #' A checkbox is a logical cell with an additional cell style extension that
 #' refers to a feature property bag in the workbook. The style of the cell
 #' (number format, font, fill, border, alignment) is kept.
 #'
 #' `wb_remove_checkbox()` removes the checkbox from the cells. The values and
-#' the remaining style of the cells are kept.
+#' the remaining style of the cells are kept. The checkbox definition in the
+#' workbook and the styles that referred to it are not removed.
 #'
 #' @details
 #' If `value` is `NULL`, empty cells become `FALSE` and cells that already hold

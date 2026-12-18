@@ -22,13 +22,15 @@ wb_remove_checkbox(wb, sheet = current_sheet(), dims = "A1")
 The \link{wbWorkbook} object, invisibly.
 }
 \description{
-\code{wb_add_checkbox()} turns cells into Excel checkboxes (Excel 365 and later).
+\code{wb_add_checkbox()} turns cells into checkboxes. Checkboxes are a Microsoft
+365 feature. Other spreadsheet software may not support them.
 A checkbox is a logical cell with an additional cell style extension that
 refers to a feature property bag in the workbook. The style of the cell
 (number format, font, fill, border, alignment) is kept.
 
 \code{wb_remove_checkbox()} removes the checkbox from the cells. The values and
-the remaining style of the cells are kept.
+the remaining style of the cells are kept. The checkbox definition in the
+workbook and the styles that referred to it are not removed.
 }
 \details{
 If \code{value} is \code{NULL}, empty cells become \code{FALSE} and cells that already hold

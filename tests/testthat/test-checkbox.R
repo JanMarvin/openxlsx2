@@ -101,16 +101,16 @@ cb_has_ext <- function(saved, ref, sheet = 1) {
 }
 
 cb_expect_package_wiring <- function(saved) {
-  expect_true(file.exists(file.path(saved$dir, "xl/featurePropertyBag/featurePropertyBag.xml")))
+  testthat::expect_true(file.exists(file.path(saved$dir, "xl/featurePropertyBag/featurePropertyBag.xml")))
   rels <- cb_read(saved, "xl/_rels/workbook.xml.rels")
-  expect_equal(cb_count(
+  testthat::expect_equal(cb_count(
     'Type="http://schemas.microsoft.com/office/2022/11/relationships/FeaturePropertyBag"',
     rels
   ), 1L)
-  expect_true(grepl('Target="featurePropertyBag/featurePropertyBag.xml"', rels, fixed = TRUE))
+  testthat::expect_true(grepl('Target="featurePropertyBag/featurePropertyBag.xml"', rels, fixed = TRUE))
   ct <- cb_read(saved, "[Content_Types].xml")
-  expect_equal(cb_count("/xl/featurePropertyBag/featurePropertyBag.xml", ct), 1L)
-  expect_true(grepl("application/vnd.ms-excel.featurepropertybag+xml", ct, fixed = TRUE))
+  testthat::expect_equal(cb_count("/xl/featurePropertyBag/featurePropertyBag.xml", ct), 1L)
+  testthat::expect_true(grepl("application/vnd.ms-excel.featurepropertybag+xml", ct, fixed = TRUE))
 }
 
 cb_is_false_cell <- function(cell) {
@@ -326,7 +326,7 @@ test_that("adding to a workbook that already has a Checkbox chain reuses it", {
   expect_true(cb_is_checkbox(saved, "E3"))
   expect_true(cb_is_false_cell(cb_cell(saved, "E3")))
 
-  # the part is unchanged (apart from serialisation whitespace)
+  # the part is unchanged (apart from serialization whitespace)
   squash <- function(x) gsub("\\s+", "", sub("^<\\?xml[^>]*\\?>", "", x))
   expect_equal(squash(cb_bag_xml(saved)), squash(cb_bag_xml(orig)))
   cb_expect_package_wiring(saved)
@@ -445,6 +445,22 @@ test_that("wb_remove_checkbox() drops the extension, keeps style and value", {
 
   # the bag part stays
   cb_expect_package_wiring(saved)
+})
+
+test_that("wb_remove_checkbox() keeps the bag chain that unused xfs still point to", {
+  wb <- wb_workbook()$add_worksheet("Sheet 1")
+  wb <- wb_add_checkbox(wb, dims = "A1:A2", value = c(TRUE, FALSE))
+  wb <- wb_remove_checkbox(wb, dims = "A1:A2")
+  saved <- cb_save(wb)
+
+  xfs <- cb_xfs(saved)
+  idx <- as.integer(vapply(
+    xfs[grepl("xfComplement", xfs, fixed = TRUE)],
+    function(x) cb_attr(regmatches(x, regexpr("<xfpb:xfComplement[^>]*/>", x)), "i"),
+    ""
+  ))
+  expect_true(length(idx) > 0L)
+  for (i in idx) expect_true(cb_resolves_to_checkbox(saved, i))
 })
 
 test_that("wb_remove_checkbox() works over a range and on a loaded file", {
