@@ -228,6 +228,7 @@ worksheet names.}
     \item \href{#method-wbWorkbook-merge_cells}{\code{wbWorkbook$merge_cells()}}
     \item \href{#method-wbWorkbook-unmerge_cells}{\code{wbWorkbook$unmerge_cells()}}
     \item \href{#method-wbWorkbook-freeze_pane}{\code{wbWorkbook$freeze_pane()}}
+    \item \href{#method-wbWorkbook-unfreeze_pane}{\code{wbWorkbook$unfreeze_pane()}}
     \item \href{#method-wbWorkbook-add_comment}{\code{wbWorkbook$add_comment()}}
     \item \href{#method-wbWorkbook-get_comment}{\code{wbWorkbook$get_comment()}}
     \item \href{#method-wbWorkbook-remove_comment}{\code{wbWorkbook$remove_comment()}}
@@ -1852,6 +1853,28 @@ are repeated across length of \code{cols}}
       \item{\code{first_row}}{first_row}
       \item{\code{first_col}}{first_col}
       \item{\code{...}}{additional arguments}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The \code{wbWorkbook} object, invisibly
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-wbWorkbook-unfreeze_pane"></a>}}
+\if{latex}{\out{\hypertarget{method-wbWorkbook-unfreeze_pane}{}}}
+\subsection{\code{wbWorkbook$unfreeze_pane()}}{
+  Remove freeze panes from a sheet
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{wbWorkbook$unfreeze_pane(sheet = current_sheet())}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{sheet}}{The name of the sheet}
     }
     \if{html}{\out{</div>}}
   }

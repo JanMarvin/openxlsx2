@@ -2,7 +2,8 @@
 % Please edit documentation in R/class-workbook-wrappers.R
 \name{wb_freeze_pane}
 \alias{wb_freeze_pane}
-\title{Freeze panes of a worksheet}
+\alias{wb_unfreeze_pane}
+\title{Freeze or unfreeze panes of a worksheet}
 \usage{
 wb_freeze_pane(
   wb,
@@ -13,6 +14,8 @@ wb_freeze_pane(
   first_col = FALSE,
   ...
 )
+
+wb_unfreeze_pane(wb, sheet = current_sheet())
 }
 \arguments{
 \item{wb}{A \link{wbWorkbook} object.}
@@ -32,11 +35,17 @@ that should remain scrollable. Columns to the left will be frozen.}
 
 \item{...}{Additional arguments for internal case standardization.}
 }
+\value{
+The \link{wbWorkbook} object, invisibly.
+}
 \description{
 The \code{wb_freeze_pane()} function locks a specific area of a worksheet to keep
 rows or columns visible while scrolling through other parts of the data. This
 is achieved by defining a "split" point, where all content above or to the
 left of the designated active region remains fixed.
+
+\code{wb_unfreeze_pane()} removes frozen panes and keeps the active cell and
+selected range. Split panes and other \verb{<sheetView>} settings are preserved.
 }
 \details{
 The function operates by calculating \code{xSplit} and \code{ySplit} values based on
@@ -63,7 +72,7 @@ correct cursor behavior within the spreadsheet software.
 arguments are omitted, the function returns the workbook unchanged as
 there is no region to freeze.
 \item This function overwrites any existing pane configuration for the
-specified worksheet.
+specified worksheet. The active cell and selected range are kept.
 }
 }
 
@@ -80,6 +89,7 @@ wb$freeze_pane("Sheet 1", first_active_row = 5, first_active_col = 3)
 wb$freeze_pane("Sheet 2", first_col = TRUE) ## shortcut to first_active_col = 2
 wb$freeze_pane(3, first_row = TRUE) ## shortcut to first_active_row = 2
 wb$freeze_pane(4, first_active_row = 1, first_active_col = "D")
+wb$unfreeze_pane("Sheet 1")
 
 }
 \seealso{

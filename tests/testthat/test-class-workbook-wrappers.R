@@ -73,6 +73,13 @@ test_that("wb_freeze_pane() is a wrapper", {
   expect_wrapper("freeze_pane", wb = wb, params = list(sheet = "sheet"))
 })
 
+# wb_unfreeze_pane() ------------------------------------------------------
+
+test_that("wb_unfreeze_pane() is a wrapper", {
+  wb <- wbWorkbook$new()$add_worksheet("sheet")$freeze_pane("sheet", first_row = TRUE)
+  expect_wrapper("unfreeze_pane", wb = wb, params = list(sheet = "sheet"))
+})
+
 # wb_clone_worksheet() ----------------------------------------------------
 
 test_that("wb_clone_worksheet() is a wrapper", {

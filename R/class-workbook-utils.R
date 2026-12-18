@@ -315,3 +315,175 @@ wb_create_app_xml <- function(wb) {
     TitlesOfParts = titles_of_parts
   )
 }
+
+#' Remove frozen pane XML nodes from a single `<sheetView>` node
+#' @param sv XML string for one `<sheetView>` element
+#' @return Updated `<sheetView>` XML string
+#' @noRd
+unfreeze_sheet_view_xml <- function(sv) {
+  panes <- xml_node(sv, "sheetView", "pane")
+  if (!length(panes)) return(sv)
+
+  pane_attrs <- xml_attr(panes, "pane")
+  is_frozen <- vapply(
+    pane_attrs,
+    function(a) "state" %in% names(a) && a[["state"]] %in% c("frozen", "frozenSplit"),
+    logical(1)
+  )
+  if (!any(is_frozen)) return(sv)
+
+  for (idx in rev(which(is_frozen))) {
+    sv <- xml_rm_child(sv, xml_child = "pane", which = idx)
+  }
+
+  if (!length(xml_node(sv, "sheetView", "pane"))) {
+    active <- pane_attrs[[1L]]["activePane"]
+    for (tag in c("selection", "pivotSelection")) {
+      nodes <- xml_node(sv, "sheetView", tag)
+      if (length(nodes)) {
+        attrs <- xml_attr(nodes, tag)
+        drop_node <- vapply(attrs, function(a) "pane" %in% names(a), logical(1))
+        if (tag == "selection" && !is.na(active)) {
+          # Keep the active pane's selection in place, ahead of any extensions.
+          selected <- vapply(attrs, function(a) {
+            isTRUE(a["pane"] == active) && all(c("activeCell", "sqref") %in% names(a))
+          }, logical(1))
+          if (any(selected)) {
+            drop_node <- !selected
+            sv <- xml_attr_mod(sv, c(pane = ""), path = c("sheetView", "selection"))
+          }
+        }
+        for (idx in rev(which(drop_node))) {
+          sv <- xml_rm_child(sv, xml_child = tag, which = idx)
+        }
+      }
+    }
+  }
+
+  child_nams <- xml_node_name(sv, "sheetView")
+  if (length(child_nams) > 1L && "pane" %in% child_nams) {
+    uniq <- unique(child_nams)
+    ordered <- c(
+      intersect(c("pane", "selection", "pivotSelection"), uniq),
+      setdiff(uniq, c("pane", "selection", "pivotSelection"))
+    )
+    if (!identical(uniq, ordered) || which(child_nams == "pane")[1] > 1L) {
+      ordered_children <- paste0(
+        unlist(lapply(ordered, function(nm) xml_node(sv, "sheetView", nm)), use.names = FALSE),
+        collapse = ""
+      )
+      for (nm in uniq) {
+        sv <- xml_rm_child(sv, xml_child = nm)
+      }
+      sv <- xml_add_child(sv, xml_child = ordered_children)
+    }
+  }
+
+  sv
+}
+
+#' Merge a new frozen pane into a worksheet's freezePane vector
+#'
+#' Replaces any existing `<pane>` and pane-scoped selections. The active
+#' selection is kept and moved to the new active pane. Unscoped
+#' `<pivotSelection>` and `<extLst>` are kept.
+#' @param fp Character vector stored in `wbWorksheet$freezePane`
+#' @param pane_node The new `<pane>` node, optionally followed by a `<selection>`
+#' @return Updated character vector
+#' @noRd
+freeze_pane_xml <- function(fp, pane_node) {
+  if (!length(fp) || all(!nzchar(fp))) return(pane_node)
+
+  new <- xml_node_create("sheetView", xml_children = pane_node)
+  pane <- xml_node(new, "sheetView", "pane")
+  selection <- xml_node(new, "sheetView", "selection")
+  new_attr <- xml_attr(pane, "pane")[[1]]
+
+  sv <- xml_node_create("sheetView", xml_children = fp)
+  old_pane <- xml_node(sv, "sheetView", "pane")
+  old_active <- if (length(old_pane)) xml_attr(old_pane, "pane")[[1]]["activePane"] else NA
+  if (is.na(old_active)) old_active <- "topLeft"
+
+  sels <- xml_attr(xml_node(sv, "sheetView", "selection"), "selection")
+  sel_panes <- vapply(sels, function(a) if (is.na(a["pane"])) "topLeft" else a[["pane"]], "")
+  a <- sels[sel_panes == old_active]
+  if (length(a) && !is.na(a[[1]]["activeCell"])) {
+    a <- a[[1]]
+    a <- c(pane = new_attr[["activePane"]], a[names(a) != "pane"])
+    selection <- xml_node_create("selection", xml_attributes = a)
+  }
+
+  keep <- character()
+  for (nm in setdiff(unique(xml_node_name(sv, "sheetView")), c("pane", "selection"))) {
+    nodes <- xml_node(sv, "sheetView", nm)
+    if (nm == "pivotSelection")
+      nodes <- nodes[vapply(xml_attr(nodes, nm), function(a) is.na(a["pane"]), NA)]
+    keep <- c(keep, nodes)
+  }
+
+  paste0(c(pane, selection, keep), collapse = "")
+}
+
+#' Remove frozen pane XML nodes from a worksheet's freezePane vector
+#' @param fp Character vector stored in `wbWorksheet$freezePane`
+#' @return Updated character vector
+#' @noRd
+unfreeze_pane_xml <- function(fp) {
+  if (!length(fp) || all(!nzchar(fp))) return(fp)
+
+  sv <- xml_node_create("sheetView", xml_children = fp)
+  sv2 <- unfreeze_sheet_view_xml(sv)
+  if (identical(sv2, sv)) return(fp)
+
+  xml_nams <- unique(xml_node_name(sv2, "sheetView"))
+  if (!length(xml_nams)) {
+    character()
+  } else {
+    ordered <- c(intersect(c("pane", "selection", "pivotSelection"), xml_nams), setdiff(xml_nams, c("pane", "selection", "pivotSelection")))
+    paste0(
+      vapply(
+        ordered,
+        function(x) paste(xml_node(sv2, "sheetView", x), collapse = ""),
+        NA_character_
+      ),
+      collapse = ""
+    )
+  }
+}
+
+#' Remove frozen pane XML nodes from a worksheet's sheetViews XML
+#' @param sheet_views Character vector stored in `wbWorksheet$sheetViews`
+#' @return Updated character vector
+#' @noRd
+unfreeze_sheet_views_xml <- function(sheet_views) {
+  if (!length(sheet_views) || all(!nzchar(sheet_views))) return(sheet_views)
+
+  views <- xml_node(sheet_views, "sheetViews", "sheetView")
+  if (!length(views)) return(sheet_views)
+
+  updated <- vapply(views, unfreeze_sheet_view_xml, character(1), USE.NAMES = FALSE)
+  if (identical(updated, views)) return(sheet_views)
+
+  all_nams <- unique(xml_node_name(sheet_views, "sheetViews"))
+  other_nams <- setdiff(all_nams, "sheetView")
+  other_children <- unlist(
+    lapply(other_nams, function(nm) xml_node(sheet_views, "sheetViews", nm)),
+    use.names = FALSE
+  )
+
+  out <- sheet_views
+  for (nm in all_nams) {
+    out <- xml_rm_child(out, xml_child = nm)
+  }
+  xml_add_child(out, xml_child = paste0(c(updated, other_children), collapse = ""))
+}
+
+#' Remove frozen panes from both freezePane and sheetViews on a worksheet
+#' @param ws A `wbWorksheet` R6 object
+#' @return NULL cleanly via reference mutation
+#' @noRd
+wb_unfreeze_worksheet_pane <- function(ws) {
+  ws$freezePane <- unfreeze_pane_xml(ws$freezePane)
+  ws$sheetViews <- unfreeze_sheet_views_xml(ws$sheetViews)
+  invisible(NULL)
+}
