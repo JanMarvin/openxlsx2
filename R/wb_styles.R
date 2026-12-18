@@ -2204,7 +2204,11 @@ apply_numfmt <- function(value, format_code) {
     })
 
     # --- Value Processing ---
-    results[idx] <- vapply(v_subset, function(v) {
+    # format each distinct value once, columns often repeat values.
+    # unique() does not tell -0 from 0, so use 0 for both
+    if (is.numeric(v_subset)) v_subset[v_subset %in% 0] <- 0
+    v_unique <- unique(v_subset)
+    res_unique <- vapply(v_unique, function(v) {
       if (is.na(v)) return(NA_character_)
       # in R 3.6 functions (e.g. rep_len & vapply) drop class and tzone
       class(v) <- orig_class
@@ -2317,6 +2321,7 @@ apply_numfmt <- function(value, format_code) {
 
       res
     }, character(1))
+    results[idx] <- res_unique[match(v_subset, v_unique)]
   }
 
   results
