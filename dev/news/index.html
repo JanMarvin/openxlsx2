@@ -62,6 +62,8 @@
 <li>
 <code>wb_to_df(fill_merged_cells = TRUE)</code> returned <code>NA</code> for merged dates and times. It now keeps them and is faster on sheets with many merges. (<a href="https://github.com/JanMarvin/openxlsx2/pull/1757" class="external-link">#1757</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>)</li>
 <li>
+<code>wb_to_df(na = list(numbers = ))</code> also matched the index of shared strings, so <code>numbers = 0</code> removed the first shared string, for example a column name. It now skips shared strings. (<a href="https://github.com/JanMarvin/openxlsx2/pull/1755" class="external-link">#1755</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>)</li>
+<li>
 <code><a href="../reference/wb_freeze_pane.html">wb_freeze_pane()</a></code> now keeps the active cell and selected range of a loaded worksheet. Other <code>&lt;sheetView&gt;</code> children such as <code>&lt;pivotSelection&gt;</code> and <code>&lt;extLst&gt;</code> are kept as well. (<a href="https://github.com/JanMarvin/openxlsx2/pull/1752" class="external-link">#1752</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>)</li>
 <li>
 <code><a href="../reference/wb_freeze_pane.html">wb_freeze_pane()</a></code> checked <code>first_active_row</code> against the column limit, so rows above 16384 failed with “Column exceeds valid range”. It now accepts rows up to 1048576. (<a href="https://github.com/JanMarvin/openxlsx2/pull/1752" class="external-link">#1752</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>)</li>

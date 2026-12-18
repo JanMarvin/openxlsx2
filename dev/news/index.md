@@ -32,6 +32,11 @@
   and times. It now keeps them and is faster on sheets with many merges.
   ([\#1757](https://github.com/JanMarvin/openxlsx2/pull/1757),
   [@greglum](https://github.com/greglum))
+- `wb_to_df(na = list(numbers = ))` also matched the index of shared
+  strings, so `numbers = 0` removed the first shared string, for example
+  a column name. It now skips shared strings.
+  ([\#1755](https://github.com/JanMarvin/openxlsx2/pull/1755),
+  [@greglum](https://github.com/greglum))
 - [`wb_freeze_pane()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_freeze_pane.md)
   now keeps the active cell and selected range of a loaded worksheet.
   Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>`
