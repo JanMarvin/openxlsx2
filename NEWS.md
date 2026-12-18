@@ -3,7 +3,7 @@
 ## New features
 
 * Add `wb_unfreeze_pane()` and `wbWorkbook$unfreeze_pane()` to remove frozen panes from a worksheet (Part of [#1010](https://github.com/JanMarvin/openxlsx2/issues/1010), @greglum).
-
+* Add `wb_add_checkbox()` and `wb_remove_checkbox()` to add or remove in-cell checkboxes. These differ from the form control checkboxes of `wb_add_form_control()`. The `featurePropertyBag` part is now registered in the content types when saving, for workbooks that were created as well as loaded. ([#1753](https://github.com/JanMarvin/openxlsx2/pull/1753), @vorpalvorpal)
 
 ## Fixes
 

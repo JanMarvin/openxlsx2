@@ -276,6 +276,8 @@ worksheet names.}
     \item \href{#method-wbWorkbook-add_font}{\code{wbWorkbook$add_font()}}
     \item \href{#method-wbWorkbook-add_numfmt}{\code{wbWorkbook$add_numfmt()}}
     \item \href{#method-wbWorkbook-add_cell_style}{\code{wbWorkbook$add_cell_style()}}
+    \item \href{#method-wbWorkbook-add_checkbox}{\code{wbWorkbook$add_checkbox()}}
+    \item \href{#method-wbWorkbook-remove_checkbox}{\code{wbWorkbook$remove_checkbox()}}
     \item \href{#method-wbWorkbook-get_cell_style}{\code{wbWorkbook$get_cell_style()}}
     \item \href{#method-wbWorkbook-set_cell_style}{\code{wbWorkbook$set_cell_style()}}
     \item \href{#method-wbWorkbook-set_cell_style_across}{\code{wbWorkbook$set_cell_style_across()}}
@@ -3387,6 +3389,53 @@ are removed.}
       \item{\code{wrap_text}}{wrap text in cell}
       \item{\code{xf_id}}{xf ID to apply}
       \item{\code{...}}{additional arguments}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The \code{wbWorkbook} object, invisibly
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-wbWorkbook-add_checkbox"></a>}}
+\if{latex}{\out{\hypertarget{method-wbWorkbook-add_checkbox}{}}}
+\subsection{\code{wbWorkbook$add_checkbox()}}{
+  Add checkboxes to cells
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{wbWorkbook$add_checkbox(sheet = current_sheet(), dims = "A1", value = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{sheet}}{A worksheet}
+      \item{\code{dims}}{Cell range}
+      \item{\code{value}}{\code{NULL} or a logical vector. See \code{\link[=wb_add_checkbox]{wb_add_checkbox()}}.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The \code{wbWorkbook} object, invisibly
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-wbWorkbook-remove_checkbox"></a>}}
+\if{latex}{\out{\hypertarget{method-wbWorkbook-remove_checkbox}{}}}
+\subsection{\code{wbWorkbook$remove_checkbox()}}{
+  Remove checkboxes from cells
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{wbWorkbook$remove_checkbox(sheet = current_sheet(), dims = "A1")}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{sheet}}{A worksheet}
+      \item{\code{dims}}{Cell range}
     }
     \if{html}{\out{</div>}}
   }

@@ -946,9 +946,6 @@ wb_load <- function(
 
   ## featurePropertyBag
   if (!data_only && length(featureProperty)) {
-    cts <- c(cts,
-      '<Override PartName="/xl/featurePropertyBag/featurePropertyBag.xml" ContentType="application/vnd.ms-excel.featurepropertybag+xml"/>'
-    )
     wb$featurePropertyBag <- read_xml(featureProperty, pointer = FALSE)
   }
 
