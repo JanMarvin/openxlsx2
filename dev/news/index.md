@@ -28,6 +28,10 @@
   now formatted like `0` in scientific formats.
   ([\#1756](https://github.com/JanMarvin/openxlsx2/pull/1756),
   [@greglum](https://github.com/greglum))
+- `wb_to_df(fill_merged_cells = TRUE)` returned `NA` for merged dates
+  and times. It now keeps them and is faster on sheets with many merges.
+  ([\#1757](https://github.com/JanMarvin/openxlsx2/pull/1757),
+  [@greglum](https://github.com/greglum))
 - [`wb_freeze_pane()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_freeze_pane.md)
   now keeps the active cell and selected range of a loaded worksheet.
   Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>`
