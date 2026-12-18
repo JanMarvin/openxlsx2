@@ -8,7 +8,7 @@
 ## Fixes
 
 * `wb_remove_hyperlink()` with `dims` replaced the remaining hyperlinks with their bare cell references, removed all hyperlinks if `dims` matched none, and reset the font of the wrong cell. ([#1754](https://github.com/JanMarvin/openxlsx2/pull/1754), @greglum)
-* `wb_to_df(fill_merged_cells = TRUE)` returned `NA` for merged dates and times. It now keeps them and is faster on sheets with many merges. (@greglum)
+* `wb_to_df(fill_merged_cells = TRUE)` returned `NA` for merged dates and times. It now keeps them and is faster on sheets with many merges. ([#1757](https://github.com/JanMarvin/openxlsx2/pull/1757), @greglum)
 * `wb_freeze_pane()` now keeps the active cell and selected range of a loaded worksheet. Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>` are kept as well. ([#1752](https://github.com/JanMarvin/openxlsx2/pull/1752), @greglum)
 * `wb_freeze_pane()` checked `first_active_row` against the column limit, so rows above 16384 failed with "Column exceeds valid range". It now accepts rows up to 1048576. ([#1752](https://github.com/JanMarvin/openxlsx2/pull/1752), @greglum)
 
