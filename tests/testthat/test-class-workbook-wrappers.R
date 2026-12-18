@@ -96,6 +96,7 @@ test_that("wb_clone_worksheet() is a wrapper", {
   wb_clone_worksheet(wb, old = "from", new = "new", from = from)
   expect_equal(from$.__enclos_env__$private$current_sheet, 2L)
   expect_wrapper("clone_worksheet", wb = wb, params = list(old = "from", new = "new", from = from))
+  expect_error(wb_clone_worksheet(wb, from = "x"), "wbWorkbook")
 })
 
 # wb_freeze_pane() --------------------------------------------------------
