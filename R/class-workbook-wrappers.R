@@ -159,7 +159,7 @@ wb_workbook <- function(
 #' }
 wb_save <- function(wb, file = NULL, overwrite = TRUE, path = NULL, flush = FALSE, use_modification_date = FALSE) {
   assert_workbook(wb)
-  wb$clone()$save(file = file, overwrite = overwrite, path = path, flush = flush, use_modification_date = use_modification_date)
+  wb$clone(deep = TRUE)$save(file = file, overwrite = overwrite, path = path, flush = flush, use_modification_date = use_modification_date)
 }
 
 # add data ----------------------------------------------------------------
@@ -547,7 +547,7 @@ wb_add_pivot_table <- function(
   if (missing(slicer))      slicer      <- substitute()
   if (missing(timeline))    timeline    <- substitute()
 
-  wb$clone()$add_pivot_table(
+  wb$clone(deep = TRUE)$add_pivot_table(
     x           = x,
     sheet       = sheet,
     dims        = dims,
@@ -695,7 +695,7 @@ wb_remove_slicer <- function(
     sheet       = current_sheet()
 ) {
   assert_workbook(wb)
-  wb$clone()$remove_slicer(
+  wb$clone(deep = TRUE)$remove_slicer(
     sheet       = sheet
   )
 }
@@ -732,7 +732,7 @@ wb_remove_timeline <- function(
     sheet       = current_sheet()
 ) {
   assert_workbook(wb)
-  wb$clone()$remove_timeline(
+  wb$clone(deep = TRUE)$remove_timeline(
     sheet       = sheet
   )
 }
@@ -909,7 +909,7 @@ wb_add_hyperlink <- function(
 #' @export
 wb_remove_hyperlink <- function(wb, sheet = current_sheet(), dims = NULL) {
   assert_workbook(wb)
-  wb$clone()$remove_hyperlink(sheet = sheet, dims = dims)
+  wb$clone(deep = TRUE)$remove_hyperlink(sheet = sheet, dims = dims)
 }
 
 #' Update a data table position in a worksheet
@@ -1037,7 +1037,7 @@ wb_merge_cells <- function(wb, sheet = current_sheet(), dims = NULL, solve = FAL
 #' @rdname wb_merge_cells
 wb_unmerge_cells <- function(wb, sheet = current_sheet(), dims = NULL, ...) {
   assert_workbook(wb)
-  wb$clone()$unmerge_cells(sheet = sheet, dims = dims, ... = ...)
+  wb$clone(deep = TRUE)$unmerge_cells(sheet = sheet, dims = dims, ... = ...)
 }
 
 
@@ -1319,7 +1319,11 @@ wb_add_worksheet <- function(
 #'
 wb_clone_worksheet <- function(wb, old = current_sheet(), new = next_sheet(), from = NULL) {
   assert_workbook(wb)
-  wb$clone()$clone_worksheet(old = old, new = new, from = from)
+  if (!is.null(from)) {
+    assert_workbook(from)
+    from <- from$clone()
+  }
+  wb$clone(deep = TRUE)$clone_worksheet(old = old, new = new, from = from)
 }
 
 # worksheets --------------------------------------------------------------
@@ -1400,7 +1404,7 @@ wb_freeze_pane <- function(
   ...
 ) {
   assert_workbook(wb)
-  wb$clone()$freeze_pane(
+  wb$clone(deep = TRUE)$freeze_pane(
     sheet            = sheet,
     first_active_row = first_active_row,
     first_active_col = first_active_col,
@@ -1549,7 +1553,7 @@ wb_set_col_widths <- function(wb, sheet = current_sheet(), cols, widths = 8.43, 
 #' @export
 wb_remove_col_widths <- function(wb, sheet = current_sheet(), cols) {
   assert_workbook(wb)
-  wb$clone()$remove_col_widths(sheet = sheet, cols = cols)
+  wb$clone(deep = TRUE)$remove_col_widths(sheet = sheet, cols = cols)
 }
 
 
@@ -2154,7 +2158,7 @@ wb_set_header_footer <- function(
     ...
 ) {
   assert_workbook(wb)
-  wb$clone()$set_header_footer(
+  wb$clone(deep = TRUE)$set_header_footer(
     sheet              = sheet,
     header             = header,
     footer             = footer,
@@ -2654,7 +2658,7 @@ wb_protect <- function(
 #' wb$set_grid_lines("Sheet 2", show = FALSE)
 wb_set_grid_lines <- function(wb, sheet = current_sheet(), show = FALSE, print = show) {
   assert_workbook(wb)
-  wb$clone()$set_grid_lines(sheet = sheet, show = show, print = print)
+  wb$clone(deep = TRUE)$set_grid_lines(sheet = sheet, show = show, print = print)
 }
 
 # TODO hide gridlines?
@@ -4965,7 +4969,7 @@ wb_remove_conditional_formatting <- function(
     last   = FALSE
 ) {
   assert_workbook(wb)
-  wb$clone()$remove_conditional_formatting(
+  wb$clone(deep = TRUE)$remove_conditional_formatting(
     sheet  = sheet,
     dims   = dims,
     first  = first,
@@ -5268,5 +5272,5 @@ wb_get_selected <- function(wb) {
 #' @export
 wb_set_selected <- function(wb, sheet) {
   assert_workbook(wb)
-  wb$clone()$set_selected(sheet = sheet)
+  wb$clone(deep = TRUE)$set_selected(sheet = sheet)
 }

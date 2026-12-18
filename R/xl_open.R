@@ -113,7 +113,7 @@ xl_open <- function(x, interactive = NA, flush = FALSE) {
 xl_open.wbWorkbook <- function(x, interactive = NA, flush = FALSE) {
   assert_workbook(x)
   has_macros <- isTRUE(length(x$vbaProject) > 0)
-  xl_open(x$clone()$save(temp_xlsx(macros = has_macros), flush = flush)$path, interactive = interactive)
+  xl_open(x$clone(deep = TRUE)$save(temp_xlsx(macros = has_macros), flush = flush)$path, interactive = interactive)
 }
 
 #' @rdname xl_open

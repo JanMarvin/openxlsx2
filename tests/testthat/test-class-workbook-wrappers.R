@@ -53,8 +53,13 @@ test_that("wb_load() is a wrapper", {
 # wb_save() ---------------------------------------------------------------
 
 test_that("wb_save() is a wrapper", {
-  # returns the file path instead
-  expect_wrapper("save", params = NULL, ignore = c("file", "path"))
+  tmp_xlsx <- temp_xlsx()
+  on.exit(unlink(tmp_xlsx), add = TRUE)
+
+  # a hidden sheet is deselected when saving
+  wb <- wb_workbook()$add_worksheet("a")$add_worksheet("b")
+  wb$set_selected("a")$set_sheet_visibility("a", FALSE)
+  expect_wrapper("save", wb = wb, params = list(file = tmp_xlsx), ignore = c("file", "path"))
 })
 
 # wb_merge_cells(), wb_unmerge_cells() ------------------------------------
@@ -63,6 +68,7 @@ test_that("wb_merge_cells(), wb_unmerge_cells() are wrappers", {
   wb <- wb_workbook()$add_worksheet("sheet")
   params <- list(sheet = "sheet", dims = wb_dims(rows = 1:2, cols = 2))
   expect_wrapper("merge_cells", wb = wb, params = params)
+  wb$merge_cells(sheet = "sheet", dims = wb_dims(rows = 1:2, cols = 2))
   expect_wrapper("unmerge_cells", wb = wb, params = params)
 })
 
@@ -70,7 +76,7 @@ test_that("wb_merge_cells(), wb_unmerge_cells() are wrappers", {
 
 test_that("wb_freeze_pane() is a wrapper", {
   wb <- wbWorkbook$new()$add_worksheet("sheet")
-  expect_wrapper("freeze_pane", wb = wb, params = list(sheet = "sheet"))
+  expect_wrapper("freeze_pane", wb = wb, params = list(sheet = "sheet", first_row = TRUE))
 })
 
 # wb_unfreeze_pane() ------------------------------------------------------
@@ -85,6 +91,12 @@ test_that("wb_unfreeze_pane() is a wrapper", {
 test_that("wb_clone_worksheet() is a wrapper", {
   wb <- wbWorkbook$new()$add_worksheet("sheet")
   expect_wrapper("clone_worksheet", wb = wb, params = list(old = "sheet", new = "new"))
+  from <- wb_workbook()$add_worksheet("from")$add_fill(dims = "A1", color = wb_color("yellow"))$add_worksheet()
+  # `from` keeps its current sheet
+  wb_clone_worksheet(wb, old = "from", new = "new", from = from)
+  expect_equal(from$.__enclos_env__$private$current_sheet, 2L)
+  expect_wrapper("clone_worksheet", wb = wb, params = list(old = "from", new = "new", from = from))
+  expect_error(wb_clone_worksheet(wb, from = "x"), "wbWorkbook")
 })
 
 # wb_freeze_pane() --------------------------------------------------------
@@ -242,7 +254,7 @@ test_that("wb_remove_bookview() is a wrapper", {
 
 test_that("wb_set_header_footer() is a wrapper", {
   wb <- wb_workbook(creator = "myself")$add_worksheet("a")
-  expect_wrapper("set_header_footer", wb = wb, params = list(sheet = "a"))
+  expect_wrapper("set_header_footer", wb = wb, params = list(sheet = "a", header = c("a", "b", "c")))
 })
 
 # wb_set_col_widths(), wb_remove_col_widths() -----------------------------
@@ -250,6 +262,7 @@ test_that("wb_set_header_footer() is a wrapper", {
 test_that("wb_set_col_widths() is a wrapper", {
   wb <- wb_workbook()$add_worksheet("a")
   expect_wrapper("set_col_widths", wb = wb, params = list(sheet = "a", cols = 1:3))
+  wb$set_col_widths(sheet = "a", cols = 1:3)
   expect_wrapper("remove_col_widths", wb = wb, params = list(sheet = "a", cols = 1:3))
 })
 
@@ -329,7 +342,7 @@ test_that("wb_add_filter(), wb_remove_filter() is a wrapper", {
 
 test_that("wb_set_grid_lines() is a wrapper", {
   wb <- wb_workbook()$add_worksheet("a")
-  expect_wrapper("set_grid_lines", wb = wb, params = list(sheet = 1, show = TRUE))
+  expect_wrapper("set_grid_lines", wb = wb, params = list(sheet = 1, show = FALSE))
 })
 
 # wb_add_named_region(), wb_remove_named_region() -------------------------
@@ -349,6 +362,13 @@ test_that("wb_add_named_region(), wb_remove_named_region() wb_get_named_regions(
 test_that("wb_set_order() is a wrapper", {
   wb <- wb_workbook()$add_worksheet("a")$add_worksheet("b")$add_worksheet("c")
   expect_wrapper("set_order", wb = wb, params = list(sheets = 3:1))
+})
+
+# wb_set_selected() -------------------------------------------------------
+
+test_that("wb_set_selected() is a wrapper", {
+  wb <- wb_workbook()$add_worksheet("a")$add_worksheet("b")
+  expect_wrapper("set_selected", wb = wb, params = list(sheet = "b"), ignore = "sheet")
 })
 
 # wb_get_sheet_visibility(), wb_set_sheet_visibility() --------------------
@@ -398,7 +418,8 @@ test_that("wb_clean_sheet() is a wrapper", {
 # wb_open() ---------------------------------------------------------------
 
 test_that("wb_open() is a wrapper", {
-  wb <- wb_workbook()$add_worksheet("a")
+  wb <- wb_workbook()$add_worksheet("a")$add_worksheet("b")
+  wb$set_selected("a")$set_sheet_visibility("a", FALSE)
   expect_warning(
     expect_warning(
       expect_wrapper("open", wb = wb, params = list(interactive = FALSE)),
@@ -424,6 +445,7 @@ test_that("wb_add_pivot_table() is a wrapper", {
   wb <- wb_workbook()$add_worksheet()$add_data(x = mtcars)
   df <- wb_data(wb)
   expect_wrapper("add_pivot_table", wb = wb, params = list(x = df, data = "disp"))
+  expect_wrapper("add_pivot_table", wb = wb, params = list(x = df, sheet = 1, dims = "N1", data = "disp"))
 })
 
 test_that("wb_add_slicer() is a wrapper", {
@@ -434,8 +456,11 @@ test_that("wb_add_slicer() is a wrapper", {
 })
 
 test_that("wb_remove_slicer() is a wrapper", {
-  wb <- wb_workbook()$add_worksheet()
-  expect_wrapper("remove_slicer", wb = wb)
+  wb <- wb_workbook()$add_worksheet()$add_data(x = mtcars)
+  df <- wb_data(wb)
+  wb$add_pivot_table(x = df, data = "disp", slicer = "vs", pivot_table = "pivot1")
+  wb$add_slicer(x = df, slicer = "vs", pivot_table = "pivot1")
+  expect_wrapper("remove_slicer", wb = wb, params = list(sheet = 2))
 })
 
 test_that("wb_add_timeline() is a wrapper", {
@@ -451,8 +476,16 @@ test_that("wb_add_timeline() is a wrapper", {
 })
 
 test_that("wb_remove_timeline() is a wrapper", {
-  wb <- wb_workbook()$add_worksheet()
-  expect_wrapper("remove_timeline", wb = wb)
+  df <- data.frame(
+    date = seq(from = as.Date("2024-01-01"), length.out = 26, by = "month"),
+    amnt = 1:26
+  )
+
+  wb <- wb_workbook()$add_worksheet()$add_data(x = df)
+  df <- wb_data(wb)
+  wb$add_pivot_table(x = df, data = "amnt", timeline = "date", pivot_table = "pivot1")
+  wb$add_timeline(x = df, timeline = "date", pivot_table = "pivot1")
+  expect_wrapper("remove_timeline", wb = wb, params = list(sheet = 2))
 })
 
 test_that("wb_add_formula() is a wrapper", {
@@ -466,8 +499,9 @@ test_that("wb_add_hyperlink() is a wrapper", {
 })
 
 test_that("wb_remove_hyperlink() is a wrapper", {
-  wb <- wb_workbook()$add_worksheet()
-  expect_wrapper("remove_hyperlink", wb = wb)
+  wb <- wb_workbook()$add_worksheet()$add_data(x = "http://github.com/JanMarvin/openxlsx2")
+  wb$add_hyperlink(sheet = 1, col_names = FALSE)
+  expect_wrapper("remove_hyperlink", wb = wb, params = list(sheet = 1))
 })
 
 test_that("wb_update_table() is a wrapper", {
@@ -607,10 +641,11 @@ test_that("wb_add_conditional_formatting() is a wrapper", {
 # wb_remove_conditional_formatting() -----------------------------------------
 
 test_that("wb_remove_conditional_formatting() is a wrapper", {
-  wb <- wb_workbook()$add_worksheet()
+  wb <- wb_workbook()$add_worksheet()$add_conditional_formatting(dims = "A1", rule = ">1")
   expect_wrapper(
     "remove_conditional_formatting",
-    wb = wb
+    wb = wb,
+    params = list(sheet = 1)
   )
 })
 
