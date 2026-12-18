@@ -13,6 +13,12 @@
 
 ### Fixes
 
+- [`wb_remove_hyperlink()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_hyperlink.md)
+  with `dims` replaced the remaining hyperlinks with their bare cell
+  references, removed all hyperlinks if `dims` matched none, and reset
+  the font of the wrong cell.
+  ([\#1754](https://github.com/JanMarvin/openxlsx2/pull/1754),
+  [@greglum](https://github.com/greglum))
 - [`wb_freeze_pane()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_freeze_pane.md)
   now keeps the active cell and selected range of a loaded worksheet.
   Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>`
