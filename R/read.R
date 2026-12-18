@@ -605,7 +605,8 @@ wb_to_df <- function(
   # at this stage we only have characters.
   na_numbers <- as.character(na_numbers)
   if (!all(is.na(na_numbers))) {
-    sel <- cc$v %in% na_numbers
+    # for shared strings v is an index into the shared strings
+    sel <- cc$v %in% na_numbers & !cc$c_t %in% "s"
     if (any(sel)) {
       cc$val[sel] <- NA_character_
       cc$typ[sel] <- -2L

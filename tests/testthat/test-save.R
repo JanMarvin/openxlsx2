@@ -463,6 +463,15 @@ test_that("write_xlsx with na.strings", {
   got <- read_xlsx(test, na = list(strings = "N/A", numbers = -99))
   expect_equal(exp, got, ignore_attr = TRUE)
 
+  # shared string indices do not match
+  df <- data.frame(id = c("north", "south"), num = c(0, 1), flag = c(FALSE, TRUE))
+  wb_workbook()$add_worksheet()$add_data(x = df, inline_strings = FALSE)$save(test)
+  exp <- df
+  exp$num[1] <- NA
+  exp$flag[1] <- NA
+  got <- read_xlsx(test, na = list(numbers = 0))
+  expect_equal(got, exp, ignore_attr = "row.names")
+
 })
 
 test_that("write & load file with chartsheet", {
