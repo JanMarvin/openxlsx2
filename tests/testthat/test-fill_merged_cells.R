@@ -153,3 +153,110 @@ test_that("solving merges that overlap an existing merge", {
   got <- wb$worksheets[[1]]$mergeCells
   expect_equal(got, exp)
 })
+
+test_that("filling merged cells preserves dates", {
+  dates <- as.Date(c("2025-03-05", NA, NA, "2025-03-07"))
+  wb <- wb_workbook()$add_worksheet()$
+    add_data(x = data.frame(dt = dates))$
+    merge_cells(dims = "A2:A4")
+
+  got <- wb_to_df(wb, fill_merged_cells = TRUE)$dt
+  exp <- dates[c(1, 1, 1, 4)]
+  expect_equal(got, exp)
+})
+
+test_that("filling merged cells reads the first cell outside dims", {
+  wb <- wb_workbook()$add_worksheet()$
+    add_data(x = "a", dims = "A1")$
+    add_data(x = as.Date("2025-03-05"), dims = "A2")$
+    merge_cells(dims = "A1:B1")$
+    merge_cells(dims = "A2:C2")
+
+  got <- wb_to_df(wb, dims = "B1", col_names = FALSE, fill_merged_cells = TRUE)$B
+  expect_equal(got, "a")
+
+  got <- wb_to_df(wb, dims = "C2", col_names = FALSE, fill_merged_cells = TRUE)$C
+  expect_equal(got, as.Date("2025-03-05"))
+})
+
+test_that("filling merged cells keeps the type of the first cell", {
+  wb <- wb_workbook()$add_worksheet()$
+    add_data(dims = "A1", x = "text", col_names = FALSE)$
+    add_data(dims = "A3", x = 3.5, col_names = FALSE)$
+    add_data(dims = "A5", x = TRUE, col_names = FALSE)$
+    add_data(dims = "A7", x = as.POSIXct("2024-05-06 07:08:09", tz = "UTC"), col_names = FALSE)$
+    add_numfmt(dims = "A7", numfmt = "yyyy-mm-dd hh:mm:ss")$
+    merge_cells(dims = "A1:A2")$
+    merge_cells(dims = "A3:A4")$
+    merge_cells(dims = "A5:A6")$
+    merge_cells(dims = "A7:A8")
+
+  got <- wb_to_df(wb, dims = "A1:A8", col_names = FALSE, fill_merged_cells = TRUE, convert = FALSE, detect_dates = FALSE)$A
+  exp <- c("text", "text", "3.5", "3.5", "TRUE", "TRUE", "45418.2973263889", "45418.2973263889")
+  expect_equal(got, exp)
+
+  got <- wb_to_df(wb, dims = "A1:A4", col_names = FALSE, fill_merged_cells = TRUE)$A
+  expect_equal(got, c("text", "text", "3.5", "3.5"))
+
+  got <- wb_to_df(wb, dims = "A7:A8", col_names = FALSE, fill_merged_cells = TRUE)$A
+  expect_equal(got, rep(as.POSIXct("2024-05-06 07:08:09", tz = "UTC"), 2), ignore_attr = TRUE)
+
+  got <- wb_to_df(wb, dims = "A7:A8", col_names = FALSE, fill_merged_cells = FALSE)$A
+  expect_true(is.na(got[2]))
+})
+
+test_that("filling merged cells reads cached formula results", {
+  wb <- wb_workbook()$add_worksheet()$
+    add_formula(dims = "A1", x = "1+2")$
+    add_formula(dims = "A3", x = "\"ab\"&\"c\"")$
+    add_formula(dims = "A5", x = "1=1")$
+    add_formula(dims = "A7", x = "1/0")
+
+  cc <- wb$worksheets[[1]]$sheet_data$cc
+  cc$v[cc$r == "A1"] <- "3"
+  cc$v[cc$r == "A3"] <- "abc"
+  cc$c_t[cc$r == "A3"] <- "str"
+  cc$v[cc$r == "A5"] <- "1"
+  cc$c_t[cc$r == "A5"] <- "b"
+  cc$v[cc$r == "A7"] <- "#DIV/0!"
+  cc$c_t[cc$r == "A7"] <- "e"
+  wb$worksheets[[1]]$sheet_data$cc <- cc
+
+  wb$merge_cells(dims = "A1:A2")$
+    merge_cells(dims = "A3:A4")$
+    merge_cells(dims = "A5:A6")$
+    merge_cells(dims = "A7:A8")
+
+  got <- wb_to_df(wb, dims = "A1:A8", col_names = FALSE, fill_merged_cells = TRUE)$A
+  expect_equal(got, c("3", "3", "abc", "abc", "TRUE", "TRUE", "#DIV/0!", "#DIV/0!"))
+
+  got <- wb_to_df(wb, dims = "A1:A8", col_names = FALSE, fill_merged_cells = TRUE, show_formula = TRUE)$A
+  expect_equal(as.character(got), c("1+2", "1+2", "\"ab\"&\"c\"", "\"ab\"&\"c\"", "1=1", "1=1", "1/0", "1/0"))
+})
+
+test_that("filling merged cells works with empty and hidden first cells", {
+  wb <- wb_workbook()$add_worksheet()$
+    add_data(x = data.frame(k = c("a", "b", "c", "d"), d = as.Date("2024-03-01") + 0:3))$
+    merge_cells(dims = "B3:B4")$
+    merge_cells(dims = "A6:B6")$
+    set_row_heights(rows = 3, hidden = TRUE)
+
+  got <- wb_to_df(wb, rows = 1:5, skip_hidden_rows = TRUE, fill_merged_cells = TRUE)
+  expect_equal(rownames(got), c("2", "4", "5"))
+  expect_equal(got$d[2], as.Date("2024-03-02"))
+
+  got <- wb_to_df(wb, dims = "A6:B6", col_names = FALSE, fill_merged_cells = TRUE)
+  expect_equal(dim(got), c(1L, 2L))
+  expect_true(all(is.na(got)))
+})
+
+test_that("filling merged cells reads each sheet's own merges", {
+  wb <- wb_workbook()$add_worksheet()$add_worksheet()$
+    add_data(sheet = 1, dims = "A1", x = as.Date("2024-03-01"), col_names = FALSE)$
+    add_data(sheet = 2, dims = "A1", x = "two", col_names = FALSE)$
+    merge_cells(sheet = 1, dims = "A1:A2")$
+    merge_cells(sheet = 2, dims = "A1:B1")
+
+  expect_equal(wb_to_df(wb, sheet = 1, dims = "A1:A2", col_names = FALSE, fill_merged_cells = TRUE)$A, rep(as.Date("2024-03-01"), 2))
+  expect_equal(unname(unlist(wb_to_df(wb, sheet = 2, dims = "A1:B1", col_names = FALSE, fill_merged_cells = TRUE))), c("two", "two"))
+})
