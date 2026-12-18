@@ -91,6 +91,7 @@ when applying the exact same style to thousands of individual cells.
 Other styles:
 [`wb_add_border()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_border.md),
 [`wb_add_cell_style()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_cell_style.md),
+[`wb_add_checkbox()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_checkbox.md),
 [`wb_add_fill()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_fill.md),
 [`wb_add_font()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_font.md),
 [`wb_add_named_style()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_named_style.md),

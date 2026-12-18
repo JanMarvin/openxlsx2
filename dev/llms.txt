@@ -288,6 +288,9 @@ Add styling to a cell region in a worksheet
   : Modify borders in a cell region of a worksheet
 - [`wb_add_cell_style()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_cell_style.md)
   : Modify the style in a cell region
+- [`wb_add_checkbox()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_checkbox.md)
+  [`wb_remove_checkbox()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_checkbox.md)
+  : Add or remove checkboxes in worksheet cells
 - [`wb_add_fill()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_fill.md)
   : Modify the background fill color in a cell region
 - [`wb_add_font()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_font.md)

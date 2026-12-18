@@ -482,6 +482,10 @@ rather than `?wbWorkbook`).
 
 - [`wbWorkbook$add_cell_style()`](#method-wbWorkbook-add_cell_style)
 
+- [`wbWorkbook$add_checkbox()`](#method-wbWorkbook-add_checkbox)
+
+- [`wbWorkbook$remove_checkbox()`](#method-wbWorkbook-remove_checkbox)
+
 - [`wbWorkbook$get_cell_style()`](#method-wbWorkbook-get_cell_style)
 
 - [`wbWorkbook$set_cell_style()`](#method-wbWorkbook-set_cell_style)
@@ -4797,6 +4801,59 @@ provide simple cell style format function
 - `...`:
 
   additional arguments
+
+#### Returns
+
+The `wbWorkbook` object, invisibly
+
+------------------------------------------------------------------------
+
+### `wbWorkbook$add_checkbox()`
+
+Add checkboxes to cells
+
+#### Usage
+
+    wbWorkbook$add_checkbox(sheet = current_sheet(), dims = "A1", value = NULL)
+
+#### Arguments
+
+- `sheet`:
+
+  A worksheet
+
+- `dims`:
+
+  Cell range
+
+- `value`:
+
+  `NULL` or a logical vector. See
+  [`wb_add_checkbox()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_checkbox.md).
+
+#### Returns
+
+The `wbWorkbook` object, invisibly
+
+------------------------------------------------------------------------
+
+### `wbWorkbook$remove_checkbox()`
+
+Remove checkboxes from cells
+
+#### Usage
+
+    wbWorkbook$remove_checkbox(sheet = current_sheet(), dims = "A1")
+
+#### Arguments
+
+- `sheet`:
+
+  A worksheet
+
+- `dims`:
+
+  Cell range
 
 #### Returns
 

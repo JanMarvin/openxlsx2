@@ -10,6 +10,17 @@
   worksheet (Part of
   [\#1010](https://github.com/JanMarvin/openxlsx2/issues/1010),
   [@greglum](https://github.com/greglum)).
+- Add
+  [`wb_add_checkbox()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_checkbox.md)
+  and
+  [`wb_remove_checkbox()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_checkbox.md)
+  to add or remove in-cell checkboxes. These differ from the form
+  control checkboxes of
+  [`wb_add_form_control()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_form_control.md).
+  The `featurePropertyBag` part is now registered in the content types
+  when saving, for workbooks that were created as well as loaded.
+  ([\#1753](https://github.com/JanMarvin/openxlsx2/pull/1753),
+  [@vorpalvorpal](https://github.com/vorpalvorpal))
 
 ### Fixes
 
