@@ -19,6 +19,15 @@
   the font of the wrong cell.
   ([\#1754](https://github.com/JanMarvin/openxlsx2/pull/1754),
   [@greglum](https://github.com/greglum))
+- [`apply_numfmt()`](https://janmarvin.github.io/openxlsx2/dev/reference/apply_numfmt.md)
+  formats each distinct value only once. This speeds up
+  `wb_set_col_widths(widths = "auto")` and
+  `write_xlsx(col_widths = "auto")` on date columns, which had become
+  much slower since
+  [\#1501](https://github.com/JanMarvin/openxlsx2/pull/1501). `-0` is
+  now formatted like `0` in scientific formats.
+  ([\#1756](https://github.com/JanMarvin/openxlsx2/pull/1756),
+  [@greglum](https://github.com/greglum))
 - [`wb_freeze_pane()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_freeze_pane.md)
   now keeps the active cell and selected range of a loaded worksheet.
   Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>`
