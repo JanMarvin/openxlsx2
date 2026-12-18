@@ -44,6 +44,16 @@
   to 1048576.
   ([\#1752](https://github.com/JanMarvin/openxlsx2/pull/1752),
   [@greglum](https://github.com/greglum))
+- Several wrapper functions still altered the input workbook, for
+  example
+  [`wb_freeze_pane()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_freeze_pane.md),
+  [`wb_set_grid_lines()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_set_grid_lines.md),
+  [`wb_remove_hyperlink()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_hyperlink.md)
+  and
+  [`wb_unmerge_cells()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_merge_cells.md).
+  They now work on a deep clone.
+  ([\#1758](https://github.com/JanMarvin/openxlsx2/pull/1758),
+  [@greglum](https://github.com/greglum))
 
 ------------------------------------------------------------------------
 

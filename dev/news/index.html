@@ -65,6 +65,7 @@
 <code><a href="../reference/wb_freeze_pane.html">wb_freeze_pane()</a></code> now keeps the active cell and selected range of a loaded worksheet. Other <code>&lt;sheetView&gt;</code> children such as <code>&lt;pivotSelection&gt;</code> and <code>&lt;extLst&gt;</code> are kept as well. (<a href="https://github.com/JanMarvin/openxlsx2/pull/1752" class="external-link">#1752</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>)</li>
 <li>
 <code><a href="../reference/wb_freeze_pane.html">wb_freeze_pane()</a></code> checked <code>first_active_row</code> against the column limit, so rows above 16384 failed with “Column exceeds valid range”. It now accepts rows up to 1048576. (<a href="https://github.com/JanMarvin/openxlsx2/pull/1752" class="external-link">#1752</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>)</li>
+<li>Several wrapper functions still altered the input workbook, for example <code><a href="../reference/wb_freeze_pane.html">wb_freeze_pane()</a></code>, <code><a href="../reference/wb_set_grid_lines.html">wb_set_grid_lines()</a></code>, <code><a href="../reference/wb_add_hyperlink.html">wb_remove_hyperlink()</a></code> and <code><a href="../reference/wb_merge_cells.html">wb_unmerge_cells()</a></code>. They now work on a deep clone. (<a href="https://github.com/JanMarvin/openxlsx2/pull/1758" class="external-link">#1758</a>, <a href="https://github.com/greglum" class="external-link">@greglum</a>)</li>
 </ul><hr></div>
 </div>
     <div class="section level2">
