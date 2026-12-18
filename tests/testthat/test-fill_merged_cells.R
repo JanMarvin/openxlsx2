@@ -164,3 +164,17 @@ test_that("filling merged cells preserves dates", {
   exp <- dates[c(1, 1, 1, 4)]
   expect_equal(got, exp)
 })
+
+test_that("filling merged cells reads the first cell outside dims", {
+  wb <- wb_workbook()$add_worksheet()$
+    add_data(x = "a", dims = "A1")$
+    add_data(x = as.Date("2025-03-05"), dims = "A2")$
+    merge_cells(dims = "A1:B1")$
+    merge_cells(dims = "A2:C2")
+
+  got <- wb_to_df(wb, dims = "B1", col_names = FALSE, fill_merged_cells = TRUE)$B
+  expect_equal(got, "a")
+
+  got <- wb_to_df(wb, dims = "C2", col_names = FALSE, fill_merged_cells = TRUE)$C
+  expect_equal(got, as.Date("2025-03-05"))
+})
