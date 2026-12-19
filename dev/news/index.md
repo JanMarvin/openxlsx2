@@ -4,6 +4,15 @@
 
 ### New features
 
+- [`wb_add_pivot_table()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_pivot_table.md)
+  gains the `params` `filters` (label, value and top/bottom filters),
+  `insert_blank_row`, `show_all`, `item_names` and `page_item`. `choose`
+  now also works for fields that are not used on an axis.
+- [`wb_add_pivot_table()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_pivot_table.md)
+  gains the `params` `base_field` and `base_item` for `show_data_as`
+  values that compare with another item (`difference`, `percent`,
+  `percentDiff`, `runTotal`). Before, the base field and item were
+  always the first ones.
 - Add
   [`wb_unfreeze_pane()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_freeze_pane.md)
   and `wbWorkbook$unfreeze_pane()` to remove frozen panes from a
@@ -24,6 +33,9 @@
 
 ### Fixes
 
+- [`wb_add_pivot_table()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_pivot_table.md)
+  minor cleanups for edge cases, where the pivot table previously would
+  refuse to load.
 - [`wb_remove_hyperlink()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_hyperlink.md)
   with `dims` replaced the remaining hyperlinks with their bare cell
   references, removed all hyperlinks if `dims` matched none, and reset

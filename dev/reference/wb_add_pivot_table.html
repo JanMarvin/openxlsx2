@@ -174,8 +174,30 @@ we misunderstood how the parameter should be used).</p>
 <li><p>show_data_as: accepts character strings as listed above</p></li>
 </ul><p>Miscellaneous:</p><ul><li><p>numfmt: accepts vectors of the form <code>c(formatCode = "0.0%")</code></p></li>
 <li><p>choose: select variables in the form of a named logical vector like
-<code>c(agegp = 'x &gt; "25-34"')</code> for the <code>esoph</code> dataset.</p></li>
+<code>c(agegp = 'x &gt; "25-34"')</code> for the <code>esoph</code> dataset. The condition may use
+<code>!</code> and <code><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na()</a></code>. Items for which it is <code>NA</code> are not selected.</p></li>
 <li><p>sort_item: named list of index or character vectors</p></li>
+<li><p>base_field, base_item: for <code>show_data_as</code> of <code>difference</code>, <code>percent</code>,
+<code>percentDiff</code> and <code>runTotal</code>. <code>base_field</code> is the name of a field used in
+<code>rows</code> or <code>cols</code>, <code>base_item</code> one of its items, <code>"(previous)"</code> or <code>"(next)"</code>.
+One value per data field. Without them the first field of the cache and its
+first item are written.</p></li>
+<li><p>filters: list of filters, each a list with <code>field</code> (a field used in <code>rows</code> or <code>cols</code>),
+<code>type</code>, <code>value</code>, <code>value2</code> (between types) and for value and top/bottom types
+<code>measure</code> (index or name of a <code>data</code> field, default the first) and <code>top</code> (<code>FALSE</code>
+for bottom). <code>type</code> is one of <code>captionEqual</code>, <code>captionNotEqual</code>,
+<code>captionBeginsWith</code>, <code>captionNotBeginsWith</code>, <code>captionEndsWith</code>,
+<code>captionNotEndsWith</code>, <code>captionContains</code>, <code>captionNotContains</code>,
+<code>captionGreaterThan</code>, <code>captionGreaterThanOrEqual</code>, <code>captionLessThan</code>,
+<code>captionLessThanOrEqual</code>, <code>captionBetween</code>, <code>captionNotBetween</code>, <code>valueEqual</code>,
+<code>valueNotEqual</code>, <code>valueGreaterThan</code>, <code>valueGreaterThanOrEqual</code>,
+<code>valueLessThan</code>, <code>valueLessThanOrEqual</code>, <code>valueBetween</code>, <code>valueNotBetween</code>,
+<code>count</code>, <code>percent</code> or <code>sum</code> (top or bottom filters).</p></li>
+<li><p>insert_blank_row: names of fields that get a blank row after each item.</p></li>
+<li><p>show_all: names of fields that show items without data.</p></li>
+<li><p>item_names: named list per field of named character vectors, mapping an item
+to the caption shown for it.</p></li>
+<li><p>page_item: named list per page field with the selected item.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
