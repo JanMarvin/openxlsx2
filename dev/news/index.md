@@ -33,6 +33,10 @@
 
 ### Fixes
 
+- Formulas of `xlsb` files that call `XIRR()` were imported as
+  `XIRR(,,)(...)`, and a `%s` inside a string, sheet name or table
+  column of an `xlsb` or `xls` formula was dropped. Both are imported
+  unchanged now.
 - [`wb_add_pivot_table()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_pivot_table.md)
   minor cleanups for edge cases, where the pivot table previously would
   refuse to load.
