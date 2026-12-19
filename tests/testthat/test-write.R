@@ -1886,3 +1886,116 @@ test_that("complex, classed logical and rich shared strings are written", {
     "<si><r><rPr><b/></rPr><t>a</t></r><r><rPr/><t>b</t></r></si>"
   )
 })
+
+test_that("pivot tables count their page fields", {
+  wb <- wb_workbook()$add_worksheet()$add_data(x = mtcars)$add_worksheet()
+  df <- wb_data(wb, sheet = 1)
+  wb$add_pivot_table(df, sheet = 2, dims = "A5", filter = c("am", "vs"), rows = "cyl", data = "hp")
+  expect_match(wb$pivotTables[[1]], '<pageFields count="2">', fixed = TRUE)
+})
+
+test_that("pivot table choose handles missing values", {
+  wb <- wb_workbook()$add_worksheet()$add_data(x = data.frame(g = c("a", "b", NA), v = 1:3))$add_worksheet()
+  df <- wb_data(wb, sheet = 1)
+  wb$add_pivot_table(df, sheet = 2, rows = "g", data = "v", params = list(choose = c(g = 'x != "a"')))
+  expect_match(wb$pivotTables[[1]], 'h="1"', fixed = TRUE)
+  wb$add_pivot_table(df, sheet = 2, dims = "E3", rows = "g", data = "v", params = list(choose = c(g = 'is.na(x) | x != "a"')))
+  expect_equal(lengths(regmatches(wb$pivotTables, gregexpr('h="1"', wb$pivotTables))), c(2L, 1L))
+})
+
+test_that("pivot tables with values on rows list the values field in the rows", {
+  wb <- wb_workbook()$add_worksheet()$add_data(x = mtcars)$add_worksheet()
+  df <- wb_data(wb, sheet = 1)
+  wb$add_pivot_table(df, sheet = 2, rows = "cyl", data = c("disp", "hp"), params = list(data_on_rows = TRUE))
+  got <- wb$pivotTables[[1]]
+  expect_match(got, '<rowFields count="2"><field x="1"/><field x="-2"/></rowFields>', fixed = TRUE)
+  expect_false(grepl("<colFields", got, fixed = TRUE))
+  expect_match(got, '<rowItems count="11">', fixed = TRUE)
+  expect_match(got, 'firstDataRow="1"', fixed = TRUE)
+
+  wb$add_pivot_table(df, sheet = 2, dims = "H3", rows = "cyl", cols = "am", data = c("disp", "hp"),
+                     params = list(data_on_rows = TRUE))
+  got <- wb$pivotTables[[2]]
+  expect_match(got, '<colFields count="1"><field x="8"/></colFields>', fixed = TRUE)
+  expect_match(got, 'firstDataRow="2"', fixed = TRUE)
+})
+
+test_that("show_data_as shorter than data fields leaves the others at default", {
+  wb <- wb_workbook()$add_worksheet("data")$add_worksheet("pivot")
+  df <- data.frame(g = c("a", "b", "a"), x = 1:3, y = 4:6)
+  wb$add_data(sheet = "data", x = df)
+  df <- wb_data(wb, sheet = "data")
+  wb$add_pivot_table(df, dims = "A3", sheet = "pivot", rows = "g", data = c("x", "y"),
+                     fun = c("sum", "sum"), params = list(show_data_as = "percentOfTotal"))
+  expect_match(wb$pivotTables[[1]], 'showDataAs="percentOfTotal"', fixed = TRUE)
+  expect_no_match(wb$pivotTables[[1]], 'showDataAs="NA"', fixed = TRUE)
+})
+
+test_that("base_field and base_item are written for data fields", {
+  wb <- wb_workbook()$add_worksheet("data")$add_worksheet("pivot")
+  df <- data.frame(g = c("b", "a", "c", "a"), h = c("x", "y", "x", "y"), v = 1:4)
+  wb$add_data(sheet = "data", x = df)
+  df <- wb_data(wb, sheet = "data")
+  wb$add_pivot_table(df, dims = "A3", sheet = "pivot", rows = "g", cols = "h", data = "v", fun = "sum",
+                     params = list(show_data_as = "difference", base_field = "h", base_item = "y"))
+  expect_match(wb$pivotTables[[1]], 'baseField="1" baseItem="1"', fixed = TRUE)
+  wb$add_pivot_table(df, dims = "A13", sheet = "pivot", rows = "g", cols = "h", data = "v", fun = "sum",
+                     params = list(show_data_as = "percentDiff", base_field = "g", base_item = "(previous)"))
+  expect_match(wb$pivotTables[[2]], 'baseField="0" baseItem="1048828"', fixed = TRUE)
+  expect_error(
+    wb$add_pivot_table(df, dims = "A23", sheet = "pivot", rows = "g", data = "v", fun = "sum",
+                       params = list(show_data_as = "difference", base_field = "v")),
+    "rows"
+  )
+  expect_error(
+    wb$add_pivot_table(df, dims = "A23", sheet = "pivot", rows = "g", data = "v", fun = "sum",
+                       params = list(show_data_as = "difference", base_field = "g", base_item = "z")),
+    "not an item"
+  )
+})
+
+test_that("pivot table filters, blank rows, item names, page items and show all are written", {
+  df <- data.frame(g = c("b", "a", "c", "a"), h = c("x", "y", "x", "y"), k = c("p", "q", "p", "q"), v = 1:4)
+  wb <- wb_workbook()$add_worksheet("data")$add_data(x = df)$add_worksheet("p")
+  dat <- wb_data(wb, sheet = 1)
+  wb$add_pivot_table(
+    dat, dims = "A5", sheet = "p", filter = "k", rows = c("g", "h"), data = "v", fun = "sum",
+    params = list(
+      filters = list(
+        list(field = "g", type = "captionBeginsWith", value = "a"),
+        list(field = "h", type = "valueBetween", value = 1, value2 = 5, measure = "v"),
+        list(field = "g", type = "count", value = 2, top = FALSE)
+      ),
+      insert_blank_row = "g", item_names = list(g = c(a = "Alpha")), show_all = "h",
+      page_item = list(k = "q"), choose = c(g = 'x != "c"')
+    )
+  )
+  got <- wb$pivotTables[[1]]
+  expect_match(got, '<filters count="3">', fixed = TRUE)
+  expect_match(got, '<filter fld="0" type="captionBeginsWith" evalOrder="-1" id="1">', fixed = TRUE)
+  expect_match(got, '<customFilter val="a*"/>', fixed = TRUE)
+  expect_match(got, 'iMeasureFld="0" stringValue1="1" stringValue2="5"', fixed = TRUE)
+  expect_match(got, '<customFilters and="1">', fixed = TRUE)
+  expect_match(got, '<top10 top="0" val="2" filterVal="2"/>', fixed = TRUE)
+  expect_match(got, 'insertBlankRow="1"', fixed = TRUE)
+  expect_match(got, '<item n="Alpha" x="1" h="0"/>', fixed = TRUE)
+  expect_match(got, 'showAll="1"', fixed = TRUE)
+  expect_match(got, '<pageField fld="2" item="1" hier="-1"/>', fixed = TRUE)
+  expect_true(grepl("</pivotTableStyleInfo>|<pivotTableStyleInfo[^>]*/><filters", got))
+
+  wb$add_worksheet("q")
+  wb$add_pivot_table(dat, dims = "A3", sheet = "q", rows = "g", data = "v", params = list(choose = c(h = 'x != "y"')))
+  expect_match(wb$pivotDefinitions[[2]], '<cacheField name="h" numFmtId="0"><sharedItems count="2">', fixed = TRUE)
+  expect_match(wb$pivotTables[[2]], '<item x="1" h="1"/>', fixed = TRUE)
+
+  expect_error(
+    wb$add_pivot_table(dat, dims = "A3", sheet = "q", rows = "g", data = "v",
+                       params = list(filters = list(list(field = "k", type = "captionEqual", value = "p")))),
+    "must be a field used in"
+  )
+  expect_error(
+    wb$add_pivot_table(dat, dims = "A3", sheet = "q", rows = "g", data = "v",
+                       params = list(filters = list(list(field = "g", type = "nope", value = "p")))),
+    "`type` must be one of"
+  )
+})

@@ -2367,6 +2367,8 @@ wbWorkbook <- R6::R6Class(
         cacheId
       )
 
+      choose_fields <- names(params$choose)
+      if (length(choose_fields)) slicer <- unique(c(slicer[nzchar(slicer)], choose_fields))
       self$append("pivotDefinitions", pivot_def_xml(x, filter, rows, cols, data, slicer, timeline, cacheId))
 
       self$append("pivotDefinitionsRels", pivot_def_rel(cacheId))
