@@ -1953,3 +1953,49 @@ test_that("base_field and base_item are written for data fields", {
     "not an item"
   )
 })
+
+test_that("pivot table filters, blank rows, item names, page items and show all are written", {
+  df <- data.frame(g = c("b", "a", "c", "a"), h = c("x", "y", "x", "y"), k = c("p", "q", "p", "q"), v = 1:4)
+  wb <- wb_workbook()$add_worksheet("data")$add_data(x = df)$add_worksheet("p")
+  dat <- wb_data(wb, sheet = 1)
+  wb$add_pivot_table(
+    dat, dims = "A5", sheet = "p", filter = "k", rows = c("g", "h"), data = "v", fun = "sum",
+    params = list(
+      filters = list(
+        list(field = "g", type = "captionBeginsWith", value = "a"),
+        list(field = "h", type = "valueBetween", value = 1, value2 = 5, measure = "v"),
+        list(field = "g", type = "count", value = 2, top = FALSE)
+      ),
+      insert_blank_row = "g", item_names = list(g = c(a = "Alpha")), show_all = "h",
+      page_item = list(k = "q"), choose = c(g = 'x != "c"')
+    )
+  )
+  got <- wb$pivotTables[[1]]
+  expect_match(got, '<filters count="3">', fixed = TRUE)
+  expect_match(got, '<filter fld="0" type="captionBeginsWith" evalOrder="-1" id="1">', fixed = TRUE)
+  expect_match(got, '<customFilter val="a*"/>', fixed = TRUE)
+  expect_match(got, 'iMeasureFld="0" stringValue1="1" stringValue2="5"', fixed = TRUE)
+  expect_match(got, '<customFilters and="1">', fixed = TRUE)
+  expect_match(got, '<top10 top="0" val="2" filterVal="2"/>', fixed = TRUE)
+  expect_match(got, 'insertBlankRow="1"', fixed = TRUE)
+  expect_match(got, '<item n="Alpha" x="1" h="0"/>', fixed = TRUE)
+  expect_match(got, 'showAll="1"', fixed = TRUE)
+  expect_match(got, '<pageField fld="2" item="1" hier="-1"/>', fixed = TRUE)
+  expect_true(grepl("</pivotTableStyleInfo>|<pivotTableStyleInfo[^>]*/><filters", got))
+
+  wb$add_worksheet("q")
+  wb$add_pivot_table(dat, dims = "A3", sheet = "q", rows = "g", data = "v", params = list(choose = c(h = 'x != "y"')))
+  expect_match(wb$pivotDefinitions[[2]], '<cacheField name="h" numFmtId="0"><sharedItems count="2">', fixed = TRUE)
+  expect_match(wb$pivotTables[[2]], '<item x="1" h="1"/>', fixed = TRUE)
+
+  expect_error(
+    wb$add_pivot_table(dat, dims = "A3", sheet = "q", rows = "g", data = "v",
+                       params = list(filters = list(list(field = "k", type = "captionEqual", value = "p")))),
+    "must be a field used in"
+  )
+  expect_error(
+    wb$add_pivot_table(dat, dims = "A3", sheet = "q", rows = "g", data = "v",
+                       params = list(filters = list(list(field = "g", type = "nope", value = "p")))),
+    "`type` must be one of"
+  )
+})

@@ -2,6 +2,7 @@
 
 ## New features
 
+* `wb_add_pivot_table()` gains the `params` `filters` (label, value and top/bottom filters), `insert_blank_row`, `show_all`, `item_names` and `page_item`. `choose` now also works for fields that are not used on an axis.
 * `wb_add_pivot_table()` gains the `params` `base_field` and `base_item` for `show_data_as` values that compare with another item (`difference`, `percent`, `percentDiff`, `runTotal`). Before, the base field and item were always the first ones.
 * Add `wb_unfreeze_pane()` and `wbWorkbook$unfreeze_pane()` to remove frozen panes from a worksheet (Part of [#1010](https://github.com/JanMarvin/openxlsx2/issues/1010), @greglum).
 * Add `wb_add_checkbox()` and `wb_remove_checkbox()` to add or remove in-cell checkboxes. These differ from the form control checkboxes of `wb_add_form_control()`. The `featurePropertyBag` part is now registered in the content types when saving, for workbooks that were created as well as loaded. ([#1753](https://github.com/JanMarvin/openxlsx2/pull/1753), @vorpalvorpal)

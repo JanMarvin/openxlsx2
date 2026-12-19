@@ -494,6 +494,22 @@ wb_add_data_table <- function(
 #'  `rows` or `cols`, `base_item` one of its items, `"(previous)"` or `"(next)"`.
 #'  One value per data field. Without them the first field of the cache and its
 #'  first item are written.
+#' * filters: list of filters, each a list with `field` (a field used in `rows` or `cols`),
+#' `type`, `value`, `value2` (between types) and for value and top/bottom types
+#' `measure` (index or name of a `data` field, default the first) and `top` (`FALSE`
+#' for bottom). `type` is one of `captionEqual`, `captionNotEqual`,
+#' `captionBeginsWith`, `captionNotBeginsWith`, `captionEndsWith`,
+#' `captionNotEndsWith`, `captionContains`, `captionNotContains`,
+#' `captionGreaterThan`, `captionGreaterThanOrEqual`, `captionLessThan`,
+#' `captionLessThanOrEqual`, `captionBetween`, `captionNotBetween`, `valueEqual`,
+#' `valueNotEqual`, `valueGreaterThan`, `valueGreaterThanOrEqual`,
+#' `valueLessThan`, `valueLessThanOrEqual`, `valueBetween`, `valueNotBetween`,
+#' `count`, `percent` or `sum` (top or bottom filters).
+#' * insert_blank_row: names of fields that get a blank row after each item.
+#' * show_all: names of fields that show items without data.
+#' * item_names: named list per field of named character vectors, mapping an item
+#' to the caption shown for it.
+#' * page_item: named list per page field with the selected item.
 #'
 #' @param wb A Workbook object containing a #' worksheet.
 #' @param x A `data.frame` that inherits the [`wb_data`][wb_data()] class.

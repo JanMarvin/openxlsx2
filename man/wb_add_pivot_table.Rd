@@ -117,6 +117,22 @@ Miscellaneous:
 \code{rows} or \code{cols}, \code{base_item} one of its items, \code{"(previous)"} or \code{"(next)"}.
 One value per data field. Without them the first field of the cache and its
 first item are written.
+\item filters: list of filters, each a list with \code{field} (a field used in \code{rows} or \code{cols}),
+\code{type}, \code{value}, \code{value2} (between types) and for value and top/bottom types
+\code{measure} (index or name of a \code{data} field, default the first) and \code{top} (\code{FALSE}
+for bottom). \code{type} is one of \code{captionEqual}, \code{captionNotEqual},
+\code{captionBeginsWith}, \code{captionNotBeginsWith}, \code{captionEndsWith},
+\code{captionNotEndsWith}, \code{captionContains}, \code{captionNotContains},
+\code{captionGreaterThan}, \code{captionGreaterThanOrEqual}, \code{captionLessThan},
+\code{captionLessThanOrEqual}, \code{captionBetween}, \code{captionNotBetween}, \code{valueEqual},
+\code{valueNotEqual}, \code{valueGreaterThan}, \code{valueGreaterThanOrEqual},
+\code{valueLessThan}, \code{valueLessThanOrEqual}, \code{valueBetween}, \code{valueNotBetween},
+\code{count}, \code{percent} or \code{sum} (top or bottom filters).
+\item insert_blank_row: names of fields that get a blank row after each item.
+\item show_all: names of fields that show items without data.
+\item item_names: named list per field of named character vectors, mapping an item
+to the caption shown for it.
+\item page_item: named list per page field with the selected item.
 }
 }
 \examples{

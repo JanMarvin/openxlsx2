@@ -232,7 +232,7 @@ get_item_order <- function(dat, name, item_order) {
   item_order
 }
 
-get_items <- function(data, x, item_order, slicer = FALSE, choose = NULL, has_default = TRUE) {
+get_items <- function(data, x, item_order, slicer = FALSE, choose = NULL, has_default = TRUE, item_names = NULL) {
   x <- abs(x)
 
   dat <- distinct(data[[x]])
@@ -279,10 +279,16 @@ get_items <- function(data, x, item_order, slicer = FALSE, choose = NULL, has_de
       # # TODO this sets the order of the pivot elements
       # c(seq_along(unique(data[[x]])) - 1L, "default"),
       function(val) {
-        if (vals[val] == "default")
+        if (vals[val] == "default") {
           xml_node_create("item", xml_attributes = c(t = vals[val]))
-        else
-          xml_node_create("item", xml_attributes = c(x = vals[val], h = hide[val]))
+        } else {
+          caption <- NULL
+          if (!is.null(item_names)) {
+            caption <- unname(item_names[as.character(dat[item_order[val]])])
+            if (is.na(caption)) caption <- NULL
+          }
+          xml_node_create("item", xml_attributes = c(n = caption, x = vals[val], h = hide[val]), escapes = TRUE)
+        }
       },
       USE.NAMES = FALSE
     )
@@ -347,6 +353,111 @@ values_on_rows_items <- function(data, rows_pos, n_data) {
   )
 
   xml_node_create("rowItems", xml_attributes = c(count = as.character(length(item))), xml_children = item)
+}
+
+pivot_filters_xml <- function(filters, x, axis_pos, data) {
+
+  if (is.null(filters)) return("")
+
+  caption_ops <- list(
+    captionEqual = list(NULL, "%s"),
+    captionNotEqual = list("notEqual", "%s"),
+    captionBeginsWith = list(NULL, "%s*"),
+    captionNotBeginsWith = list("notEqual", "%s*"),
+    captionEndsWith = list(NULL, "*%s"),
+    captionNotEndsWith = list("notEqual", "*%s"),
+    captionContains = list(NULL, "*%s*"),
+    captionNotContains = list("notEqual", "*%s*"),
+    captionGreaterThan = list("greaterThan", "%s"),
+    captionGreaterThanOrEqual = list("greaterThanOrEqual", "%s"),
+    captionLessThan = list("lessThan", "%s"),
+    captionLessThanOrEqual = list("lessThanOrEqual", "%s")
+  )
+  value_ops <- list(
+    valueEqual = NULL,
+    valueNotEqual = "notEqual",
+    valueGreaterThan = "greaterThan",
+    valueGreaterThanOrEqual = "greaterThanOrEqual",
+    valueLessThan = "lessThan",
+    valueLessThanOrEqual = "lessThanOrEqual"
+  )
+  top_types <- c("count", "percent", "sum")
+
+  out <- character(0L)
+  for (k in seq_along(filters)) {
+    flt <- filters[[k]]
+    nm <- flt$field
+    pos <- match(nm, names(x))
+    if (length(nm) != 1L || is.na(pos) || !(pos %in% axis_pos)) {
+      stop("`filters`: `field` must be a field used in `rows` or `cols`.", call. = FALSE)
+    }
+    type <- flt$type
+    known <- c(names(caption_ops), "captionBetween", "captionNotBetween", names(value_ops),
+               "valueBetween", "valueNotBetween", top_types)
+    if (length(type) != 1L || !(type %in% known)) {
+      stop("`filters`: `type` must be one of ", paste0("\"", known, "\"", collapse = ", "), ".", call. = FALSE)
+    }
+    if (is.null(flt$value)) stop("`filters`: `value` is required.", call. = FALSE)
+    is_value <- type %in% c(names(value_ops), "valueBetween", "valueNotBetween", top_types)
+    measure <- NULL
+    if (is_value) {
+      measure <- if (is.null(flt$measure)) 1L else flt$measure
+      if (is.character(measure)) measure <- match(measure, data)
+      if (length(measure) != 1L || is.na(measure) || measure < 1L || measure > length(data)) {
+        stop("`filters`: `measure` must be one of the `data` fields.", call. = FALSE)
+      }
+      measure <- as.character(measure - 1L)
+    }
+    between <- type %in% c("captionBetween", "captionNotBetween", "valueBetween", "valueNotBetween")
+    if (between && is.null(flt$value2)) stop("`filters`: `value2` is required for between filters.", call. = FALSE)
+    s1 <- NULL
+    s2 <- NULL
+    if (type %in% top_types) {
+      val <- flt$value
+      top <- if (is.null(flt$top)) TRUE else isTRUE(flt$top)
+      column <- xml_node_create(
+        "top10",
+        xml_attributes = c(top = if (!top) "0", val = as.character(val), filterVal = as.character(val))
+      )
+    } else {
+      one <- function(op, val) xml_node_create("customFilter", xml_attributes = c(operator = op, val = as.character(val)), escapes = TRUE)
+      if (type %in% names(caption_ops)) {
+        spec <- caption_ops[[type]]
+        custom <- one(spec[[1L]], sprintf(spec[[2L]], flt$value))
+        and <- NULL
+      } else if (type %in% names(value_ops)) {
+        custom <- one(value_ops[[type]], flt$value)
+        and <- NULL
+      } else if (type %in% c("captionBetween", "valueBetween")) {
+        custom <- paste0(one("greaterThanOrEqual", flt$value), one("lessThanOrEqual", flt$value2))
+        and <- "1"
+      } else {
+        custom <- paste0(one("lessThan", flt$value), one("greaterThan", flt$value2))
+        and <- NULL
+      }
+      if (type %in% c("valueBetween", "valueNotBetween")) {
+        s1 <- as.character(flt$value)
+        s2 <- as.character(flt$value2)
+      }
+      column <- xml_node_create("customFilters", xml_attributes = c(and = and), xml_children = custom)
+    }
+    auto <- xml_node_create(
+      "autoFilter",
+      xml_attributes = c(ref = "A1"),
+      xml_children = xml_node_create("filterColumn", xml_attributes = c(colId = "0"), xml_children = column)
+    )
+    out <- c(out, xml_node_create(
+      "filter",
+      xml_attributes = c(
+        fld = as.character(pos - 1L), type = type, evalOrder = "-1", id = as.character(k),
+        iMeasureFld = measure, stringValue1 = s1, stringValue2 = s2
+      ),
+      xml_children = auto,
+      escapes = TRUE
+    ))
+  }
+
+  xml_node_create("filters", xml_attributes = c(count = as.character(length(out))), xml_children = out)
 }
 
 create_pivot_table <- function(
@@ -425,7 +536,8 @@ create_pivot_table <- function(
     "sort_col", "sort_item", "sort_row", "subtotal_hidden_items",
     "table_style", "tag", "use_auto_formatting", "vacated_style",
     "visual_totals",
-    "subtotal_top", "default_subtotal"
+    "subtotal_top", "default_subtotal", "filters", "insert_blank_row",
+    "item_names", "page_item", "show_all"
   )
   params <- standardize_case_names(params, arguments = arguments, return = TRUE)
 
@@ -575,10 +687,12 @@ create_pivot_table <- function(
     choose    <- params$choose
     multi     <- if (is.null(choose)) NULL else as_xml_attr(TRUE)
 
+    insert_blank <- if (names(x)[i] %in% params$insert_blank_row) c(insertBlankRow = "1") else NULL
     attrs <- c(
       axis, dataField,
       subtotalTop = subtotalTop,
-      showAll = "0",
+      showAll = if (names(x)[i] %in% params$show_all) "1" else "0",
+      insert_blank,
       defaultSubtotal = defaultSubtotal,
       multipleItemSelectionAllowed = multi,
       sortType = sort,
@@ -601,7 +715,7 @@ create_pivot_table <- function(
       "pivotField",
       xml_attributes = attrs)
 
-    if (i %in% c(filter_pos, rows_pos, cols_pos)) {
+    if (i %in% c(filter_pos, rows_pos, cols_pos, match(names(choose), names(x)))) {
       nms <- names(x)[i]
       sort_itm <- sort_item[[nms]]
       if (!is.null(choose) && !is.na(choose[nms])) {
@@ -612,7 +726,7 @@ create_pivot_table <- function(
       tmp <- xml_node_create(
         "pivotField",
         xml_attributes = attrs,
-        xml_children = paste0(paste0(get_items(x, i, sort_itm, FALSE, choo, has_default), collapse = ""), autoSortScope, downfill))
+        xml_children = paste0(paste0(get_items(x, i, sort_itm, FALSE, choo, has_default, params$item_names[[nms]]), collapse = ""), autoSortScope, downfill))
     }
 
     pivotField <- c(pivotField, tmp)
@@ -630,9 +744,23 @@ create_pivot_table <- function(
   dim <- dims
 
   if (use_filter) {
+    page_field_xml <- vapply(filter_pos, function(pos) {
+      nm <- names(x)[pos]
+      item <- NULL
+      if (!is.null(params$page_item[[nm]])) {
+        dat <- distinct(x[[nm]])
+        at <- match(as.character(params$page_item[[nm]]), as.character(dat))
+        if (is.na(at)) {
+          stop(sprintf("`page_item` '%s' is not an item of '%s'.", params$page_item[[nm]], nm), call. = FALSE)
+        }
+        item_order <- get_item_order(dat, nm, params$sort_item[[nm]])
+        item <- as.character(match(at, item_order) - 1L)
+      }
+      xml_node_create("pageField", xml_attributes = c(fld = as.character(pos - 1L), item = item, hier = "-1"))
+    }, "")
     pageFields <- paste0(
       sprintf('<pageFields count="%s">', length(filter_pos)),
-      paste0(sprintf('<pageField fld="%s" hier="-1" />', filter_pos - 1L), collapse = ""),
+      paste0(page_field_xml, collapse = ""),
       '</pageFields>')
   } else {
     pageFields <- ""
@@ -746,6 +874,8 @@ create_pivot_table <- function(
       colPageCount   = as_binary(use_filter)
     )
   )
+
+  filters_xml <- pivot_filters_xml(params$filters, x, c(rows_pos, cols_pos), data)
 
   table_style <- "PivotStyleLight16"
   if (!is.null(params$table_style))
@@ -949,6 +1079,7 @@ create_pivot_table <- function(
       pageFields,
       dataFields,
       pivotTableStyleInfo,
+      filters_xml,
       extLst
     )
   )
