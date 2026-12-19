@@ -121,6 +121,20 @@ inline std::string readstring(std::string& mystring, T& sas) {
   return (mystring);
 }
 
+// "%s" marks the place of an argument in the formula templates. A percent sign
+// from the file must not be mistaken for it. parseRPN() turns "%%" back into "%"
+inline std::string escape_percent(const std::string& input) {
+  std::string result;
+  result.reserve(input.length());
+
+  for (char c : input) {
+    if (c == '%') result += "%%";
+    else result += c;
+  }
+
+  return result;
+}
+
 inline std::string escape_quote(const std::string& input) {
   std::string result;
   result.reserve(input.length());
@@ -1213,25 +1227,39 @@ inline std::string parseRPN(const std::string& expression) {
       break;  // Stop parsing at the first empty line
     }
     std::string token = line;
-    // Rcpp::Rcout << token << std::endl;
-    if (token.find("%s") != std::string::npos) {
-      size_t pos = token.rfind("%s");
-      while (pos != std::string::npos) {
-        if (!formulaStack.empty()) {
-          token.replace(pos, 2, formulaStack.top());
-          formulaStack.pop();
-        } else {
-          // some functions are actually empty like RAND(). Have to check if
-          // argument order is correct in this case
-          token.replace(pos, 2, "");
-        }
-        pos = token.rfind("%s");
-      }
-      formulaStack.push(token);
-    } else {
-      // Rcpp::Rcout << "push to stack: " << token << std::endl;
-      formulaStack.push(token);
+
+    // find the placeholders, "%%" is a literal percent sign
+    std::vector<size_t> slots;
+    for (size_t k = 0; k + 1 < token.size(); ++k) {
+      if (token[k] != '%') continue;
+      if (token[k + 1] == 's') slots.push_back(k);
+      if (token[k + 1] == 's' || token[k + 1] == '%') ++k;
     }
+
+    // the last placeholder takes the top of the stack. Some functions are
+    // actually empty like RAND(), their placeholders are replaced by nothing
+    std::vector<std::string> args(slots.size());
+    for (size_t k = slots.size(); k > 0; --k) {
+      if (!formulaStack.empty()) {
+        args[k - 1] = formulaStack.top();
+        formulaStack.pop();
+      }
+    }
+
+    std::string out;
+    size_t slot = 0;
+    for (size_t k = 0; k < token.size(); ++k) {
+      if (slot < slots.size() && k == slots[slot]) {
+        out += args[slot++];
+        ++k;
+      } else if (token[k] == '%' && k + 1 < token.size() && token[k + 1] == '%') {
+        out += '%';
+        ++k;
+      } else {
+        out += token[k];
+      }
+    }
+    formulaStack.push(out);
   }
 
   std::string parsedFormula;
@@ -1365,7 +1393,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
               fml_out += "#REF!\n";
               break;
             }
-            fml_out += table->second.name;
+            fml_out += escape_percent(table->second.name);
 
             bool no_row_type = view_flags.invalid() == 1 || view_flags.nonresident() == 1;
 
@@ -1397,7 +1425,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
             if (!(view_flags.invalid() == 1 || view_flags.nonresident() == 1 || view_flags.columns() == 0)) {
               // Rcpp::Rcout << "colFirst" << std::endl;
               if (view_flags.columns() > 1 || view_flags.rowType() > data) fml_out += "[";
-              fml_out += colFirst < table->second.columns.size() ? table->second.columns[colFirst] : std::string("#REF!");
+              fml_out += colFirst < table->second.columns.size() ? escape_percent(table->second.columns[colFirst]) : std::string("#REF!");
               if (view_flags.columns() > 1 || view_flags.rowType() > data) fml_out  += "]";
             }
 
@@ -1405,7 +1433,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
             if ((colFirst < colLast) && !(view_flags.invalid() == 1 || view_flags.nonresident() == 1 || view_flags.columns() == 0)) {
               // Rcpp::Rcout << "colLast" << std::endl;
               fml_out += ":[";
-              fml_out += colLast < table->second.columns.size() ? table->second.columns[colLast] : std::string("#REF!");
+              fml_out += colLast < table->second.columns.size() ? escape_percent(table->second.columns[colLast]) : std::string("#REF!");
               if (view_flags.columns() > 1 || view_flags.rowType() > data) fml_out  += "]";
             }
 
@@ -1698,7 +1726,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
         std::string esc_quote = PtrStr(sas, swapit);
         // Rcpp::Rcout << esc_quote << std::endl;
         if (esc_quote == "\n") fml_out += '\"'; // + escape_quote(esc_quote) + "\"";
-        else fml_out += "\"" + escape_xml(escape_quote(esc_quote)) + "\"";
+        else fml_out += "\"" + escape_percent(escape_xml(escape_quote(esc_quote))) + "\"";
         fml_out += "\n";
 
         break;
@@ -1768,7 +1796,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
         if (ixti == 0xFFFF || ixti >= ctx.xti.size() || ctx.xti[ixti] == "#REF") {
           fml_out += "#REF!";
         } else {
-          fml_out += ctx.xti[ixti] + "!" + cells;
+          fml_out += escape_percent(ctx.xti[ixti]) + "!" + cells;
         }
         fml_out += "\n";
 
@@ -1821,7 +1849,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
         if (ixti == 0xFFFF || ixti >= ctx.xti.size() || ctx.xti[ixti] == "#REF") {
           fml_out += "#REF!";
         } else {
-          fml_out += ctx.xti[ixti] + "!" + cells;
+          fml_out += escape_percent(ctx.xti[ixti]) + "!" + cells;
         }
         fml_out += "\n";
 
@@ -1876,7 +1904,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
         // fml_out += std::to_string(nameindex);
 
         if (nameindex >= 1 && nameindex <= ctx.names.size())
-          fml_out += ctx.names[nameindex - 1];
+          fml_out += escape_percent(ctx.names[nameindex - 1]);
         else
           fml_out += "#NAME?";
         fml_out += "\n";
@@ -1904,7 +1932,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
         // fml_out += std::to_string(nameindex);
 
         if (nameindex >= 1 && nameindex <= ctx.names.size())
-          fml_out += ctx.names[nameindex - 1];
+          fml_out += escape_percent(ctx.names[nameindex - 1]);
         else
           fml_out += "#NAME?";
         fml_out += "\n";
@@ -1947,7 +1975,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
         unused2 = readbin(unused2, sas, swapit);
 
         if (ixti != 0xFFFF && ixti < ctx.xti.size() && ctx.xti[ixti] != "#REF") {
-          fml_out += ctx.xti[ixti] + "!";
+          fml_out += escape_percent(ctx.xti[ixti]) + "!";
         }
         fml_out += "#REF!";
         fml_out += "\n";
@@ -1995,7 +2023,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
         unused3 = readbin(unused3, sas, swapit);
 
         if (ixti != 0xFFFF && ixti < ctx.xti.size() && ctx.xti[ixti] != "#REF") {
-          fml_out += ctx.xti[ixti] + "!";
+          fml_out += escape_percent(ctx.xti[ixti]) + "!";
         }
         fml_out += "#REF!";
         fml_out += "\n";
@@ -2039,11 +2067,11 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
         // with variable number of  arguments
         fCeFunc = (tab >> 15) & 0x0001;
         tab &= 0x7FFF;
-        if (fCeFunc) {
-          fml_out += Cetab(tab);
-        } else {
-          fml_out += Ftab(tab);
-        }
+        std::string fname = fCeFunc ? Cetab(tab) : Ftab(tab);
+        // the arguments are added below, a fixed argument template must not
+        // contribute its own
+        if (fname.find('(') != std::string::npos) fname.erase(fname.find('('));
+        fml_out += fname;
 
         fml_out += "(";
         if (cparams) fml_out += "%s"; // RAND() needs no argument
@@ -2239,7 +2267,7 @@ inline std::string rgcb(std::string fml_out, std::istream& sas, bool swapit, boo
               cch = readbin(cch, sas, swapit);
               std::string rgch(cch, '\0');
               rgch = read_xlwidestring(rgch, sas);
-              rgch = "\"" + escape_quote(rgch) + "\"";
+              rgch = "\"" + escape_percent(escape_quote(rgch)) + "\"";
 
               if (debug) Rcpp::Rcout << rgch << std::endl;
               array_elems.push_back(rgch);

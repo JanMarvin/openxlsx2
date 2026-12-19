@@ -369,7 +369,7 @@ inline std::string xls_rgce(const XlsRgce& rgce, XlsFormulaContext& ctx, bool sw
       case PtgStr: {
         std::streampos rec_end = xls_no_end;
         std::string text = XLUnicodeString(sas, swapit, false, rec_end);
-        out += "\"" + escape_quote(text) + "\"\n";
+        out += "\"" + escape_percent(escape_quote(text)) + "\"\n";
         break;
       }
 
@@ -460,7 +460,7 @@ inline std::string xls_rgce(const XlsRgce& rgce, XlsFormulaContext& ctx, bool sw
         index = readbin(index, sas, swapit);
         unused = readbin(unused, sas, swapit);
         if (index == 0 || index > ctx.names.size()) out += "#NAME?\n";
-        else out += ctx.names[index - 1] + "\n";
+        else out += escape_percent(ctx.names[index - 1]) + "\n";
         break;
       }
 
@@ -475,7 +475,7 @@ inline std::string xls_rgce(const XlsRgce& rgce, XlsFormulaContext& ctx, bool sw
         uint16_t ixti = 0;
         ixti = readbin(ixti, sas, swapit);
         std::string ref = ptg == PtgRef3d ? xls_loc(sas, swapit, false, ctx) : xls_area(sas, swapit, false, ctx);
-        if (ixti < ctx.xti.size() && !ctx.xti[ixti].empty()) out += ctx.xti[ixti] + ref + "\n";
+        if (ixti < ctx.xti.size() && !ctx.xti[ixti].empty()) out += escape_percent(ctx.xti[ixti]) + ref + "\n";
         else out += "#REF!\n";
         break;
       }
@@ -485,7 +485,7 @@ inline std::string xls_rgce(const XlsRgce& rgce, XlsFormulaContext& ctx, bool sw
         uint32_t index = 0;
         ixti = readbin(ixti, sas, swapit);
         index = readbin(index, sas, swapit);
-        if (ixti < ctx.xnames.size() && index > 0 && index <= ctx.xnames[ixti].size()) out += ctx.xnames[ixti][index - 1] + "\n";
+        if (ixti < ctx.xnames.size() && index > 0 && index <= ctx.xnames[ixti].size()) out += escape_percent(ctx.xnames[ixti][index - 1]) + "\n";
         else out += "#NAME?\n";
         break;
       }
@@ -522,7 +522,7 @@ inline std::string xls_rgce(const XlsRgce& rgce, XlsFormulaContext& ctx, bool sw
             } else if (kind == 0x02) {
               // a text: characters (16 bit), flags, characters
               std::string text = XLUnicodeString(sas, swapit, true);
-              arr += "\"" + escape_quote(text) + "\"";
+              arr += "\"" + escape_percent(escape_quote(text)) + "\"";
             } else if (kind == 0x04) {
               uint8_t b = 0;
               b = readbin(b, sas, swapit);
