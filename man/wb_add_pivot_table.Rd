@@ -112,6 +112,11 @@ Miscellaneous:
 \code{c(agegp = 'x > "25-34"')} for the \code{esoph} dataset. The condition may use
 \code{!} and \code{is.na()}. Items for which it is \code{NA} are not selected.
 \item sort_item: named list of index or character vectors
+\item base_field, base_item: for \code{show_data_as} of \code{difference}, \code{percent},
+\code{percentDiff} and \code{runTotal}. \code{base_field} is the name of a field used in
+\code{rows} or \code{cols}, \code{base_item} one of its items, \code{"(previous)"} or \code{"(next)"}.
+One value per data field. Without them the first field of the cache and its
+first item are written.
 }
 }
 \examples{

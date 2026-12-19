@@ -489,6 +489,11 @@ wb_add_data_table <- function(
 #'  `c(agegp = 'x > "25-34"')` for the `esoph` dataset. The condition may use
 #'  `!` and `is.na()`. Items for which it is `NA` are not selected.
 #' * sort_item: named list of index or character vectors
+#' * base_field, base_item: for `show_data_as` of `difference`, `percent`,
+#'  `percentDiff` and `runTotal`. `base_field` is the name of a field used in
+#'  `rows` or `cols`, `base_item` one of its items, `"(previous)"` or `"(next)"`.
+#'  One value per data field. Without them the first field of the cache and its
+#'  first item are written.
 #'
 #' @param wb A Workbook object containing a #' worksheet.
 #' @param x A `data.frame` that inherits the [`wb_data`][wb_data()] class.

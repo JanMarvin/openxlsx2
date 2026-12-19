@@ -1930,3 +1930,26 @@ test_that("show_data_as shorter than data fields leaves the others at default", 
   expect_match(wb$pivotTables[[1]], 'showDataAs="percentOfTotal"', fixed = TRUE)
   expect_no_match(wb$pivotTables[[1]], 'showDataAs="NA"', fixed = TRUE)
 })
+
+test_that("base_field and base_item are written for data fields", {
+  wb <- wb_workbook()$add_worksheet("data")$add_worksheet("pivot")
+  df <- data.frame(g = c("b", "a", "c", "a"), h = c("x", "y", "x", "y"), v = 1:4)
+  wb$add_data(sheet = "data", x = df)
+  df <- wb_data(wb, sheet = "data")
+  wb$add_pivot_table(df, dims = "A3", sheet = "pivot", rows = "g", cols = "h", data = "v", fun = "sum",
+                     params = list(show_data_as = "difference", base_field = "h", base_item = "y"))
+  expect_match(wb$pivotTables[[1]], 'baseField="1" baseItem="1"', fixed = TRUE)
+  wb$add_pivot_table(df, dims = "A13", sheet = "pivot", rows = "g", cols = "h", data = "v", fun = "sum",
+                     params = list(show_data_as = "percentDiff", base_field = "g", base_item = "(previous)"))
+  expect_match(wb$pivotTables[[2]], 'baseField="0" baseItem="1048828"', fixed = TRUE)
+  expect_error(
+    wb$add_pivot_table(df, dims = "A23", sheet = "pivot", rows = "g", data = "v", fun = "sum",
+                       params = list(show_data_as = "difference", base_field = "v")),
+    "rows"
+  )
+  expect_error(
+    wb$add_pivot_table(df, dims = "A23", sheet = "pivot", rows = "g", data = "v", fun = "sum",
+                       params = list(show_data_as = "difference", base_field = "g", base_item = "z")),
+    "not an item"
+  )
+})

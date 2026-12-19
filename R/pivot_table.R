@@ -194,13 +194,7 @@ pivot_def_rel <- function(n) sprintf("<Relationships xmlns=\"http://schemas.open
 
 pivot_xml_rels <- function(n) sprintf("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition\" Target=\"../pivotCache/pivotCacheDefinition%s.xml\"/></Relationships>", n)
 
-get_items <- function(data, x, item_order, slicer = FALSE, choose = NULL, has_default = TRUE) {
-  x <- abs(x)
-
-  dat <- distinct(data[[x]])
-
-  default <- NULL
-  if (has_default) default <- "default"
+get_item_order <- function(dat, name, item_order) {
 
   # check length, otherwise a certain spreadsheet software simply dies
   if (!is.null(item_order)) {
@@ -208,7 +202,7 @@ get_items <- function(data, x, item_order, slicer = FALSE, choose = NULL, has_de
     if (length(item_order) > length(dat)) {
       msg <- sprintf(
         "Length of sort order for '%s' does not match required length. Is %s, needs %s.\nCheck `openxlsx2:::distinct()` for the correct length. Resetting.",
-        names(data[x]), length(item_order), length(dat)
+        name, length(item_order), length(dat)
       )
       warning(msg)
       item_order <- NULL
@@ -234,6 +228,19 @@ get_items <- function(data, x, item_order, slicer = FALSE, choose = NULL, has_de
     # item_order == NULL
     item_order <- order(dat)
   }
+
+  item_order
+}
+
+get_items <- function(data, x, item_order, slicer = FALSE, choose = NULL, has_default = TRUE) {
+  x <- abs(x)
+
+  dat <- distinct(data[[x]])
+
+  default <- NULL
+  if (has_default) default <- "default"
+
+  item_order <- get_item_order(dat, names(data[x]), item_order)
 
   if (!is.null(choose)) {
     df_context <- data.frame(x = dat, stringsAsFactors = FALSE)
@@ -400,7 +407,7 @@ create_pivot_table <- function(
     "apply_alignment_formats", "apply_border_formats", "apply_font_formats",
     "apply_number_formats", "apply_pattern_formats", "apply_width_height_formats",
     "apply_width_height_formats", "asterisk_totals", "auto_format_id",
-    "chart_format", "col_grand_totals", "col_header_caption", "compact",
+    "base_field", "base_item", "chart_format", "col_grand_totals", "col_header_caption", "compact",
     "compact", "choose", "compact_data", "custom_list_sort", "data_caption",
     "data_on_rows", "data_position", "disable_field_list", "downfill", "edit_data",
     "enable_drill", "enable_field_properties", "enable_wizard", "error_caption",
@@ -670,6 +677,34 @@ create_pivot_table <- function(
       show_data_as[seq_len(n_show)] <- params$show_data_as[seq_len(n_show)]
     }
 
+    base_field <- rep("0", length(data))
+    base_item <- rep("0", length(data))
+    if (!is.null(params$base_field)) {
+      axis_names <- c(if (!missing(rows)) rows, if (!missing(cols)) cols)
+      if (!all(params$base_field %in% axis_names)) {
+        stop("`base_field` must be a field used in `rows` or `cols`.", call. = FALSE)
+      }
+      n_base <- min(length(params$base_field), length(data))
+      for (i in seq_len(n_base)) {
+        base_field[i] <- as.character(match(params$base_field[i], names(x)) - 1L)
+        item <- if (is.null(params$base_item)) NULL else params$base_item[[i]]
+        if (is.null(item) || is.na(item)) next
+        if (identical(item, "(previous)")) {
+          base_item[i] <- "1048828"
+        } else if (identical(item, "(next)")) {
+          base_item[i] <- "1048829"
+        } else {
+          dat <- distinct(x[[params$base_field[i]]])
+          pos <- match(as.character(item), as.character(dat))
+          if (is.na(pos)) {
+            stop(sprintf("`base_item` '%s' is not an item of '%s'.", item, params$base_field[i]), call. = FALSE)
+          }
+          item_order <- get_item_order(dat, params$base_field[i], sort_item[[params$base_field[i]]])
+          base_item[i] <- as.character(match(pos, item_order) - 1L)
+        }
+      }
+    }
+
     for (i in seq_along(data)) {
 
       if (missing(fun)) fun <- NULL
@@ -683,8 +718,8 @@ create_pivot_table <- function(
             fld        = sprintf("%s", data_pos[i] - 1L),
             showDataAs = as_xml_attr(show_data_as[i]),
             subtotal   = fun[i],
-            baseField  = "0",
-            baseItem   = "0",
+            baseField  = base_field[i],
+            baseItem   = base_item[i],
             numFmtId   = numfmts[i]
           )
         )
