@@ -7,6 +7,7 @@
 
 ## Fixes
 
+* `wb_add_pivot_table()` minor cleanups for edge cases, where the pivot table previously would refuse to load.
 * `wb_remove_hyperlink()` with `dims` replaced the remaining hyperlinks with their bare cell references, removed all hyperlinks if `dims` matched none, and reset the font of the wrong cell. ([#1754](https://github.com/JanMarvin/openxlsx2/pull/1754), @greglum)
 * `apply_numfmt()` formats each distinct value only once. This speeds up `wb_set_col_widths(widths = "auto")` and `write_xlsx(col_widths = "auto")` on date columns, which had become much slower since [#1501](https://github.com/JanMarvin/openxlsx2/pull/1501). `-0` is now formatted like `0` in scientific formats. ([#1756](https://github.com/JanMarvin/openxlsx2/pull/1756), @greglum)
 * `wb_to_df(fill_merged_cells = TRUE)` returned `NA` for merged dates and times. It now keeps them and is faster on sheets with many merges. ([#1757](https://github.com/JanMarvin/openxlsx2/pull/1757), @greglum)

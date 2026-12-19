@@ -109,7 +109,8 @@ Miscellaneous:
 \itemize{
 \item numfmt: accepts vectors of the form \code{c(formatCode = "0.0\%")}
 \item choose: select variables in the form of a named logical vector like
-\code{c(agegp = 'x > "25-34"')} for the \code{esoph} dataset.
+\code{c(agegp = 'x > "25-34"')} for the \code{esoph} dataset. The condition may use
+\code{!} and \code{is.na()}. Items for which it is \code{NA} are not selected.
 \item sort_item: named list of index or character vectors
 }
 }

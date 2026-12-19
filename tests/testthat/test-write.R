@@ -1886,3 +1886,47 @@ test_that("complex, classed logical and rich shared strings are written", {
     "<si><r><rPr><b/></rPr><t>a</t></r><r><rPr/><t>b</t></r></si>"
   )
 })
+
+test_that("pivot tables count their page fields", {
+  wb <- wb_workbook()$add_worksheet()$add_data(x = mtcars)$add_worksheet()
+  df <- wb_data(wb, sheet = 1)
+  wb$add_pivot_table(df, sheet = 2, dims = "A5", filter = c("am", "vs"), rows = "cyl", data = "hp")
+  expect_match(wb$pivotTables[[1]], '<pageFields count="2">', fixed = TRUE)
+})
+
+test_that("pivot table choose handles missing values", {
+  wb <- wb_workbook()$add_worksheet()$add_data(x = data.frame(g = c("a", "b", NA), v = 1:3))$add_worksheet()
+  df <- wb_data(wb, sheet = 1)
+  wb$add_pivot_table(df, sheet = 2, rows = "g", data = "v", params = list(choose = c(g = 'x != "a"')))
+  expect_match(wb$pivotTables[[1]], 'h="1"', fixed = TRUE)
+  wb$add_pivot_table(df, sheet = 2, dims = "E3", rows = "g", data = "v", params = list(choose = c(g = 'is.na(x) | x != "a"')))
+  expect_equal(lengths(regmatches(wb$pivotTables, gregexpr('h="1"', wb$pivotTables))), c(2L, 1L))
+})
+
+test_that("pivot tables with values on rows list the values field in the rows", {
+  wb <- wb_workbook()$add_worksheet()$add_data(x = mtcars)$add_worksheet()
+  df <- wb_data(wb, sheet = 1)
+  wb$add_pivot_table(df, sheet = 2, rows = "cyl", data = c("disp", "hp"), params = list(data_on_rows = TRUE))
+  got <- wb$pivotTables[[1]]
+  expect_match(got, '<rowFields count="2"><field x="1"/><field x="-2"/></rowFields>', fixed = TRUE)
+  expect_false(grepl("<colFields", got, fixed = TRUE))
+  expect_match(got, '<rowItems count="11">', fixed = TRUE)
+  expect_match(got, 'firstDataRow="1"', fixed = TRUE)
+
+  wb$add_pivot_table(df, sheet = 2, dims = "H3", rows = "cyl", cols = "am", data = c("disp", "hp"),
+                     params = list(data_on_rows = TRUE))
+  got <- wb$pivotTables[[2]]
+  expect_match(got, '<colFields count="1"><field x="8"/></colFields>', fixed = TRUE)
+  expect_match(got, 'firstDataRow="2"', fixed = TRUE)
+})
+
+test_that("show_data_as shorter than data fields leaves the others at default", {
+  wb <- wb_workbook()$add_worksheet("data")$add_worksheet("pivot")
+  df <- data.frame(g = c("a", "b", "a"), x = 1:3, y = 4:6)
+  wb$add_data(sheet = "data", x = df)
+  df <- wb_data(wb, sheet = "data")
+  wb$add_pivot_table(df, dims = "A3", sheet = "pivot", rows = "g", data = c("x", "y"),
+                     fun = c("sum", "sum"), params = list(show_data_as = "percentOfTotal"))
+  expect_match(wb$pivotTables[[1]], 'showDataAs="percentOfTotal"', fixed = TRUE)
+  expect_no_match(wb$pivotTables[[1]], 'showDataAs="NA"', fixed = TRUE)
+})

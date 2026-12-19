@@ -486,7 +486,8 @@ wb_add_data_table <- function(
 #' Miscellaneous:
 #' * numfmt: accepts vectors of the form `c(formatCode = "0.0%")`
 #' * choose: select variables in the form of a named logical vector like
-#'  `c(agegp = 'x > "25-34"')` for the `esoph` dataset.
+#'  `c(agegp = 'x > "25-34"')` for the `esoph` dataset. The condition may use
+#'  `!` and `is.na()`. Items for which it is `NA` are not selected.
 #' * sort_item: named list of index or character vectors
 #'
 #' @param wb A Workbook object containing a #' worksheet.
