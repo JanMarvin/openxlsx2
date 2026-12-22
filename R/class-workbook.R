@@ -4249,7 +4249,7 @@ wbWorkbook <- R6::R6Class(
           )
         }
         if (nchar(self$richData$rdValWebImgrels)) {
-          richDataRelDir <- dir_create(xlDir, "richData", "_rels")
+          richDataRelDir <- dir_create(xlDir, "richData", "_rels", warn = FALSE)
           write_file(
             body = self$richData$rdValWebImgrels,
             fl = file.path(
@@ -4286,7 +4286,7 @@ wbWorkbook <- R6::R6Class(
           )
         }
         if (nchar(self$richData$richValueRelrels)) {
-          richDataRelDir <- dir_create(xlDir, "richData", "_rels")
+          richDataRelDir <- dir_create(xlDir, "richData", "_rels", warn = FALSE)
           write_file(
             body = self$richData$richValueRelrels,
             fl = file.path(
