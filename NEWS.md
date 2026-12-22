@@ -9,6 +9,7 @@
 
 ## Fixes
 
+* References in shared formulas are now moved correctly for ranges with fixed rows (`A$1:A$2`), whole columns and rows, and columns past `Z`. Function names such as `LOG10()`, strings and quoted sheet names are left as they are, and formulas with a `%` no longer fail. This affected `wb_to_df(show_formula = TRUE)` and the formulas that were saved after overwriting the first cell of a shared formula. [#1761](https://github.com/JanMarvin/openxlsx2/pull/1761)
 * Formulas of `xlsb` files that call `XIRR()` were imported as `XIRR(,,)(...)`, and a `%s` inside a string, sheet name or table column of an `xlsb` or `xls` formula was dropped. Both are imported unchanged now.
 * `wb_add_pivot_table()` minor cleanups for edge cases, where the pivot table previously would refuse to load.
 * `wb_remove_hyperlink()` with `dims` replaced the remaining hyperlinks with their bare cell references, removed all hyperlinks if `dims` matched none, and reset the font of the wrong cell. ([#1754](https://github.com/JanMarvin/openxlsx2/pull/1754), @greglum)
@@ -18,6 +19,7 @@
 * `wb_freeze_pane()` now keeps the active cell and selected range of a loaded worksheet. Other `<sheetView>` children such as `<pivotSelection>` and `<extLst>` are kept as well. ([#1752](https://github.com/JanMarvin/openxlsx2/pull/1752), @greglum)
 * `wb_freeze_pane()` checked `first_active_row` against the column limit, so rows above 16384 failed with "Column exceeds valid range". It now accepts rows up to 1048576. ([#1752](https://github.com/JanMarvin/openxlsx2/pull/1752), @greglum)
 * Several wrapper functions still altered the input workbook, for example `wb_freeze_pane()`, `wb_set_grid_lines()`, `wb_remove_hyperlink()` and `wb_unmerge_cells()`. They now work on a deep clone. ([#1758](https://github.com/JanMarvin/openxlsx2/pull/1758), @greglum)
+
 
 ***************************************************************************
 

@@ -365,3 +365,31 @@ test_that("reading shared formulas with dims works", {
   expect_equal(exp[, -1], got)
 
 })
+
+test_that("shared formulas are moved with all their references", {
+
+  shared <- function(x, dims) {
+    wb <- wb_workbook()$add_worksheet()
+    wb$add_formula(dims = dims, x = x, shared = TRUE)
+    unname(unlist(wb_to_df(wb, col_names = FALSE, show_formula = TRUE)))
+  }
+
+  # a percent sign is no format
+  expect_equal(shared("A1*10%", "J1:J3"), c("A1*10%", "A2*10%", "A3*10%"))
+  # every row follows its own dollar sign
+  expect_equal(shared("SUM($A$1:$A2)", "J1:J3"), c("SUM($A$1:$A2)", "SUM($A$1:$A3)", "SUM($A$1:$A4)"))
+  expect_equal(shared("SUM(A$1:A$2)", "J1:J2"), c("SUM(A$1:A$2)", "SUM(A$1:A$2)"))
+  # function names, strings and quoted sheet names are no cells
+  expect_equal(shared("LOG10(A1)", "J1:J2"), c("LOG10(A1)", "LOG10(A2)"))
+  expect_equal(shared("\"A1\"&B1", "J1:J2"), c("\"A1\"&B1", "\"A1\"&B2"))
+  expect_equal(shared("'A1'!B1+Sheet1!C1", "J1:J2"), c("'A1'!B1+Sheet1!C1", "'A1'!B2+Sheet1!C2"))
+  # columns with more than one letter, whole columns and rows
+  expect_equal(shared("AY1+1", "BJ1:BL1"), c("AY1+1", "AZ1+1", "BA1+1"))
+  expect_equal(shared("SUM(A:$B)", "J1:K1"), c("SUM(A:$B)", "SUM(B:$B)"))
+  expect_equal(shared("SUM(1:$2)", "J3:J4"), c("SUM(1:$2)", "SUM(2:$2)"))
+  # any number of references, and none
+  x <- paste(rep("A1", 150), collapse = "+")
+  expect_equal(shared(x, "J1:J2"), c(x, gsub("A1", "A2", x)))
+  expect_equal(shared("PI()", "J1:J2"), c("PI()", "PI()"))
+
+})

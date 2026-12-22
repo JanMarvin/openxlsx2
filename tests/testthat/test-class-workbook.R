@@ -1953,3 +1953,67 @@ test_that("page setup sets outline summary position, tab color and print titles"
     fixed = TRUE
   )
 })
+
+test_that("pivot items of text that differs only in case are counted once", {
+
+  dat <- data.frame(k = c("ab", "AB", "Ab", "x"), v = 1:4, w = 4:1)
+  wb <- wb_workbook()$add_worksheet("Data")$add_data(x = dat)
+  df <- wb_data(wb)
+  wb$add_pivot_table(df, rows = "k", data = "v")
+  wb$add_pivot_table(df, cols = "k", data = "v")
+  wb$add_pivot_table(df, rows = "k", data = c("v", "w"), params = list(data_on_rows = TRUE))
+
+  # the position of an item in the field has to exist
+  items <- xml_node(wb$pivotDefinitions[1], c("pivotCacheDefinition", "cacheFields", "cacheField", "sharedItems", "s"))
+  expect_length(items, 2L)
+  expect_length(xml_node(wb$pivotTables[1], "pivotTableDefinition", "rowItems", "i"), 3L)
+  expect_length(xml_node(wb$pivotTables[2], "pivotTableDefinition", "colItems", "i"), 3L)
+  expect_length(xml_node(wb$pivotTables[3], "pivotTableDefinition", "rowItems", "i"), 8L)
+
+})
+
+test_that("logical pivot fields are written as logical items", {
+
+  dat <- data.frame(k = c(TRUE, FALSE, NA, TRUE), v = 1:4)
+  wb <- wb_workbook()$add_worksheet("Data")$add_data(x = dat)
+  wb$add_pivot_table(wb_data(wb), rows = "k", data = "v")
+
+  exp <- "<sharedItems containsBlank=\"1\" count=\"3\"><b v=\"1\"/><b v=\"0\"/><m/></sharedItems>"
+  got <- xml_node(wb$pivotDefinitions[1], c("pivotCacheDefinition", "cacheFields", "cacheField", "sharedItems"))
+  expect_equal(got[1], exp)
+
+})
+
+test_that("a page field with a single item does not allow several items", {
+
+  dat <- data.frame(p = c("a", "b", "a"), r = c("x", "y", "y"), v = 1:3)
+  wb <- wb_workbook()$add_worksheet("Data")$add_data(x = dat)
+  wb$add_pivot_table(
+    wb_data(wb), filter = "p", rows = "r", data = "v",
+    params = list(page_item = c(p = "a"), choose = c(r = "x == \"x\""))
+  )
+
+  fields <- xml_node(wb$pivotTables[1], "pivotTableDefinition", "pivotFields", "pivotField")
+  attrs <- xml_attr(fields, "pivotField")
+  expect_false("multipleItemSelectionAllowed" %in% names(attrs[[1]]))
+  expect_equal(attrs[[2]][["multipleItemSelectionAllowed"]], "1")
+
+})
+
+test_that("the column items of a pivot table without column fields are written", {
+
+  wb <- wb_workbook()$add_worksheet("Data")$add_data(x = mtcars)
+  wb$add_pivot_table(wb_data(wb, 1), rows = "cyl", data = "mpg")
+  wb$add_pivot_table(wb_data(wb, 1), rows = "cyl", data = c("mpg", "hp", "wt"))
+
+  # a single column
+  exp <- "<colItems count=\"1\"><i/></colItems>"
+  got <- xml_node(wb$pivotTables[1], "pivotTableDefinition", "colItems")
+  expect_equal(got, exp)
+
+  # one column for each value
+  exp <- "<colItems count=\"3\"><i><x/></i><i i=\"1\"><x v=\"1\"/></i><i i=\"2\"><x v=\"2\"/></i></colItems>"
+  got <- xml_node(wb$pivotTables[2], "pivotTableDefinition", "colItems")
+  expect_equal(got, exp)
+
+})

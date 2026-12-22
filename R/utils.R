@@ -1490,8 +1490,20 @@ is_dims  <- function(x) {
 #' @family internal
 #' @noRd
 find_a1_notation <- function(string) {
-  pattern <- "\\$?[A-Z]\\$?[0-9]+(:\\$?[A-Z]\\$?[0-9]+)?"
-  stri_extract_all_regex(string, pattern)
+  stri_extract_all_regex(string, a1_pattern())
+}
+
+# strings and quoted sheet names are matched first, so that nothing inside them is taken for a cell. A cell is not part of a
+# longer name (LOG10, TAX_A1). Columns (A:A) and rows (1:1) are matched as well.
+a1_pattern <- function() {
+  paste0(
+    "\"[^\"]*\"|'[^']*'|",
+    "(?<![A-Za-z0-9_.$])(",
+    "\\$?[A-Z]{1,3}\\$?[0-9]{1,7}(:\\$?[A-Z]{1,3}\\$?[0-9]{1,7})?|",
+    "\\$?[A-Z]{1,3}:\\$?[A-Z]{1,3}|",
+    "\\$?[0-9]{1,7}:\\$?[0-9]{1,7}",
+    ")(?![A-Za-z0-9_.(!])"
+  )
 }
 
 #' the function to replace the next cell
@@ -1502,13 +1514,28 @@ find_a1_notation <- function(string) {
 #' @noRd
 next_cell <- function(cell, cols = 0L, rows = 0L) {
 
-  z <- vector("character", length(cell))
+  # if shared formula contains no A1 reference
+  if (anyNA(cell)) return(NA_character_)
+
+  z <- cell
   for (i in seq_along(cell)) {
+
+    # columns and rows
+    match <- stri_match_first_regex(cell[[i]], "^(\\$?)([A-Z]+|[0-9]+):(\\$?)([A-Z]+|[0-9]+)$")
+    if (!is.na(match[1, 1])) {
+      move <- function(fixed, x) {
+        if (fixed != "") return(x)
+        if (grepl("[A-Z]", x)) int2col(col2int(x) + cols) else as.character(as.numeric(x) + rows)
+      }
+      z[i] <- paste0(match[2], move(match[2], match[3]), ":", match[4], move(match[4], match[5]))
+      next
+    }
+
     # Match individual cells and ranges
     match <- stri_match_first_regex(cell[[i]], "^(\\$?)([A-Z]+)(\\$?)(\\d+)(:(\\$?)([A-Z]+)(\\$?)(\\d+))?$")
 
-    # if shared formula contains no A1 reference
-    if (is.na(match[1, 1])) return(NA_character_)
+    # strings and sheet names are left as they are
+    if (is.na(match[1, 1])) next
 
     # Extract parts of the cell
     fixed_col1 <- match[2]
@@ -1534,7 +1561,7 @@ next_cell <- function(cell, cols = 0L, rows = 0L) {
       next_col1 <- if (fixed_col1 == "") int2col(col2int(col1) + cols) else col1
       next_row1 <- if (fixed_row1 == "") row1 + rows else row1
       next_col2 <- if (fixed_col2 == "") int2col(col2int(col2) + cols) else col2
-      next_row2 <- if (fixed_col2 == "") row2 + rows else row2
+      next_row2 <- if (fixed_row2 == "") row2 + rows else row2
       z[i] <- paste0(fixed_col1, next_col1, fixed_row1, next_row1, ":", fixed_col2, next_col2, fixed_row2, next_row2)
 
     }
@@ -1551,26 +1578,16 @@ next_cell <- function(cell, cols = 0L, rows = 0L) {
 #' @noRd
 replace_a1_notation <- function(strings, replacements) {
 
-  # create sprintf-able strings
-  strings <- stri_replace_all_regex(
-    strings,
-    "\\$?[A-Z]\\$?[0-9]+(:\\$?[A-Z]\\$?[0-9]+)?",
-    "%s"
-  )
+  strings <- enc2utf8(strings)
 
-  # insert replacements into string
-  repl_fun <- function(str, y) {
-    if (!anyNA(y)) # else keep str as is
-      str <- do.call(sprintf, c(str, as.list(y)))
-    str
+  # formulas without references are kept as they are
+  hit <- which(!vapply(replacements, anyNA, NA))
+  if (length(hit)) {
+    found <- gregexpr(a1_pattern(), strings[hit], perl = TRUE)
+    regmatches(strings[hit], found) <- replacements[hit]
   }
 
-  z <- vector("character", length(strings))
-  for (i in seq_along(strings)) {
-    z[i] <- repl_fun(strings[[i]], replacements[[i]])
-  }
-
-  z
+  strings
 }
 
 # extend shared formula into all formula cells
