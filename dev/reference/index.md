@@ -101,6 +101,8 @@ Add images or Excel charts to a worksheet with the mschart package. See
 
 - [`wb_add_image()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_image.md)
   : Insert an image into a worksheet
+- [`wb_add_cell_image()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_cell_image.md)
+  : Insert images into cells
 - [`wb_add_plot()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_plot.md)
   : Insert the current R plot into a worksheet
 - [`wb_add_chartsheet()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_chartsheet.md)

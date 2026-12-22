@@ -404,6 +404,8 @@ rather than `?wbWorkbook`).
 
 - [`wbWorkbook$add_image()`](#method-wbWorkbook-add_image)
 
+- [`wbWorkbook$add_cell_image()`](#method-wbWorkbook-add_cell_image)
+
 - [`wbWorkbook$add_plot()`](#method-wbWorkbook-add_plot)
 
 - [`wbWorkbook$add_drawing()`](#method-wbWorkbook-add_drawing)
@@ -3011,6 +3013,44 @@ Insert an image into a sheet
 - `...`:
 
   additional arguments
+
+#### Returns
+
+The `wbWorkbook` object, invisibly
+
+------------------------------------------------------------------------
+
+### `wbWorkbook$add_cell_image()`
+
+Add images into cells
+
+#### Usage
+
+    wbWorkbook$add_cell_image(
+      sheet = current_sheet(),
+      dims = "A1",
+      file,
+      alt_text = NULL
+    )
+
+#### Arguments
+
+- `sheet`:
+
+  The name of the sheet
+
+- `dims`:
+
+  Cell range in a sheet
+
+- `file`:
+
+  file
+
+- `alt_text`:
+
+  `NULL` or a character vector. See
+  [`wb_add_cell_image()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_cell_image.md).
 
 #### Returns
 

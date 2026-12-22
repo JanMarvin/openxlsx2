@@ -98,6 +98,7 @@ hyperlink.
 
 ## See also
 
+[`wb_add_cell_image()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_cell_image.md)
 [`wb_add_chart_xml()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_chart_xml.md)
 [`wb_add_drawing()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_drawing.md)
 [`wb_add_mschart()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_add_mschart.md)
