@@ -10433,7 +10433,7 @@ wbWorkbook <- R6::R6Class(
       } else {
         value <- rep_len(value, length(sel))
         keep  <- !is.na(sel)
-        cc[sel[keep], c("c_t", "v", "f", "f_attr", "is")] <- ""
+        cc[sel[keep], names(cc) %in% c("c_t", "c_cm", "c_vm", "v", "f", "f_attr", "is")] <- ""
         keep  <- keep & !is.na(value)
         cc$c_t[sel[keep]] <- "b"
         cc$v[sel[keep]]   <- as.character(as.integer(value[keep]))
