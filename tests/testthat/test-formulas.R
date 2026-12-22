@@ -393,3 +393,29 @@ test_that("shared formulas are moved with all their references", {
   expect_equal(shared("PI()", "J1:J2"), c("PI()", "PI()"))
 
 })
+
+test_that("cell metadata is added to a workbook with value metadata", {
+  wb <- wb_workbook()$add_worksheet()
+  wb$metadata <- paste0(
+    '<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xlrd="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata">',
+    '<metadataTypes count="1"><metadataType name="XLRICHVALUE" minSupportedVersion="120000"/></metadataTypes>',
+    '<futureMetadata name="XLRICHVALUE" count="1"><bk><extLst><ext uri="{3e2802c4-a4d2-4d8b-9148-e3be6c30e623}"><xlrd:rvb i="0"/></ext></extLst></bk></futureMetadata>',
+    '<valueMetadata count="1"><bk><rc t="1" v="0"/></bk></valueMetadata></metadata>'
+  )
+  wb$add_formula(dims = "A1", x = "_xlfn.UNIQUE(C1:C3)", cm = TRUE)
+  wb$add_formula(dims = "B1", x = "_xlfn.UNIQUE(D1:D3)", cm = TRUE)
+
+  expect_equal(wb$worksheets[[1]]$sheet_data$cc$c_cm, c("1", "2"))
+  expect_equal(
+    xml_node_name(wb$metadata, "metadata"),
+    c("metadataTypes", "futureMetadata", "futureMetadata", "cellMetadata", "valueMetadata")
+  )
+  expect_equal(
+    xml_node(wb$metadata, "metadata", "cellMetadata"),
+    '<cellMetadata count="2"><bk><rc t="2" v="0"/></bk><bk><rc t="2" v="0"/></bk></cellMetadata>'
+  )
+  expect_equal(
+    xml_node(wb$metadata, "metadata", "valueMetadata"),
+    '<valueMetadata count="1"><bk><rc t="1" v="0"/></bk></valueMetadata>'
+  )
+})

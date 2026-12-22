@@ -82,5 +82,5 @@ wb <- wb_workbook()$
   add_image(dims = "G3", file = img, width = 15, height = 12, units = "cm")
 }
 \seealso{
-\code{\link[=wb_add_chart_xml]{wb_add_chart_xml()}} \code{\link[=wb_add_drawing]{wb_add_drawing()}} \code{\link[=wb_add_mschart]{wb_add_mschart()}} \code{\link[=wb_add_plot]{wb_add_plot()}}
+\code{\link[=wb_add_cell_image]{wb_add_cell_image()}} \code{\link[=wb_add_chart_xml]{wb_add_chart_xml()}} \code{\link[=wb_add_drawing]{wb_add_drawing()}} \code{\link[=wb_add_mschart]{wb_add_mschart()}} \code{\link[=wb_add_plot]{wb_add_plot()}}
 }

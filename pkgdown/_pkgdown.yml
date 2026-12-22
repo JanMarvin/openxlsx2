@@ -61,6 +61,7 @@ reference:
     See `vignette("openxlsx2_charts_manual")`.
   contents:
   - wb_add_image
+  - wb_add_cell_image
   - wb_add_plot
   - wb_add_chartsheet
   - wb_add_encharter

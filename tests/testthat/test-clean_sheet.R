@@ -47,3 +47,19 @@ test_that("cleaning tables works", {
   got <- wb$get_tables()$tab_name
   expect_equal(got, "Table2")
 })
+
+test_that("value metadata is removed with the value", {
+  wb <- wb_workbook()$add_worksheet()$add_data(x = 1:2)
+  cc <- wb$worksheets[[1]]$sheet_data$cc
+  cc$c_vm <- c("1", "")
+  wb$worksheets[[1]]$sheet_data$cc <- cc
+
+  got <- wb_clean_sheet(wb, styles = FALSE)$worksheets[[1]]$sheet_data$cc
+  expect_equal(got$c_vm, c("", ""))
+
+  got <- wb_clean_sheet(wb, numbers = FALSE, characters = FALSE)$worksheets[[1]]$sheet_data$cc
+  expect_equal(got$c_vm, c("1", ""))
+
+  got <- wb_add_checkbox(wb, dims = "A1", value = TRUE)$worksheets[[1]]$sheet_data$cc
+  expect_equal(got$c_vm, c("", ""))
+})
