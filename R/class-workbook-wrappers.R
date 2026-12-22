@@ -3528,7 +3528,7 @@ wb_set_last_modified_by <- function(wb, name, ...) {
 #'   add_image(dims = "B2", file = img)$
 #'   add_worksheet()$
 #'   add_image(dims = "G3", file = img, width = 15, height = 12, units = "cm")
-#' @seealso [wb_add_chart_xml()] [wb_add_drawing()] [wb_add_mschart()] [wb_add_plot()]
+#' @seealso [wb_add_cell_image()] [wb_add_chart_xml()] [wb_add_drawing()] [wb_add_mschart()] [wb_add_plot()]
 #' @export
 wb_add_image <- function(
   wb,
@@ -3560,6 +3560,64 @@ wb_add_image <- function(
   )
 }
 
+#' Insert images into cells
+#'
+#' @description
+#' `wb_add_cell_image()` places images into cells. In contrast to
+#' [wb_add_image()], where the image floats above the worksheet, the image is
+#' the value of the cell. It is scaled to fit the cell, and is moved, sorted and
+#' filtered with it. The style of the cell is kept.
+#'
+#' @details
+#' If `dims` has more than one cell, it is filled column by column. A single
+#' `file` is used for all cells and is stored only once. Cells where `file` is
+#' `NA` are not modified.
+#'
+#' The size of the image is that of the cell. Use [wb_set_row_heights()] and
+#' [wb_set_col_widths()] to change it.
+#'
+#' Images in cells are rich values, not part of the original file format.
+#' Spreadsheet software without support for them shows the error `#VALUE!`. This
+#' is also what [wb_to_df()] returns for these cells.
+#'
+#' To remove an image, write something else to the cell or use
+#' [wb_clean_sheet()].
+#'
+#' @param wb A [wbWorkbook] object.
+#' @param sheet The name or index of the worksheet to receive the images.
+#'   Defaults to the current sheet.
+#' @param dims Cell range, e.g. `"A1:A10"`.
+#' @param file Paths to the image files. Either a single file or one for each
+#'   cell in `dims`.
+#' @param alt_text `NULL` or a character vector with the alternative text of the
+#'   images. Either a single text or one for each cell in `dims`.
+#' @return The [wbWorkbook] object, invisibly.
+#'
+#' @examples
+#' img <- system.file("extdata", "einstein.jpg", package = "openxlsx2")
+#'
+#' wb <- wb_workbook()
+#' wb <- wb_add_worksheet(wb)
+#' wb <- wb_add_cell_image(wb, dims = "B2", file = img, alt_text = "Albert Einstein")
+#' wb <- wb_set_row_heights(wb, rows = 2, heights = 120)
+#' wb <- wb_set_col_widths(wb, cols = 2, widths = 20)
+#' @seealso [wb_add_image()]
+#' @export
+wb_add_cell_image <- function(
+  wb,
+  sheet    = current_sheet(),
+  dims     = "A1",
+  file,
+  alt_text = NULL
+) {
+  assert_workbook(wb)
+  wb$clone(deep = TRUE)$add_cell_image(
+    sheet    = sheet,
+    dims     = dims,
+    file     = file,
+    alt_text = alt_text
+  )
+}
 
 #' Add a chart XML to a worksheet
 #'

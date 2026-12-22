@@ -699,3 +699,124 @@ metadata_add <- function(metadata, type, ext) {
     id = as_xml_attr(id)
   )
 }
+
+#' Add images to the rich data parts
+#'
+#' A rich value `rv` refers with `s` to its structure and has a `v` for each key
+#' of this structure. For a local image the first is the zero-based position of
+#' a `rel` in the rich value relationships, which has the relationship id of the
+#' image. Nodes already in the parts keep their position.
+#' @param rich_data The `richData` data frame of the workbook, or `NULL`
+#' @param targets Names of the media files
+#' @param image Index into `targets`, for each rich value
+#' @param alt_text Alternative text or `""`, for each rich value
+#' @return A list with the `rich_data` and the zero-based `id` of the rich values
+#' @noRd
+rich_data_add_images <- function(rich_data, targets, image, alt_text) {
+
+  ns <- "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata"
+
+  if (is.null(rich_data)) {
+    rich_data <- data.frame(
+      rdarray          = "",
+      richValueRel     = "",
+      richValueRelrels = "",
+      rdrichvalue      = "",
+      rdrichvaluestr   = "",
+      rdRichValueTypes = "",
+      rdValWebImg      = "",
+      rdValWebImgrels  = "",
+      rdpropertybag    = "",
+      rdpropertybagStr = "",
+      richStyles       = "",
+      stringsAsFactors = FALSE
+    )
+  }
+  if (rich_data$richValueRel == "") {
+    rich_data$richValueRel <- paste0(
+      '<richValueRels xmlns="http://schemas.microsoft.com/office/spreadsheetml/2022/richvaluerel" ',
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/>'
+    )
+  }
+  if (rich_data$richValueRelrels == "") {
+    rich_data$richValueRelrels <- '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>'
+  }
+  if (rich_data$rdrichvalue == "") {
+    rich_data$rdrichvalue <- sprintf('<rvData xmlns="%s"/>', ns)
+  }
+  if (rich_data$rdrichvaluestr == "") {
+    rich_data$rdrichvaluestr <- sprintf('<rvStructures xmlns="%s"/>', ns)
+  }
+  if (rich_data$rdRichValueTypes == "") {
+    keys <- c(
+      "_Self", "_DisplayString", "_Flags", "_Format", "_SubLabel", "_Attribution",
+      "_Icon", "_Display", "_CanonicalPropertyNames", "_ClassificationId"
+    )
+    flags <- rep('<flag name="ExcludeFromCalcComparison" value="1"/>', length(keys))
+    flags[1] <- paste0('<flag name="ExcludeFromFile" value="1"/>', flags[1])
+    rich_data$rdRichValueTypes <- sprintf(
+      '<rvTypesInfo xmlns="%s2"><global><keyFlags>%s</keyFlags></global></rvTypesInfo>',
+      ns, paste0(sprintf('<key name="%s">%s</key>', keys, flags), collapse = "")
+    )
+  }
+
+  # relationships
+  rels   <- xml_node(rich_data$richValueRelrels, "Relationships", "Relationship")
+  n_rel  <- length(xml_node(rich_data$richValueRel, "richValueRels", "rel"))
+  first  <- cdigit(get_next_id(rels), as_integer = TRUE)
+  rel_id <- first + seq_along(targets) - 1L
+  rich_data$richValueRelrels <- xml_add_child(
+    rich_data$richValueRelrels,
+    sprintf(
+      '<Relationship Id="rId%s" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/%s"/>',
+      rel_id, targets
+    )
+  )
+  rel_nodes <- c(
+    xml_node(rich_data$richValueRel, "richValueRels", "rel"),
+    sprintf('<rel r:id="rId%s"/>', rel_id),
+    xml_node(rich_data$richValueRel, "richValueRels", "extLst")
+  )
+  rich_data$richValueRel <- xml_node_create(
+    "richValueRels",
+    xml_children   = rel_nodes,
+    xml_attributes = xml_attr(rich_data$richValueRel, "richValueRels")[[1]]
+  )
+
+  # structures
+  structures <- c(
+    '<s t="_localImage"><k n="_rvRel:LocalImageIdentifier" t="i"/><k n="CalcOrigin" t="i"/></s>',
+    '<s t="_localImage"><k n="_rvRel:LocalImageIdentifier" t="i"/><k n="CalcOrigin" t="i"/><k n="Text" t="s"/></s>'
+  )
+  needed   <- structures[ifelse(alt_text == "", 1L, 2L)]
+  str_node <- xml_node(rich_data$rdrichvaluestr, "rvStructures", "s")
+  str_node <- c(str_node, setdiff(needed, str_node))
+  str_attr <- xml_attr(rich_data$rdrichvaluestr, "rvStructures")[[1]]
+  str_attr[["count"]] <- as_xml_attr(length(str_node))
+  rich_data$rdrichvaluestr <- xml_node_create(
+    "rvStructures",
+    xml_children   = c(str_node, xml_node(rich_data$rdrichvaluestr, "rvStructures", "extLst")),
+    xml_attributes = str_attr
+  )
+
+  # values, a CalcOrigin of 5 is an image stored in a cell without formula
+  text <- ifelse(alt_text == "", "", sprintf("<v>%s</v>", replace_legal_chars(alt_text)))
+  rv   <- xml_node(rich_data$rdrichvalue, "rvData", "rv")
+  id   <- length(rv) + seq_along(image) - 1L
+  rv   <- c(
+    rv,
+    sprintf(
+      '<rv s="%s"><v>%s</v><v>5</v>%s</rv>',
+      match(needed, str_node) - 1L, n_rel + image - 1L, text
+    )
+  )
+  rv_attr <- xml_attr(rich_data$rdrichvalue, "rvData")[[1]]
+  rv_attr[["count"]] <- as_xml_attr(length(rv))
+  rich_data$rdrichvalue <- xml_node_create(
+    "rvData",
+    xml_children   = c(rv, xml_node(rich_data$rdrichvalue, "rvData", "extLst")),
+    xml_attributes = rv_attr
+  )
+
+  list(rich_data = rich_data, id = id)
+}

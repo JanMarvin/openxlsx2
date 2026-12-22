@@ -237,6 +237,7 @@ worksheet names.}
     \item \href{#method-wbWorkbook-add_conditional_formatting}{\code{wbWorkbook$add_conditional_formatting()}}
     \item \href{#method-wbWorkbook-remove_conditional_formatting}{\code{wbWorkbook$remove_conditional_formatting()}}
     \item \href{#method-wbWorkbook-add_image}{\code{wbWorkbook$add_image()}}
+    \item \href{#method-wbWorkbook-add_cell_image}{\code{wbWorkbook$add_cell_image()}}
     \item \href{#method-wbWorkbook-add_plot}{\code{wbWorkbook$add_plot()}}
     \item \href{#method-wbWorkbook-add_drawing}{\code{wbWorkbook$add_drawing()}}
     \item \href{#method-wbWorkbook-add_chart_xml}{\code{wbWorkbook$add_chart_xml()}}
@@ -2118,6 +2119,36 @@ every cell.}
       \item{\code{dpi}}{dpi}
       \item{\code{address}}{address}
       \item{\code{...}}{additional arguments}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The \code{wbWorkbook} object, invisibly
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-wbWorkbook-add_cell_image"></a>}}
+\if{latex}{\out{\hypertarget{method-wbWorkbook-add_cell_image}{}}}
+\subsection{\code{wbWorkbook$add_cell_image()}}{
+  Add images into cells
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{wbWorkbook$add_cell_image(
+  sheet = current_sheet(),
+  dims = "A1",
+  file,
+  alt_text = NULL
+)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{sheet}}{The name of the sheet}
+      \item{\code{dims}}{Cell range in a sheet}
+      \item{\code{file}}{file}
+      \item{\code{alt_text}}{\code{NULL} or a character vector. See \code{\link[=wb_add_cell_image]{wb_add_cell_image()}}.}
     }
     \if{html}{\out{</div>}}
   }

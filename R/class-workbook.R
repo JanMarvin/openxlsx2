@@ -7481,6 +7481,134 @@ wbWorkbook <- R6::R6Class(
       invisible(self)
     },
 
+    #' @description Add images into cells
+    #' @param file file
+    #' @param alt_text `NULL` or a character vector. See [wb_add_cell_image()].
+    #' @return The `wbWorkbook` object, invisibly
+    add_cell_image = function(
+      sheet    = current_sheet(),
+      dims     = "A1",
+      file,
+      alt_text = NULL
+    ) {
+      private$check_args(dims = "dims")
+      if (!is.character(file)) {
+        stop("add_cell_image(): `file` must be a character vector of file paths.", call. = FALSE)
+      }
+      if (!is.null(alt_text) && !is.character(alt_text)) {
+        stop("add_cell_image(): `alt_text` must be NULL or a character vector.", call. = FALSE)
+      }
+
+      cells <- unlist(dims_to_dataframe(dims, fill = TRUE), use.names = FALSE)
+      cells <- cells[!is.na(cells) & cells != ""]
+      if (is.null(alt_text)) alt_text <- ""
+      if (!length(file) %in% c(1L, length(cells)) || !length(alt_text) %in% c(1L, length(cells))) {
+        stop(
+          "add_cell_image(): `file` and `alt_text` must be of length one or match the number of cells in `dims`.",
+          call. = FALSE
+        )
+      }
+
+      images <- data.frame(
+        cell     = cells,
+        file     = file,
+        alt_text = alt_text,
+        stringsAsFactors = FALSE
+      )
+      images <- images[!is.na(images$file), ]
+      images$alt_text[is.na(images$alt_text)] <- ""
+      if (nrow(images) == 0) return(invisible(self))
+
+      files   <- unique(images$file)
+      missing <- files[!file.exists(files)]
+      if (length(missing)) {
+        stop("File ", toString(missing), " does not exist.", call. = FALSE)
+      }
+
+      sheet <- private$get_sheet_index(sheet)
+
+      targets <- character(length(files))
+      for (i in seq_along(files)) {
+        private$add_media(files[i])
+        targets[i] <- names(self$media)[length(self$media)]
+      }
+
+      # cells with the same image and text share a rich value
+      values   <- unique(images[c("file", "alt_text")])
+      value_id <- match(
+        paste(images$file, images$alt_text, sep = "\n"),
+        paste(values$file, values$alt_text, sep = "\n")
+      )
+
+      # register the parts that are not yet in the workbook
+      parts <- data.frame(
+        field = c("richValueRel", "rdrichvalue", "rdrichvaluestr", "rdRichValueTypes"),
+        part  = c("richValueRel", "rdrichvalue", "rdrichvaluestructure", "rdRichValueTypes"),
+        type  = c("richvaluerel", "rdrichvalue", "rdrichvaluestructure", "rdrichvaluetypes"),
+        rel   = c(
+          "2022/10/relationships/richValueRel",
+          "2017/06/relationships/rdRichValue",
+          "2017/06/relationships/rdRichValueStructure",
+          "2017/06/relationships/rdRichValueTypes"
+        ),
+        stringsAsFactors = FALSE
+      )
+      if (!is.null(self$richData)) {
+        parts <- parts[!nzchar(unlist(self$richData[parts$field])), ]
+      }
+      if (nrow(parts)) {
+        self$append(
+          "Content_Types",
+          sprintf(
+            '<Override PartName="/xl/richData/%s.xml" ContentType="application/vnd.ms-excel.%s+xml"/>',
+            parts$part, parts$type
+          )
+        )
+        # the ids become unique in preSaveCleanUp()
+        self$append(
+          "workbook.xml.rels",
+          sprintf(
+            '<Relationship Id="rId1" Type="http://schemas.microsoft.com/office/%s" Target="richData/%s.xml"/>',
+            parts$rel, parts$part
+          )
+        )
+      }
+
+      rich <- rich_data_add_images(
+        rich_data = self$richData,
+        targets   = targets,
+        image     = match(values$file, files),
+        alt_text  = values$alt_text
+      )
+      self$richData <- rich$rich_data
+
+      if (length(self$metadata) == 0) {
+        self$append(
+          "Content_Types",
+          '<Override PartName="/xl/metadata.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml"/>'
+        )
+      }
+      meta <- metadata_add(
+        metadata = self$metadata,
+        type     = "XLRICHVALUE",
+        ext      = sprintf(
+          '<ext uri="{3e2802c4-a4d2-4d8b-9148-e3be6c30e623}"><xlrd:rvb i="%s"/></ext>',
+          rich$id
+        )
+      )
+      self$metadata <- meta$xml
+
+      # software without support for rich values shows the error
+      private$do_cell_init(sheet, dims)
+      x <- cell_to_info_df(images$cell)
+      x$c_t  <- "e"
+      x$c_vm <- meta$id[value_id]
+      x$v    <- "#VALUE!"
+      inner_update(self, sheet, x, unique(x$row_r), images$cell)
+
+      invisible(self)
+    },
+
     #' @description Add plot. A wrapper for add_image()
     #' @param width width
     #' @param height height
