@@ -40,6 +40,7 @@ cacheFields <- function(wbdata, filter, rows, cols, data, slicer, timeline) {
         # if a data variable is col or row we need items
         !x %in% cols && !x %in% rows && !x %in% filter
       is_char <- is.character(dat)
+      is_bool <- is.logical(dat)
       is_date <- inherits(dat, "Date") || inherits(dat, "POSIXct")
       if (is_date) {
         dat <- format(dat, format = "%Y-%m-%dT%H:%M:%S")
@@ -57,6 +58,8 @@ cacheFields <- function(wbdata, filter, rows, cols, data, slicer, timeline) {
 
               if (is_char) {
                 xml_node_create("s", xml_attributes = c(v = uni), escapes = TRUE)
+              } else if (is_bool) {
+                xml_node_create("b", xml_attributes = c(v = as_xml_attr(as.logical(uni))))
               } else if (is_date) {
                 xml_node_create("d", xml_attributes = c(v = uni))
               } else {
@@ -94,7 +97,7 @@ cacheFields <- function(wbdata, filter, rows, cols, data, slicer, timeline) {
           containsBlank = "1",
           count = count
         )
-      } else if (is_char) {
+      } else if (is_char || is_bool) {
         attr <- c(
           containsBlank = containsBlank,
           count = count
@@ -304,8 +307,10 @@ get_items <- function(data, x, item_order, slicer = FALSE, choose = NULL, has_de
 
 row_col_items <- function(data, z, var) {
   var <- abs(var)
+  # the items of a single field are those of get_items()
+  vals <- if (length(var) == 1L) distinct(data[[var]]) else unique(data[, var])
   item <- sapply(
-    c(seq_along(unique(data[, var])) - 1L, "grand"),
+    c(seq_along(vals) - 1L, "grand"),
     function(val) {
       if (val == "0") {
         xml_node_create("i", xml_children = xml_node_create("x"))
@@ -326,7 +331,7 @@ values_on_rows_items <- function(data, rows_pos, n_data) {
   # row items are only written for a single row field, otherwise they are rebuilt on refresh
   if (length(rows) != 1L) return("")
 
-  n <- length(unique(data[[rows]]))
+  n <- length(distinct(data[[rows]]))
   item <- character()
   for (k in seq_len(n) - 1L) {
     item <- c(
@@ -685,7 +690,9 @@ create_pivot_table <- function(
 
     sort_item <- params$sort_item
     choose    <- params$choose
-    multi     <- if (is.null(choose)) NULL else as_xml_attr(TRUE)
+    # a page field shows either a single item or a selection of several items
+    single    <- i %in% filter_pos && !is.null(params$page_item[[names(x)[i]]])
+    multi     <- if (is.null(choose) || single) NULL else as_xml_attr(TRUE)
 
     insert_blank <- if (names(x)[i] %in% params$insert_blank_row) c(insertBlankRow = "1") else NULL
     attrs <- c(
