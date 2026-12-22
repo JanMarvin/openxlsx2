@@ -255,6 +255,7 @@ worksheet names.}
     \item \href{#method-wbWorkbook-add_creators}{\code{wbWorkbook$add_creators()}}
     \item \href{#method-wbWorkbook-remove_creators}{\code{wbWorkbook$remove_creators()}}
     \item \href{#method-wbWorkbook-set_last_modified_by}{\code{wbWorkbook$set_last_modified_by()}}
+    \item \href{#method-wbWorkbook-set_calc_version}{\code{wbWorkbook$set_calc_version()}}
     \item \href{#method-wbWorkbook-set_page_setup}{\code{wbWorkbook$set_page_setup()}}
     \item \href{#method-wbWorkbook-page_setup}{\code{wbWorkbook$page_setup()}}
     \item \href{#method-wbWorkbook-set_header_footer}{\code{wbWorkbook$set_header_footer()}}
@@ -316,6 +317,7 @@ worksheet names.}
   comments = NULL,
   manager = NULL,
   company = NULL,
+  calc_version = NULL,
   ...
 )}
     \if{html}{\out{</div>}}
@@ -331,6 +333,7 @@ is created, not when the \code{\link[=wb_workbook]{wb_workbook()}} files are sav
       \item{\code{datetime_modified}}{The datetime (as \code{POSIXt}) that should be recorded
 as last modification date. Defaults to the creation date.}
       \item{\code{theme}}{Optional theme identified by string or number}
+      \item{\code{calc_version}}{Optional calculation version. See \code{\link[=wb_workbook]{wb_workbook()}}.}
       \item{\code{...}}{additional arguments}
     }
     \if{html}{\out{</div>}}
@@ -2610,6 +2613,28 @@ are removed.}
     \describe{
       \item{\code{name}}{A new value}
       \item{\code{...}}{additional arguments}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The \code{wbWorkbook} object, invisibly
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-wbWorkbook-set_calc_version"></a>}}
+\if{latex}{\out{\hypertarget{method-wbWorkbook-set_calc_version}{}}}
+\subsection{\code{wbWorkbook$set_calc_version()}}{
+  Set the calculation version
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{wbWorkbook$set_calc_version(calc_version)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{calc_version}}{A positive whole number or \code{NULL}. See \code{\link[=wb_set_calc_version]{wb_set_calc_version()}}.}
     }
     \if{html}{\out{</div>}}
   }

@@ -16,6 +16,7 @@ wb_workbook(
   comments = NULL,
   manager = NULL,
   company = NULL,
+  calc_version = NULL,
   ...
 )
 }
@@ -30,6 +31,8 @@ wb_workbook(
 
 \item{theme}{Optional theme identified by string or number.
 See \strong{Details} for options.}
+
+\item{calc_version}{Optional calculation version, a positive whole number.}
 
 \item{...}{additional arguments}
 }
@@ -59,6 +62,9 @@ or other elements.
 "Office 2007 - 2010 Theme", "Office 2013 - 2022 Theme", "Office Theme",
 "Old Office Theme", "Organic", "Parallax", "Parcel", "Retrospect",
 "Savon", "Slice", "Vapor Trail", "View", "Wisp", "Wood Type"
+
+\code{calc_version} selects how spreadsheet software calculates some functions. It
+can be changed later, see \code{\link[=wb_set_calc_version]{wb_set_calc_version()}} for details.
 }
 \examples{
 ## Create a new workbook

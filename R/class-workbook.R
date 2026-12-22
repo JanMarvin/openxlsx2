@@ -363,6 +363,7 @@ wbWorkbook <- R6::R6Class(
     #' Creates a new `wbWorkbook` object
     #' @param title,subject,category,keywords,comments,manager,company workbook properties
     #' @param theme Optional theme identified by string or number
+    #' @param calc_version Optional calculation version. See [wb_workbook()].
     #' @param ... additional arguments
     #' @return a `wbWorkbook` object
     initialize = function(
@@ -377,6 +378,7 @@ wbWorkbook <- R6::R6Class(
       comments          = NULL,
       manager           = NULL,
       company           = NULL,
+      calc_version      = NULL,
       ...
     ) {
 
@@ -421,6 +423,8 @@ wbWorkbook <- R6::R6Class(
         length(category) <= 1L,
         length(datetime_created) == 1L
       )
+
+      if (!is.null(calc_version)) self$set_calc_version(calc_version)
 
       self$set_properties(
         creator            = creator,
@@ -8973,6 +8977,48 @@ wbWorkbook <- R6::R6Class(
         name <- list(...)$LastModifiedBy
       }
       self$set_properties(modifier = name)
+    },
+
+    #' @description
+    #' Set the calculation version
+    #' @param calc_version A positive whole number or `NULL`. See [wb_set_calc_version()].
+    #' @return The `wbWorkbook` object, invisibly
+    set_calc_version = function(calc_version) {
+
+      if (!is.null(calc_version) && (
+        !is.numeric(calc_version) || length(calc_version) != 1L ||
+          !in_xml_range(calc_version, list(1, .Machine$integer.max, whole = TRUE))
+      )) {
+        stop("`calc_version` must be NULL or a single positive whole number.", call. = FALSE)
+      }
+
+      uri <- "{D14903EA-33C4-47F7-8F05-3474C54BE107}"
+
+      # other extensions of the workbook are kept
+      ext <- character()
+      if (!is.null(self$workbook$extLst)) {
+        ext  <- xml_node(self$workbook$extLst, "extLst", "ext")
+        uris <- vapply(xml_attr(ext, "ext"), function(x) x[["uri"]], "")
+        ext  <- ext[toupper(uris) != uri]
+      }
+
+      # formulas are written for this version, software limited to a previous one should warn
+      if (!is.null(calc_version)) {
+        ext <- c(
+          ext,
+          sprintf(
+            paste0(
+              '<ext uri="%1$s" xmlns:xlwcv="http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion">',
+              '<xlwcv:version warnBelowVersion="%2$d" setVersion="%2$d"/></ext>'
+            ),
+            uri, as.integer(calc_version)
+          )
+        )
+      }
+
+      self$workbook$extLst <- if (length(ext)) xml_node_create("extLst", xml_children = ext)
+
+      invisible(self)
     },
 
     #' @description set_page_setup() this function is intended to supersede page_setup(), but is not yet stable
