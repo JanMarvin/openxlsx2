@@ -1486,6 +1486,33 @@ test_that("guarding against overwriting shared formula reference works", {
   expect_equal(exp, got)
 })
 
+test_that("overwriting a shared formula reference saves the correct formulas", {
+
+  temp <- temp_xlsx()
+  on.exit(unlink(temp), add = TRUE)
+
+  x <- c("SUM(A$1:A$2)", "SUM($A$1:$A2)", "LOG10(A1)", "A1*10%", "\"A1\"&B1", "SUM(1:$9)")
+
+  wb <- wb_workbook()$add_worksheet()$add_data(x = matrix(1:12, 6), col_names = FALSE)
+  for (i in seq_along(x)) {
+    wb$add_formula(dims = paste0(int2col(i + 3), "1:", int2col(i + 3), "3"), x = x[i], shared = TRUE)
+  }
+
+  expect_warning(
+    wb$add_data(x = t(rep(0, length(x))), dims = "D1", col_names = FALSE),
+    "A shared formula reference cell was overwritten."
+  )
+  wb$save(temp)
+
+  # the formulas as they are stored in the file
+  cc <- wb_load(temp)$worksheets[[1]]$sheet_data$cc
+  cc <- cc[cc$row_r == "3" & cc$f != "", ]
+
+  exp <- c("SUM(A$1:A$2)", "SUM($A$1:$A4)", "LOG10(A3)", "A3*10%", "\"A1\"&B3", "SUM(3:$9)")
+  expect_equal(exp, replaceXMLEntities(cc$f))
+  expect_equal(rep("", length(x)), cc$f_attr)
+})
+
 test_that("writing without pugixml works", {
 
   temp <- temp_xlsx()
