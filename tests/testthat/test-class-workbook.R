@@ -2017,3 +2017,27 @@ test_that("the column items of a pivot table without column fields are written",
   expect_equal(got, exp)
 
 })
+
+test_that("media files are not shared between clones and names are unique", {
+  img <- system.file("extdata", "einstein.jpg", package = "openxlsx2")
+  fl1 <- tempfile(fileext = ".jpg")
+  fl2 <- tempfile(fileext = ".jpg")
+  tmp <- temp_xlsx()
+  on.exit(unlink(c(fl1, fl2, tmp)), add = TRUE)
+  file.copy(img, fl1)
+  writeBin(c(readBin(img, "raw", file.size(img)), as.raw(0)), fl2)
+
+  wb  <- wb_workbook()$add_worksheet()$add_image(file = img)
+  wb1 <- wb_add_image(wb, dims = "D1", file = fl1)
+  wb2 <- wb_add_image(wb, dims = "D1", file = fl2)
+  expect_equal(file.size(wb1$media[["image2.jpg"]]), file.size(fl1))
+  expect_equal(file.size(wb2$media[["image2.jpg"]]), file.size(fl2))
+
+  # a loaded workbook with image2.jpg only
+  wb <- wb_workbook()$add_worksheet()$add_image(file = fl1)
+  names(wb$media) <- "image2.jpg"
+  wb$drawings_rels[[1]] <- gsub("image1.jpg", "image2.jpg", wb$drawings_rels[[1]], fixed = TRUE)
+  wb$save(tmp)
+  wb <- wb_load(tmp)$add_image(dims = "D1", file = fl2)
+  expect_named(wb$media, c("image2.jpg", "image3.jpg"))
+})

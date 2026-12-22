@@ -11396,9 +11396,16 @@ wbWorkbook <- R6::R6Class(
           ))
       }
 
-      ## write file path to media slot
+      ## names in loaded workbooks can have gaps
       new_name <- stri_join("image", mediaNo, ".", imageType)
-      new_file <- file.path(media_dir, new_name)
+      while (new_name %in% names(self$media)) {
+        mediaNo  <- mediaNo + 1L
+        new_name <- stri_join("image", mediaNo, ".", imageType)
+      }
+
+      ## write file path to media slot. Clones of a workbook share the folder,
+      ## the file name must be unique
+      new_file <- tempfile("image", tmpdir = media_dir, fileext = stri_join(".", imageType))
       file.copy(file, new_file)
       names(new_file) <- new_name
       self$append("media", new_file)
