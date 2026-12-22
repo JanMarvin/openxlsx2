@@ -33,6 +33,13 @@
 
 ### Fixes
 
+- References in shared formulas are now moved correctly for ranges with
+  fixed rows (`A$1:A$2`), whole columns and rows, and columns past `Z`.
+  Function names such as `LOG10()`, strings and quoted sheet names are
+  left as they are, and formulas with a `%` no longer fail. This
+  affected `wb_to_df(show_formula = TRUE)` and the formulas that were
+  saved after overwriting the first cell of a shared formula.
+  [\#1761](https://github.com/JanMarvin/openxlsx2/pull/1761)
 - Formulas of `xlsb` files that call `XIRR()` were imported as
   `XIRR(,,)(...)`, and a `%s` inside a string, sheet name or table
   column of an `xlsb` or `xls` formula was dropped. Both are imported

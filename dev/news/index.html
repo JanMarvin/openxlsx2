@@ -60,7 +60,9 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
-<ul><li>Formulas of <code>xlsb</code> files that call <code>XIRR()</code> were imported as <code>XIRR(,,)(...)</code>, and a <code>%s</code> inside a string, sheet name or table column of an <code>xlsb</code> or <code>xls</code> formula was dropped. Both are imported unchanged now.</li>
+<ul><li>References in shared formulas are now moved correctly for ranges with fixed rows (<code>A$1:A$2</code>), whole columns and rows, and columns past <code>Z</code>. Function names such as <code>LOG10()</code>, strings and quoted sheet names are left as they are, and formulas with a <code>%</code> no longer fail. This affected <code>wb_to_df(show_formula = TRUE)</code> and the formulas that were saved after overwriting the first cell of a shared formula. <a href="https://github.com/JanMarvin/openxlsx2/pull/1761" class="external-link">#1761</a>
+</li>
+<li>Formulas of <code>xlsb</code> files that call <code>XIRR()</code> were imported as <code>XIRR(,,)(...)</code>, and a <code>%s</code> inside a string, sheet name or table column of an <code>xlsb</code> or <code>xls</code> formula was dropped. Both are imported unchanged now.</li>
 <li>
 <code><a href="../reference/wb_add_pivot_table.html">wb_add_pivot_table()</a></code> minor cleanups for edge cases, where the pivot table previously would refuse to load.</li>
 <li>
