@@ -23,13 +23,8 @@
 #' "Old Office Theme", "Organic", "Parallax", "Parcel", "Retrospect",
 #' "Savon", "Slice", "Vapor Trail", "View", "Wisp", "Wood Type"
 #'
-#' `calc_version` is the compatibility version that spreadsheet software uses to
-#' calculate the workbook. Workbooks without it are treated as version 1. With
-#' version 2, the functions `LEN()`, `MID()`, `SEARCH()`, `FIND()` and
-#' `REPLACE()` count characters outside of the basic multilingual plane, such as
-#' many emojis, as one character and not as two. Not all spreadsheet software
-#' supports this. The workbook is marked to warn, if it is opened with a version
-#' below `calc_version`.
+#' `calc_version` selects how spreadsheet software calculates some functions. It
+#' can be changed later, see [wb_set_calc_version()] for details.
 #'
 #' @param creator Creator of the workbook (your name). Defaults to login username or `options("openxlsx2.creator")` if set.
 #' @param title,subject,category,keywords,comments,manager,company Workbook property, a string.
@@ -38,7 +33,6 @@
 #' @param theme Optional theme identified by string or number.
 #'   See **Details** for options.
 #' @param calc_version Optional calculation version, a positive whole number.
-#'   See **Details**.
 #' @param ... additional arguments
 #' @return A `wbWorkbook` object
 #'
@@ -56,12 +50,6 @@
 #'   subject  = "Expense Report - 2022 Q1",
 #'   category = "sales"
 #' )
-#'
-#' ## Use calculation version 2, the length in B1 is 1 and not 2
-#' wb <- wb_workbook(calc_version = 2)
-#' wb <- wb_add_worksheet(wb)
-#' wb <- wb_add_data(wb, dims = "A1", x = intToUtf8(129300))
-#' wb <- wb_add_formula(wb, dims = "B1", x = "LEN(A1)")
 #'
 #' ## Cloning a workbook
 #' wb1 <- wb_workbook()
@@ -3491,6 +3479,40 @@ wb_set_last_modified_by <- function(wb, name, ...) {
   if (missing(name)) name <- substitute()
   assert_workbook(wb)
   wb$clone()$set_last_modified_by(name, ...)
+}
+
+#' Set the calculation version of a workbook
+#'
+#' The calculation version, or compatibility version, selects how spreadsheet
+#' software calculates some functions.
+#'
+#' @details
+#' Workbooks without a calculation version are treated as version 1. With
+#' version 2, the functions `LEN()`, `MID()`, `SEARCH()`, `FIND()` and
+#' `REPLACE()` count characters outside of the basic multilingual plane, such as
+#' many emojis, as one character and not as two. Each version includes the
+#' changes of the previous versions.
+#'
+#' Not all spreadsheet software supports this. The workbook is marked to warn, if
+#' it is opened with a version below `calc_version`.
+#'
+#' @param wb A [wbWorkbook] object.
+#' @param calc_version A positive whole number, or `NULL` to remove the
+#'   calculation version from the workbook.
+#' @return The [wbWorkbook] object, invisibly.
+#' @seealso [wb_workbook()]
+#' @export
+#' @examples
+#' wb <- wb_workbook()
+#' wb <- wb_add_worksheet(wb)
+#' wb <- wb_add_data(wb, dims = "A1", x = intToUtf8(129300))
+#' wb <- wb_add_formula(wb, dims = "B1", x = "LEN(A1)")
+#'
+#' # the length in B1 is 1 and not 2
+#' wb <- wb_set_calc_version(wb, calc_version = 2)
+wb_set_calc_version <- function(wb, calc_version) {
+  assert_workbook(wb)
+  wb$clone(deep = TRUE)$set_calc_version(calc_version = calc_version)
 }
 
 #' Insert an image into a worksheet

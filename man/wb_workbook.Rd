@@ -32,8 +32,7 @@ wb_workbook(
 \item{theme}{Optional theme identified by string or number.
 See \strong{Details} for options.}
 
-\item{calc_version}{Optional calculation version, a positive whole number.
-See \strong{Details}.}
+\item{calc_version}{Optional calculation version, a positive whole number.}
 
 \item{...}{additional arguments}
 }
@@ -64,13 +63,8 @@ or other elements.
 "Old Office Theme", "Organic", "Parallax", "Parcel", "Retrospect",
 "Savon", "Slice", "Vapor Trail", "View", "Wisp", "Wood Type"
 
-\code{calc_version} is the compatibility version that spreadsheet software uses to
-calculate the workbook. Workbooks without it are treated as version 1. With
-version 2, the functions \code{LEN()}, \code{MID()}, \code{SEARCH()}, \code{FIND()} and
-\code{REPLACE()} count characters outside of the basic multilingual plane, such as
-many emojis, as one character and not as two. Not all spreadsheet software
-supports this. The workbook is marked to warn, if it is opened with a version
-below \code{calc_version}.
+\code{calc_version} selects how spreadsheet software calculates some functions. It
+can be changed later, see \code{\link[=wb_set_calc_version]{wb_set_calc_version()}} for details.
 }
 \examples{
 ## Create a new workbook
@@ -83,12 +77,6 @@ wb <- wb_workbook(
   subject  = "Expense Report - 2022 Q1",
   category = "sales"
 )
-
-## Use calculation version 2, the length in B1 is 1 and not 2
-wb <- wb_workbook(calc_version = 2)
-wb <- wb_add_worksheet(wb)
-wb <- wb_add_data(wb, dims = "A1", x = intToUtf8(129300))
-wb <- wb_add_formula(wb, dims = "B1", x = "LEN(A1)")
 
 ## Cloning a workbook
 wb1 <- wb_workbook()

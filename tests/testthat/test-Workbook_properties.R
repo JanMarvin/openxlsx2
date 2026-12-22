@@ -121,3 +121,32 @@ test_that("calc_version works", {
   expect_error(wb_workbook(calc_version = 1:2), msg)
   expect_error(wb_workbook(calc_version = NA_real_), msg)
 })
+
+test_that("calc_version can be changed", {
+  wb <- wb_workbook()$add_worksheet()
+  expect_wrapper("set_calc_version", wb = wb, params = list(calc_version = 2))
+
+  # as written by spreadsheet software, with another extension
+  other <- '<ext uri="{140A7094-0E35-4892-8432-C4D2E57EDEB5}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:workbookPr chartTrackingRefBase="1"/></ext>'
+  wb$workbook$extLst <- paste0(
+    "<extLst>", other,
+    '<ext uri="{D14903EA-33C4-47F7-8F05-3474C54BE107}" ',
+    'xmlns:xlwcv="http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion">',
+    '<xlwcv:version setVersion="2"/></ext></extLst>'
+  )
+
+  wb$set_calc_version(3)
+  ext <- xml_node(wb$workbook$extLst, "extLst", "ext")
+  expect_length(ext, 2L)
+  expect_equal(ext[1], other)
+  expect_equal(
+    xml_attr(ext[2], "ext", "xlwcv:version")[[1]],
+    c(warnBelowVersion = "3", setVersion = "3")
+  )
+
+  wb$set_calc_version(NULL)
+  expect_equal(xml_node(wb$workbook$extLst, "extLst", "ext"), other)
+
+  wb <- wb_workbook(calc_version = 2)$set_calc_version(NULL)
+  expect_null(wb$workbook$extLst)
+})

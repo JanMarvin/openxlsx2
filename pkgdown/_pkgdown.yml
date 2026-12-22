@@ -97,6 +97,7 @@ reference:
     These functions are used to modify setting of a workbook as a whole.
   contents:
   - properties-wb
+  - wb_set_calc_version
   - wb_set_last_modified_by
   - creators-wb
   - wb_order
