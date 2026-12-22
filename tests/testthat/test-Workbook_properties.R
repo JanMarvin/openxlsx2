@@ -84,3 +84,40 @@ test_that("escaping in wbWorkbooks genBaseCore works as expected", {
   }
 
 })
+
+test_that("calc_version works", {
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+
+  version <- function(wb) {
+    xml_attr(wb$workbook$extLst, "extLst", "ext", "xlwcv:version")[[1]]
+  }
+
+  expect_null(wb_workbook()$workbook$extLst)
+
+  wb <- wb_workbook(calc_version = 2)$add_worksheet()$
+    add_data(dims = "A1", x = intToUtf8(129300))$
+    add_formula(dims = "B1", x = "LEN(A1)")
+  expect_equal(version(wb), c(warnBelowVersion = "2", setVersion = "2"))
+
+  wb$save(tmp)
+  wb2 <- wb_load(tmp)
+  expect_equal(wb2$workbook$extLst, wb$workbook$extLst)
+
+  # the extension list is shared with slicers
+  wb$add_worksheet()$add_data(x = mtcars)
+  df <- wb_data(wb)
+  wb$add_pivot_table(df, dims = "A3", rows = "cyl", data = "mpg", slicer = "vs", pivot_table = "pt")
+  wb$add_slicer(x = df, sheet = 3, slicer = "vs", pivot_table = "pt")
+  expect_length(xml_node(wb$workbook$extLst, "extLst", "ext"), 2L)
+  expect_equal(version(wb), c(warnBelowVersion = "2", setVersion = "2"))
+  wb$remove_slicer(sheet = 3)
+  expect_equal(wb$workbook$extLst, wb2$workbook$extLst)
+
+  msg <- "`calc_version` must be NULL or a single positive whole number"
+  expect_error(wb_workbook(calc_version = 0), msg)
+  expect_error(wb_workbook(calc_version = 1.5), msg)
+  expect_error(wb_workbook(calc_version = "2"), msg)
+  expect_error(wb_workbook(calc_version = 1:2), msg)
+  expect_error(wb_workbook(calc_version = NA_real_), msg)
+})

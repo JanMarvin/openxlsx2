@@ -363,6 +363,7 @@ wbWorkbook <- R6::R6Class(
     #' Creates a new `wbWorkbook` object
     #' @param title,subject,category,keywords,comments,manager,company workbook properties
     #' @param theme Optional theme identified by string or number
+    #' @param calc_version Optional calculation version. See [wb_workbook()].
     #' @param ... additional arguments
     #' @return a `wbWorkbook` object
     initialize = function(
@@ -377,6 +378,7 @@ wbWorkbook <- R6::R6Class(
       comments          = NULL,
       manager           = NULL,
       company           = NULL,
+      calc_version      = NULL,
       ...
     ) {
 
@@ -421,6 +423,23 @@ wbWorkbook <- R6::R6Class(
         length(category) <= 1L,
         length(datetime_created) == 1L
       )
+
+      if (!is.null(calc_version)) {
+        if (!is.numeric(calc_version) || length(calc_version) != 1L ||
+              !in_xml_range(calc_version, list(1, .Machine$integer.max, whole = TRUE))) {
+          stop("`calc_version` must be NULL or a single positive whole number.", call. = FALSE)
+        }
+
+        # formulas are written for this version, software limited to a previous one should warn
+        self$workbook$extLst <- sprintf(
+          paste0(
+            '<extLst><ext uri="{D14903EA-33C4-47F7-8F05-3474C54BE107}" ',
+            'xmlns:xlwcv="http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion">',
+            '<xlwcv:version warnBelowVersion="%1$d" setVersion="%1$d"/></ext></extLst>'
+          ),
+          as.integer(calc_version)
+        )
+      }
 
       self$set_properties(
         creator            = creator,

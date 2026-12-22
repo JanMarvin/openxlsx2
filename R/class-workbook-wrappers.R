@@ -23,12 +23,22 @@
 #' "Old Office Theme", "Organic", "Parallax", "Parcel", "Retrospect",
 #' "Savon", "Slice", "Vapor Trail", "View", "Wisp", "Wood Type"
 #'
+#' `calc_version` is the compatibility version that spreadsheet software uses to
+#' calculate the workbook. Workbooks without it are treated as version 1. With
+#' version 2, the functions `LEN()`, `MID()`, `SEARCH()`, `FIND()` and
+#' `REPLACE()` count characters outside of the basic multilingual plane, such as
+#' many emojis, as one character and not as two. Not all spreadsheet software
+#' supports this. The workbook is marked to warn, if it is opened with a version
+#' below `calc_version`.
+#'
 #' @param creator Creator of the workbook (your name). Defaults to login username or `options("openxlsx2.creator")` if set.
 #' @param title,subject,category,keywords,comments,manager,company Workbook property, a string.
 #' @param datetime_created The time of the workbook is created
 #' @param datetime_modified The time of the workbook was last modified
 #' @param theme Optional theme identified by string or number.
 #'   See **Details** for options.
+#' @param calc_version Optional calculation version, a positive whole number.
+#'   See **Details**.
 #' @param ... additional arguments
 #' @return A `wbWorkbook` object
 #'
@@ -47,6 +57,12 @@
 #'   category = "sales"
 #' )
 #'
+#' ## Use calculation version 2, the length in B1 is 1 and not 2
+#' wb <- wb_workbook(calc_version = 2)
+#' wb <- wb_add_worksheet(wb)
+#' wb <- wb_add_data(wb, dims = "A1", x = intToUtf8(129300))
+#' wb <- wb_add_formula(wb, dims = "B1", x = "LEN(A1)")
+#'
 #' ## Cloning a workbook
 #' wb1 <- wb_workbook()
 #' wb2 <- wb1$clone(deep = TRUE)
@@ -62,6 +78,7 @@ wb_workbook <- function(
   comments          = NULL,
   manager           = NULL,
   company           = NULL,
+  calc_version      = NULL,
   ...
 ) {
   wbWorkbook$new(
@@ -76,6 +93,7 @@ wb_workbook <- function(
     comments          = comments,
     manager           = manager,
     company           = company,
+    calc_version      = calc_version,
     ...               = ...
   )
 }

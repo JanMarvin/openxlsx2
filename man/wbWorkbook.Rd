@@ -316,6 +316,7 @@ worksheet names.}
   comments = NULL,
   manager = NULL,
   company = NULL,
+  calc_version = NULL,
   ...
 )}
     \if{html}{\out{</div>}}
@@ -331,6 +332,7 @@ is created, not when the \code{\link[=wb_workbook]{wb_workbook()}} files are sav
       \item{\code{datetime_modified}}{The datetime (as \code{POSIXt}) that should be recorded
 as last modification date. Defaults to the creation date.}
       \item{\code{theme}}{Optional theme identified by string or number}
+      \item{\code{calc_version}}{Optional calculation version. See \code{\link[=wb_workbook]{wb_workbook()}}.}
       \item{\code{...}}{additional arguments}
     }
     \if{html}{\out{</div>}}
