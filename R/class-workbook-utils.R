@@ -612,3 +612,90 @@ bag_attr <- function(bag, name) {
   a <- xml_attr(bag, "bag")[[1]]
   if (name %in% names(a)) a[[name]] else NA_character_
 }
+
+#' Add cell or value metadata to the metadata part
+#'
+#' Cells refer with `cm` or `vm` to the one-based position of a `bk` in
+#' `cellMetadata` or `valueMetadata`. The `rc` in there holds the one-based
+#' position `t` of the metadata type and the zero-based position `v` in the
+#' `futureMetadata` of this type. Nodes already in the part keep their position.
+#' @param metadata The metadata xml, or `NULL`
+#' @param type `"XLDAPR"` (dynamic arrays, cell metadata) or `"XLRICHVALUE"`
+#'   (rich values, value metadata)
+#' @param ext A character vector of `ext` nodes, each gets its own metadata record
+#' @return A list with the metadata `xml` and the `id` for `cm` or `vm`
+#' @noRd
+metadata_add <- function(metadata, type, ext) {
+
+  is_cell <- type == "XLDAPR"
+
+  if (length(metadata) == 0) {
+    metadata <- '<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>'
+  }
+
+  root_attr <- xml_attr(metadata, "metadata")[[1]]
+  if (is_cell) {
+    root_attr[["xmlns:xda"]] <- "http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray"
+  } else {
+    root_attr[["xmlns:xlrd"]] <- "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata"
+  }
+
+  # the order is fixed by the schema
+  children <- c(
+    "metadataTypes", "metadataStrings", "mdxMetadata", "futureMetadata",
+    "cellMetadata", "valueMetadata", "extLst"
+  )
+  nodes <- lapply(children, function(x) xml_node(metadata, "metadata", x))
+  names(nodes) <- children
+
+  types <- xml_node(nodes$metadataTypes, "metadataTypes", "metadataType")
+  t <- match(type, rbindlist(xml_attr(types, "metadataType"))$name)
+  if (is.na(t)) {
+    type_attr <- c(
+      name = type, minSupportedVersion = "120000", copy = "1", pasteAll = "1",
+      pasteValues = "1", merge = "1", splitFirst = "1", rowColShift = "1",
+      clearFormats = "1", clearComments = "1", assign = "1", coerce = "1"
+    )
+    if (is_cell) type_attr[["cellMeta"]] <- "1"
+    types <- c(types, xml_node_create("metadataType", xml_attributes = type_attr))
+    t <- length(types)
+    nodes$metadataTypes <- xml_node_create(
+      "metadataTypes",
+      xml_children   = types,
+      xml_attributes = c(count = as_xml_attr(length(types)))
+    )
+  }
+
+  future <- match(type, rbindlist(xml_attr(nodes$futureMetadata, "futureMetadata"))$name)
+  if (is.na(future)) {
+    future <- length(nodes$futureMetadata) + 1L
+    nodes$futureMetadata[future] <- "<futureMetadata/>"
+  }
+  new_bks <- sprintf("<bk><extLst>%s</extLst></bk>", ext)
+  bks     <- xml_node(nodes$futureMetadata[future], "futureMetadata", "bk")
+  bks     <- c(bks, setdiff(new_bks, bks))
+  nodes$futureMetadata[future] <- xml_node_create(
+    "futureMetadata",
+    xml_children   = c(bks, xml_node(nodes$futureMetadata[future], "futureMetadata", "extLst")),
+    xml_attributes = c(name = type, count = as_xml_attr(length(bks)))
+  )
+
+  slot    <- if (is_cell) "cellMetadata" else "valueMetadata"
+  records <- xml_node(nodes[[slot]], slot, "bk")
+  id      <- length(records) + seq_along(ext)
+  records <- c(records, sprintf('<bk><rc t="%s" v="%s"/></bk>', t, match(new_bks, bks) - 1L))
+  nodes[[slot]] <- xml_node_create(
+    slot,
+    xml_children   = records,
+    xml_attributes = c(count = as_xml_attr(length(records)))
+  )
+
+  list(
+    xml = xml_node_create(
+      "metadata",
+      xml_children   = unlist(nodes, use.names = FALSE),
+      xml_attributes = root_attr
+    ),
+    id = as_xml_attr(id)
+  )
+}

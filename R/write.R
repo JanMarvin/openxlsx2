@@ -1325,51 +1325,18 @@ do_write_formula <- function(
   formula <- "formula"
   if (array) formula <- "array_formula"
   if (cm)    {
-    # need to set cell metadata in wb$metadata
     if (is.null(wb$metadata)) {
-
       wb$append("Content_Types", "<Override PartName=\"/xl/metadata.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml\"/>")
-
-      wb$metadata <- # danger danger no clue what this means!
-        xml_node_create(
-          "metadata",
-          xml_attributes = c(
-            xmlns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
-            "xmlns:xda" = "http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray"
-          ),
-          xml_children = read_xml(
-            "<metadataTypes count=\"1\">
-            <metadataType name=\"XLDAPR\" minSupportedVersion=\"120000\" copy=\"1\" pasteAll=\"1\" pasteValues=\"1\" merge=\"1\" splitFirst=\"1\" rowColShift=\"1\" clearFormats=\"1\" clearComments=\"1\" assign=\"1\" coerce=\"1\" cellMeta=\"1\"/>
-            </metadataTypes>
-            <futureMetadata name=\"XLDAPR\" count=\"1\">
-            <bk>
-            <extLst>
-            <ext uri=\"{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}\">
-            <xda:dynamicArrayProperties fDynamic=\"1\" fCollapsed=\"0\"/>
-            </ext>
-            </extLst>
-            </bk>
-            </futureMetadata>,
-            <cellMetadata/>",
-            pointer = FALSE
-          )
-        )
     }
 
-    ## TODO Not sure if there are more cases
-    # add new cell metadata record
-    cM <- xml_node(wb$metadata, "metadata", "cellMetadata")
-    cM <- xml_add_child(cM, xml_child = "<bk><rc t=\"1\" v=\"0\"/></bk>")
+    meta <- metadata_add(
+      metadata = wb$metadata,
+      type     = "XLDAPR",
+      ext      = '<ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="1" fCollapsed="0"/></ext>'
+    )
+    wb$metadata <- meta$xml
 
-    # we need to update count
-    cnt <- as_xml_attr(length(xml_node(cM, "cellMetadata", "bk")))
-    cM <- xml_attr_mod(cM, xml_attributes = c(count = cnt))
-
-    # remove current cellMetadata update new
-    wb$metadata <- xml_rm_child(wb$metadata, "cellMetadata")
-    wb$metadata <- xml_add_child(wb$metadata, cM)
-
-    attr(dfx, "c_cm") <- cnt
+    attr(dfx, "c_cm") <- meta$id
     formula <- "cm_formula"
   }
 
