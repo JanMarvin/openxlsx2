@@ -440,6 +440,8 @@ rather than `?wbWorkbook`).
 
 - [`wbWorkbook$set_last_modified_by()`](#method-wbWorkbook-set_last_modified_by)
 
+- [`wbWorkbook$set_calc_version()`](#method-wbWorkbook-set_calc_version)
+
 - [`wbWorkbook$set_page_setup()`](#method-wbWorkbook-set_page_setup)
 
 - [`wbWorkbook$page_setup()`](#method-wbWorkbook-page_setup)
@@ -540,6 +542,7 @@ Creates a new `wbWorkbook` object
       comments = NULL,
       manager = NULL,
       company = NULL,
+      calc_version = NULL,
       ...
     )
 
@@ -569,6 +572,11 @@ Creates a new `wbWorkbook` object
 - `theme`:
 
   Optional theme identified by string or number
+
+- `calc_version`:
+
+  Optional calculation version. See
+  [`wb_workbook()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_workbook.md).
 
 - `...`:
 
@@ -3602,6 +3610,27 @@ Change the last modified by
 - `...`:
 
   additional arguments
+
+#### Returns
+
+The `wbWorkbook` object, invisibly
+
+------------------------------------------------------------------------
+
+### `wbWorkbook$set_calc_version()`
+
+Set the calculation version
+
+#### Usage
+
+    wbWorkbook$set_calc_version(calc_version)
+
+#### Arguments
+
+- `calc_version`:
+
+  A positive whole number or `NULL`. See
+  [`wb_set_calc_version()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_set_calc_version.md).
 
 #### Returns
 

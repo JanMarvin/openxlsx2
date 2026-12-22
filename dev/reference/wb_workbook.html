@@ -72,6 +72,7 @@ which is the core structure for building and modifying openxml files
 <span>  comments <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  manager <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  company <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  calc_version <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -101,6 +102,10 @@ which is the core structure for building and modifying openxml files
 See <strong>Details</strong> for options.</p></dd>
 
 
+<dt id="arg-calc-version">calc_version<a class="anchor" aria-label="anchor" href="#arg-calc-version"></a></dt>
+<dd><p>Optional calculation version, a positive whole number.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>additional arguments</p></dd>
 
@@ -126,6 +131,8 @@ or other elements.</p>
 "Office 2007 - 2010 Theme", "Office 2013 - 2022 Theme", "Office Theme",
 "Old Office Theme", "Organic", "Parallax", "Parcel", "Retrospect",
 "Savon", "Slice", "Vapor Trail", "View", "Wisp", "Wood Type"</p>
+<p><code>calc_version</code> selects how spreadsheet software calculates some functions. It
+can be changed later, see <code><a href="wb_set_calc_version.html">wb_set_calc_version()</a></code> for details.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

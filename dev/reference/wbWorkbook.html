@@ -477,6 +477,7 @@ worksheet names.</p></dd>
 <li><p><a href="#method-wbWorkbook-add_creators"><code>wbWorkbook$add_creators()</code></a></p></li>
 <li><p><a href="#method-wbWorkbook-remove_creators"><code>wbWorkbook$remove_creators()</code></a></p></li>
 <li><p><a href="#method-wbWorkbook-set_last_modified_by"><code>wbWorkbook$set_last_modified_by()</code></a></p></li>
+<li><p><a href="#method-wbWorkbook-set_calc_version"><code>wbWorkbook$set_calc_version()</code></a></p></li>
 <li><p><a href="#method-wbWorkbook-set_page_setup"><code>wbWorkbook$set_page_setup()</code></a></p></li>
 <li><p><a href="#method-wbWorkbook-page_setup"><code>wbWorkbook$page_setup()</code></a></p></li>
 <li><p><a href="#method-wbWorkbook-set_header_footer"><code>wbWorkbook$set_header_footer()</code></a></p></li>
@@ -533,6 +534,7 @@ worksheet names.</p></dd>
 <span>  comments <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  manager <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  company <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  calc_version <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
@@ -554,6 +556,9 @@ as last modification date. Defaults to the creation date.</p></dd>
 
       <dt><code>theme</code></dt>
 <dd><p>Optional theme identified by string or number</p></dd>
+
+      <dt><code>calc_version</code></dt>
+<dd><p>Optional calculation version. See <code><a href="wb_workbook.html">wb_workbook()</a></code>.</p></dd>
 
       <dt><code>...</code></dt>
 <dd><p>additional arguments</p></dd>
@@ -3216,10 +3221,29 @@ are removed.</p></dd>
 
 </div>
 
+<p></p><hr><a id="method-wbWorkbook-set_calc_version"></a><div class="section">
+<h3 id="wbworkbook-set-calc-version-"><code>wbWorkbook$set_calc_version()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-calc-version-"></a></h3>
+<p>Set the calculation version</p><div class="section">
+<h4 id="usage-77">Usage<a class="anchor" aria-label="anchor" href="#usage-77"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_calc_version</span><span class="op">(</span><span class="va">calc_version</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="arguments-73">Arguments<a class="anchor" aria-label="anchor" href="#arguments-73"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>calc_version</code></dt>
+<dd><p>A positive whole number or <code>NULL</code>. See <code><a href="wb_set_calc_version.html">wb_set_calc_version()</a></code>.</p></dd>
+
+
+</dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns-62">Returns<a class="anchor" aria-label="anchor" href="#returns-62"></a></h4>
+<p>The <code>wbWorkbook</code> object, invisibly</p>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-wbWorkbook-set_page_setup"></a><div class="section">
 <h3 id="wbworkbook-set-page-setup-"><code>wbWorkbook$set_page_setup()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-page-setup-"></a></h3>
 <p>set_page_setup() this function is intended to supersede page_setup(), but is not yet stable</p><div class="section">
-<h4 id="usage-77">Usage<a class="anchor" aria-label="anchor" href="#usage-77"></a></h4>
+<h4 id="usage-78">Usage<a class="anchor" aria-label="anchor" href="#usage-78"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_page_setup</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  black_and_white <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -3258,7 +3282,7 @@ are removed.</p></dd>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-73">Arguments<a class="anchor" aria-label="anchor" href="#arguments-73"></a></h4>
+<h4 id="arguments-74">Arguments<a class="anchor" aria-label="anchor" href="#arguments-74"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3361,7 +3385,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-62">Returns<a class="anchor" aria-label="anchor" href="#returns-62"></a></h4>
+<h4 id="returns-63">Returns<a class="anchor" aria-label="anchor" href="#returns-63"></a></h4>
 <p>The <code>wbWorkbook</code> object, invisibly</p>
 </div>
 
@@ -3370,7 +3394,7 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-page_setup"></a><div class="section">
 <h3 id="wbworkbook-page-setup-"><code>wbWorkbook$page_setup()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-page-setup-"></a></h3>
 <p>page_setup()</p><div class="section">
-<h4 id="usage-78">Usage<a class="anchor" aria-label="anchor" href="#usage-78"></a></h4>
+<h4 id="usage-79">Usage<a class="anchor" aria-label="anchor" href="#usage-79"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">page_setup</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  orientation <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -3391,7 +3415,7 @@ are removed.</p></dd>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-74">Arguments<a class="anchor" aria-label="anchor" href="#arguments-74"></a></h4>
+<h4 id="arguments-75">Arguments<a class="anchor" aria-label="anchor" href="#arguments-75"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3446,7 +3470,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-63">Returns<a class="anchor" aria-label="anchor" href="#returns-63"></a></h4>
+<h4 id="returns-64">Returns<a class="anchor" aria-label="anchor" href="#returns-64"></a></h4>
 <p>The <code>wbWorkbook</code> object, invisibly</p>
 </div>
 
@@ -3455,7 +3479,7 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-set_header_footer"></a><div class="section">
 <h3 id="wbworkbook-set-header-footer-"><code>wbWorkbook$set_header_footer()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-header-footer-"></a></h3>
 <p>Sets headers and footers</p><div class="section">
-<h4 id="usage-79">Usage<a class="anchor" aria-label="anchor" href="#usage-79"></a></h4>
+<h4 id="usage-80">Usage<a class="anchor" aria-label="anchor" href="#usage-80"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_header_footer</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  header <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -3469,7 +3493,7 @@ are removed.</p></dd>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-75">Arguments<a class="anchor" aria-label="anchor" href="#arguments-75"></a></h4>
+<h4 id="arguments-76">Arguments<a class="anchor" aria-label="anchor" href="#arguments-76"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3503,7 +3527,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-64">Returns<a class="anchor" aria-label="anchor" href="#returns-64"></a></h4>
+<h4 id="returns-65">Returns<a class="anchor" aria-label="anchor" href="#returns-65"></a></h4>
 <p>The <code>wbWorkbook</code> object, invisibly</p>
 </div>
 
@@ -3512,17 +3536,17 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-get_tables"></a><div class="section">
 <h3 id="wbworkbook-get-tables-"><code>wbWorkbook$get_tables()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-get-tables-"></a></h3>
 <p>get tables</p><div class="section">
-<h4 id="usage-80">Usage<a class="anchor" aria-label="anchor" href="#usage-80"></a></h4>
+<h4 id="usage-81">Usage<a class="anchor" aria-label="anchor" href="#usage-81"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">get_tables</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-76">Arguments<a class="anchor" aria-label="anchor" href="#arguments-76"></a></h4>
+<h4 id="arguments-77">Arguments<a class="anchor" aria-label="anchor" href="#arguments-77"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-65">Returns<a class="anchor" aria-label="anchor" href="#returns-65"></a></h4>
+<h4 id="returns-66">Returns<a class="anchor" aria-label="anchor" href="#returns-66"></a></h4>
 <p>The sheet tables.  <code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code> if empty</p>
 </div>
 
@@ -3531,10 +3555,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-remove_tables"></a><div class="section">
 <h3 id="wbworkbook-remove-tables-"><code>wbWorkbook$remove_tables()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-remove-tables-"></a></h3>
 <p>remove tables</p><div class="section">
-<h4 id="usage-81">Usage<a class="anchor" aria-label="anchor" href="#usage-81"></a></h4>
+<h4 id="usage-82">Usage<a class="anchor" aria-label="anchor" href="#usage-82"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">remove_tables</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">table</span>, remove_data <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-77">Arguments<a class="anchor" aria-label="anchor" href="#arguments-77"></a></h4>
+<h4 id="arguments-78">Arguments<a class="anchor" aria-label="anchor" href="#arguments-78"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3547,7 +3571,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-66">Returns<a class="anchor" aria-label="anchor" href="#returns-66"></a></h4>
+<h4 id="returns-67">Returns<a class="anchor" aria-label="anchor" href="#returns-67"></a></h4>
 <p>The <code>wbWorkbook</code> object</p>
 </div>
 
@@ -3556,10 +3580,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-add_filter"></a><div class="section">
 <h3 id="wbworkbook-add-filter-"><code>wbWorkbook$add_filter()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-filter-"></a></h3>
 <p>add filters</p><div class="section">
-<h4 id="usage-82">Usage<a class="anchor" aria-label="anchor" href="#usage-82"></a></h4>
+<h4 id="usage-83">Usage<a class="anchor" aria-label="anchor" href="#usage-83"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_filter</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">rows</span>, <span class="va">cols</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-78">Arguments<a class="anchor" aria-label="anchor" href="#arguments-78"></a></h4>
+<h4 id="arguments-79">Arguments<a class="anchor" aria-label="anchor" href="#arguments-79"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3572,7 +3596,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-67">Returns<a class="anchor" aria-label="anchor" href="#returns-67"></a></h4>
+<h4 id="returns-68">Returns<a class="anchor" aria-label="anchor" href="#returns-68"></a></h4>
 <p>The <code>wbWorkbook</code> object</p>
 </div>
 
@@ -3581,37 +3605,12 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-remove_filter"></a><div class="section">
 <h3 id="wbworkbook-remove-filter-"><code>wbWorkbook$remove_filter()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-remove-filter-"></a></h3>
 <p>remove filters</p><div class="section">
-<h4 id="usage-83">Usage<a class="anchor" aria-label="anchor" href="#usage-83"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">remove_filter</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><p></p></div>
-</div><p></p><div class="section">
-<h4 id="arguments-79">Arguments<a class="anchor" aria-label="anchor" href="#arguments-79"></a></h4>
-<p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
-<dd><p>The name of the sheet</p></dd>
-
-
-</dl><p></p></div>
-</div><p></p><div class="section">
-<h4 id="returns-68">Returns<a class="anchor" aria-label="anchor" href="#returns-68"></a></h4>
-<p>The <code>wbWorkbook</code> object</p>
-</div>
-
-</div>
-
-<p></p><hr><a id="method-wbWorkbook-set_grid_lines"></a><div class="section">
-<h3 id="wbworkbook-set-grid-lines-"><code>wbWorkbook$set_grid_lines()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-grid-lines-"></a></h3>
-<p>grid lines</p><div class="section">
 <h4 id="usage-84">Usage<a class="anchor" aria-label="anchor" href="#usage-84"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_grid_lines</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, show <span class="op">=</span> <span class="cn">FALSE</span>, print <span class="op">=</span> <span class="va">show</span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">remove_filter</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-80">Arguments<a class="anchor" aria-label="anchor" href="#arguments-80"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
-
-      <dt><code>show</code></dt>
-<dd><p>show</p></dd>
-
-      <dt><code>print</code></dt>
-<dd><p>print</p></dd>
 
 
 </dl><p></p></div>
@@ -3622,11 +3621,11 @@ are removed.</p></dd>
 
 </div>
 
-<p></p><hr><a id="method-wbWorkbook-grid_lines"></a><div class="section">
-<h3 id="wbworkbook-grid-lines-"><code>wbWorkbook$grid_lines()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-grid-lines-"></a></h3>
+<p></p><hr><a id="method-wbWorkbook-set_grid_lines"></a><div class="section">
+<h3 id="wbworkbook-set-grid-lines-"><code>wbWorkbook$set_grid_lines()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-grid-lines-"></a></h3>
 <p>grid lines</p><div class="section">
 <h4 id="usage-85">Usage<a class="anchor" aria-label="anchor" href="#usage-85"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">grid_lines</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, show <span class="op">=</span> <span class="cn">FALSE</span>, print <span class="op">=</span> <span class="va">show</span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_grid_lines</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, show <span class="op">=</span> <span class="cn">FALSE</span>, print <span class="op">=</span> <span class="va">show</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-81">Arguments<a class="anchor" aria-label="anchor" href="#arguments-81"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
@@ -3647,10 +3646,35 @@ are removed.</p></dd>
 
 </div>
 
+<p></p><hr><a id="method-wbWorkbook-grid_lines"></a><div class="section">
+<h3 id="wbworkbook-grid-lines-"><code>wbWorkbook$grid_lines()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-grid-lines-"></a></h3>
+<p>grid lines</p><div class="section">
+<h4 id="usage-86">Usage<a class="anchor" aria-label="anchor" href="#usage-86"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">grid_lines</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, show <span class="op">=</span> <span class="cn">FALSE</span>, print <span class="op">=</span> <span class="va">show</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="arguments-82">Arguments<a class="anchor" aria-label="anchor" href="#arguments-82"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
+<dd><p>The name of the sheet</p></dd>
+
+      <dt><code>show</code></dt>
+<dd><p>show</p></dd>
+
+      <dt><code>print</code></dt>
+<dd><p>print</p></dd>
+
+
+</dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns-71">Returns<a class="anchor" aria-label="anchor" href="#returns-71"></a></h4>
+<p>The <code>wbWorkbook</code> object</p>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-wbWorkbook-add_named_region"></a><div class="section">
 <h3 id="wbworkbook-add-named-region-"><code>wbWorkbook$add_named_region()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-named-region-"></a></h3>
 <p>add a named region</p><div class="section">
-<h4 id="usage-86">Usage<a class="anchor" aria-label="anchor" href="#usage-86"></a></h4>
+<h4 id="usage-87">Usage<a class="anchor" aria-label="anchor" href="#usage-87"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_named_region</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  dims <span class="op">=</span> <span class="st">"A1"</span>,</span>
@@ -3673,7 +3697,7 @@ are removed.</p></dd>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-82">Arguments<a class="anchor" aria-label="anchor" href="#arguments-82"></a></h4>
+<h4 id="arguments-83">Arguments<a class="anchor" aria-label="anchor" href="#arguments-83"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3734,7 +3758,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-71">Returns<a class="anchor" aria-label="anchor" href="#returns-71"></a></h4>
+<h4 id="returns-72">Returns<a class="anchor" aria-label="anchor" href="#returns-72"></a></h4>
 <p>The <code>wbWorkbook</code> object</p>
 </div>
 
@@ -3743,10 +3767,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-get_named_regions"></a><div class="section">
 <h3 id="wbworkbook-get-named-regions-"><code>wbWorkbook$get_named_regions()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-get-named-regions-"></a></h3>
 <p>get named regions in a workbook</p><div class="section">
-<h4 id="usage-87">Usage<a class="anchor" aria-label="anchor" href="#usage-87"></a></h4>
+<h4 id="usage-88">Usage<a class="anchor" aria-label="anchor" href="#usage-88"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">get_named_regions</span><span class="op">(</span>tables <span class="op">=</span> <span class="cn">FALSE</span>, builtins <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-83">Arguments<a class="anchor" aria-label="anchor" href="#arguments-83"></a></h4>
+<h4 id="arguments-84">Arguments<a class="anchor" aria-label="anchor" href="#arguments-84"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>tables</code></dt>
 <dd><p>Return tables as well?</p></dd>
 
@@ -3756,7 +3780,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-72">Returns<a class="anchor" aria-label="anchor" href="#returns-72"></a></h4>
+<h4 id="returns-73">Returns<a class="anchor" aria-label="anchor" href="#returns-73"></a></h4>
 <p>A <code>data.frame</code> of named regions</p>
 </div>
 
@@ -3765,34 +3789,15 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-remove_named_region"></a><div class="section">
 <h3 id="wbworkbook-remove-named-region-"><code>wbWorkbook$remove_named_region()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-remove-named-region-"></a></h3>
 <p>remove a named region</p><div class="section">
-<h4 id="usage-88">Usage<a class="anchor" aria-label="anchor" href="#usage-88"></a></h4>
+<h4 id="usage-89">Usage<a class="anchor" aria-label="anchor" href="#usage-89"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">remove_named_region</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, name <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-84">Arguments<a class="anchor" aria-label="anchor" href="#arguments-84"></a></h4>
+<h4 id="arguments-85">Arguments<a class="anchor" aria-label="anchor" href="#arguments-85"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
       <dt><code>name</code></dt>
 <dd><p>name</p></dd>
-
-
-</dl><p></p></div>
-</div><p></p><div class="section">
-<h4 id="returns-73">Returns<a class="anchor" aria-label="anchor" href="#returns-73"></a></h4>
-<p>The <code>wbWorkbook</code> object</p>
-</div>
-
-</div>
-
-<p></p><hr><a id="method-wbWorkbook-set_order"></a><div class="section">
-<h3 id="wbworkbook-set-order-"><code>wbWorkbook$set_order()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-order-"></a></h3>
-<p>set worksheet order</p><div class="section">
-<h4 id="usage-89">Usage<a class="anchor" aria-label="anchor" href="#usage-89"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_order</span><span class="op">(</span><span class="va">sheets</span><span class="op">)</span></span></code></pre></div><p></p></div>
-</div><p></p><div class="section">
-<h4 id="arguments-85">Arguments<a class="anchor" aria-label="anchor" href="#arguments-85"></a></h4>
-<p></p><div class="arguments"><dl><dt><code>sheets</code></dt>
-<dd><p>sheets</p></dd>
 
 
 </dl><p></p></div>
@@ -3803,13 +3808,32 @@ are removed.</p></dd>
 
 </div>
 
+<p></p><hr><a id="method-wbWorkbook-set_order"></a><div class="section">
+<h3 id="wbworkbook-set-order-"><code>wbWorkbook$set_order()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-order-"></a></h3>
+<p>set worksheet order</p><div class="section">
+<h4 id="usage-90">Usage<a class="anchor" aria-label="anchor" href="#usage-90"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_order</span><span class="op">(</span><span class="va">sheets</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="arguments-86">Arguments<a class="anchor" aria-label="anchor" href="#arguments-86"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>sheets</code></dt>
+<dd><p>sheets</p></dd>
+
+
+</dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns-75">Returns<a class="anchor" aria-label="anchor" href="#returns-75"></a></h4>
+<p>The <code>wbWorkbook</code> object</p>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-wbWorkbook-get_sheet_visibility"></a><div class="section">
 <h3 id="wbworkbook-get-sheet-visibility-"><code>wbWorkbook$get_sheet_visibility()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-get-sheet-visibility-"></a></h3>
 <p>Get sheet visibility</p><div class="section">
-<h4 id="usage-90">Usage<a class="anchor" aria-label="anchor" href="#usage-90"></a></h4>
+<h4 id="usage-91">Usage<a class="anchor" aria-label="anchor" href="#usage-91"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">get_sheet_visibility</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-75">Returns<a class="anchor" aria-label="anchor" href="#returns-75"></a></h4>
+<h4 id="returns-76">Returns<a class="anchor" aria-label="anchor" href="#returns-76"></a></h4>
 <p>Returns sheet visibility</p>
 </div>
 
@@ -3818,10 +3842,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-set_sheet_visibility"></a><div class="section">
 <h3 id="wbworkbook-set-sheet-visibility-"><code>wbWorkbook$set_sheet_visibility()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-sheet-visibility-"></a></h3>
 <p>Set sheet visibility</p><div class="section">
-<h4 id="usage-91">Usage<a class="anchor" aria-label="anchor" href="#usage-91"></a></h4>
+<h4 id="usage-92">Usage<a class="anchor" aria-label="anchor" href="#usage-92"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_sheet_visibility</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">value</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-86">Arguments<a class="anchor" aria-label="anchor" href="#arguments-86"></a></h4>
+<h4 id="arguments-87">Arguments<a class="anchor" aria-label="anchor" href="#arguments-87"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3831,7 +3855,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-76">Returns<a class="anchor" aria-label="anchor" href="#returns-76"></a></h4>
+<h4 id="returns-77">Returns<a class="anchor" aria-label="anchor" href="#returns-77"></a></h4>
 <p>The <code>wbWorkbook</code> object</p>
 </div>
 
@@ -3840,10 +3864,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-add_page_break"></a><div class="section">
 <h3 id="wbworkbook-add-page-break-"><code>wbWorkbook$add_page_break()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-page-break-"></a></h3>
 <p>Add a page break</p><div class="section">
-<h4 id="usage-92">Usage<a class="anchor" aria-label="anchor" href="#usage-92"></a></h4>
+<h4 id="usage-93">Usage<a class="anchor" aria-label="anchor" href="#usage-93"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_page_break</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, row <span class="op">=</span> <span class="cn">NULL</span>, col <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-87">Arguments<a class="anchor" aria-label="anchor" href="#arguments-87"></a></h4>
+<h4 id="arguments-88">Arguments<a class="anchor" aria-label="anchor" href="#arguments-88"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3856,7 +3880,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-77">Returns<a class="anchor" aria-label="anchor" href="#returns-77"></a></h4>
+<h4 id="returns-78">Returns<a class="anchor" aria-label="anchor" href="#returns-78"></a></h4>
 <p>The <code>wbWorkbook</code> object</p>
 </div>
 
@@ -3865,7 +3889,7 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-clean_sheet"></a><div class="section">
 <h3 id="wbworkbook-clean-sheet-"><code>wbWorkbook$clean_sheet()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-clean-sheet-"></a></h3>
 <p>clean sheet (remove all values)</p><div class="section">
-<h4 id="usage-93">Usage<a class="anchor" aria-label="anchor" href="#usage-93"></a></h4>
+<h4 id="usage-94">Usage<a class="anchor" aria-label="anchor" href="#usage-94"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">clean_sheet</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  dims <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -3877,7 +3901,7 @@ are removed.</p></dd>
 <span>  tables <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-88">Arguments<a class="anchor" aria-label="anchor" href="#arguments-88"></a></h4>
+<h4 id="arguments-89">Arguments<a class="anchor" aria-label="anchor" href="#arguments-89"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3905,7 +3929,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-78">Returns<a class="anchor" aria-label="anchor" href="#returns-78"></a></h4>
+<h4 id="returns-79">Returns<a class="anchor" aria-label="anchor" href="#returns-79"></a></h4>
 <p>The <code>wbWorksheetObject</code>, invisibly</p>
 </div>
 
@@ -3914,7 +3938,7 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-add_border"></a><div class="section">
 <h3 id="wbworkbook-add-border-"><code>wbWorkbook$add_border()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-border-"></a></h3>
 <p>create borders for cell region</p><div class="section">
-<h4 id="usage-94">Usage<a class="anchor" aria-label="anchor" href="#usage-94"></a></h4>
+<h4 id="usage-95">Usage<a class="anchor" aria-label="anchor" href="#usage-95"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_border</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  dims <span class="op">=</span> <span class="st">"A1"</span>,</span>
@@ -3937,7 +3961,7 @@ are removed.</p></dd>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-89">Arguments<a class="anchor" aria-label="anchor" href="#arguments-89"></a></h4>
+<h4 id="arguments-90">Arguments<a class="anchor" aria-label="anchor" href="#arguments-90"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -3962,7 +3986,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-79">Returns<a class="anchor" aria-label="anchor" href="#returns-79"></a></h4>
+<h4 id="returns-80">Returns<a class="anchor" aria-label="anchor" href="#returns-80"></a></h4>
 <p>The <code>wbWorkbook</code>, invisibly</p>
 </div>
 
@@ -3971,7 +3995,7 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-add_fill"></a><div class="section">
 <h3 id="wbworkbook-add-fill-"><code>wbWorkbook$add_fill()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-fill-"></a></h3>
 <p>provide simple fill function</p><div class="section">
-<h4 id="usage-95">Usage<a class="anchor" aria-label="anchor" href="#usage-95"></a></h4>
+<h4 id="usage-96">Usage<a class="anchor" aria-label="anchor" href="#usage-96"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_fill</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  dims <span class="op">=</span> <span class="st">"A1"</span>,</span>
@@ -3984,7 +4008,7 @@ are removed.</p></dd>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-90">Arguments<a class="anchor" aria-label="anchor" href="#arguments-90"></a></h4>
+<h4 id="arguments-91">Arguments<a class="anchor" aria-label="anchor" href="#arguments-91"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4019,7 +4043,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-80">Returns<a class="anchor" aria-label="anchor" href="#returns-80"></a></h4>
+<h4 id="returns-81">Returns<a class="anchor" aria-label="anchor" href="#returns-81"></a></h4>
 <p>The <code>wbWorksheetObject</code>, invisibly</p>
 </div>
 
@@ -4028,7 +4052,7 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-add_font"></a><div class="section">
 <h3 id="wbworkbook-add-font-"><code>wbWorkbook$add_font()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-font-"></a></h3>
 <p>provide simple font function</p><div class="section">
-<h4 id="usage-96">Usage<a class="anchor" aria-label="anchor" href="#usage-96"></a></h4>
+<h4 id="usage-97">Usage<a class="anchor" aria-label="anchor" href="#usage-97"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_font</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  dims <span class="op">=</span> <span class="st">"A1"</span>,</span>
@@ -4051,7 +4075,7 @@ are removed.</p></dd>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-91">Arguments<a class="anchor" aria-label="anchor" href="#arguments-91"></a></h4>
+<h4 id="arguments-92">Arguments<a class="anchor" aria-label="anchor" href="#arguments-92"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4112,7 +4136,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-81">Returns<a class="anchor" aria-label="anchor" href="#returns-81"></a></h4>
+<h4 id="returns-82">Returns<a class="anchor" aria-label="anchor" href="#returns-82"></a></h4>
 <p>The <code>wbWorkbook</code>, invisibly</p>
 </div>
 
@@ -4121,10 +4145,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-add_numfmt"></a><div class="section">
 <h3 id="wbworkbook-add-numfmt-"><code>wbWorkbook$add_numfmt()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-numfmt-"></a></h3>
 <p>provide simple number format function</p><div class="section">
-<h4 id="usage-97">Usage<a class="anchor" aria-label="anchor" href="#usage-97"></a></h4>
+<h4 id="usage-98">Usage<a class="anchor" aria-label="anchor" href="#usage-98"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_numfmt</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, dims <span class="op">=</span> <span class="st">"A1"</span>, <span class="va">numfmt</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-92">Arguments<a class="anchor" aria-label="anchor" href="#arguments-92"></a></h4>
+<h4 id="arguments-93">Arguments<a class="anchor" aria-label="anchor" href="#arguments-93"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4137,7 +4161,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-82">Returns<a class="anchor" aria-label="anchor" href="#returns-82"></a></h4>
+<h4 id="returns-83">Returns<a class="anchor" aria-label="anchor" href="#returns-83"></a></h4>
 <p>The <code>wbWorksheetObject</code>, invisibly</p>
 </div>
 
@@ -4146,7 +4170,7 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-add_cell_style"></a><div class="section">
 <h3 id="wbworkbook-add-cell-style-"><code>wbWorkbook$add_cell_style()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-cell-style-"></a></h3>
 <p>provide simple cell style format function</p><div class="section">
-<h4 id="usage-98">Usage<a class="anchor" aria-label="anchor" href="#usage-98"></a></h4>
+<h4 id="usage-99">Usage<a class="anchor" aria-label="anchor" href="#usage-99"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_cell_style</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  dims <span class="op">=</span> <span class="st">"A1"</span>,</span>
@@ -4178,7 +4202,7 @@ are removed.</p></dd>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-93">Arguments<a class="anchor" aria-label="anchor" href="#arguments-93"></a></h4>
+<h4 id="arguments-94">Arguments<a class="anchor" aria-label="anchor" href="#arguments-94"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4266,7 +4290,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-83">Returns<a class="anchor" aria-label="anchor" href="#returns-83"></a></h4>
+<h4 id="returns-84">Returns<a class="anchor" aria-label="anchor" href="#returns-84"></a></h4>
 <p>The <code>wbWorkbook</code> object, invisibly</p>
 </div>
 
@@ -4275,10 +4299,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-add_checkbox"></a><div class="section">
 <h3 id="wbworkbook-add-checkbox-"><code>wbWorkbook$add_checkbox()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-checkbox-"></a></h3>
 <p>Add checkboxes to cells</p><div class="section">
-<h4 id="usage-99">Usage<a class="anchor" aria-label="anchor" href="#usage-99"></a></h4>
+<h4 id="usage-100">Usage<a class="anchor" aria-label="anchor" href="#usage-100"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_checkbox</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, dims <span class="op">=</span> <span class="st">"A1"</span>, value <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-94">Arguments<a class="anchor" aria-label="anchor" href="#arguments-94"></a></h4>
+<h4 id="arguments-95">Arguments<a class="anchor" aria-label="anchor" href="#arguments-95"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>A worksheet</p></dd>
 
@@ -4291,7 +4315,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-84">Returns<a class="anchor" aria-label="anchor" href="#returns-84"></a></h4>
+<h4 id="returns-85">Returns<a class="anchor" aria-label="anchor" href="#returns-85"></a></h4>
 <p>The <code>wbWorkbook</code> object, invisibly</p>
 </div>
 
@@ -4300,10 +4324,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-remove_checkbox"></a><div class="section">
 <h3 id="wbworkbook-remove-checkbox-"><code>wbWorkbook$remove_checkbox()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-remove-checkbox-"></a></h3>
 <p>Remove checkboxes from cells</p><div class="section">
-<h4 id="usage-100">Usage<a class="anchor" aria-label="anchor" href="#usage-100"></a></h4>
+<h4 id="usage-101">Usage<a class="anchor" aria-label="anchor" href="#usage-101"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">remove_checkbox</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, dims <span class="op">=</span> <span class="st">"A1"</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-95">Arguments<a class="anchor" aria-label="anchor" href="#arguments-95"></a></h4>
+<h4 id="arguments-96">Arguments<a class="anchor" aria-label="anchor" href="#arguments-96"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>A worksheet</p></dd>
 
@@ -4313,7 +4337,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-85">Returns<a class="anchor" aria-label="anchor" href="#returns-85"></a></h4>
+<h4 id="returns-86">Returns<a class="anchor" aria-label="anchor" href="#returns-86"></a></h4>
 <p>The <code>wbWorkbook</code> object, invisibly</p>
 </div>
 
@@ -4322,10 +4346,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-get_cell_style"></a><div class="section">
 <h3 id="wbworkbook-get-cell-style-"><code>wbWorkbook$get_cell_style()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-get-cell-style-"></a></h3>
 <p>get sheet style</p><div class="section">
-<h4 id="usage-101">Usage<a class="anchor" aria-label="anchor" href="#usage-101"></a></h4>
+<h4 id="usage-102">Usage<a class="anchor" aria-label="anchor" href="#usage-102"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">get_cell_style</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">dims</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-96">Arguments<a class="anchor" aria-label="anchor" href="#arguments-96"></a></h4>
+<h4 id="arguments-97">Arguments<a class="anchor" aria-label="anchor" href="#arguments-97"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4335,7 +4359,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-86">Returns<a class="anchor" aria-label="anchor" href="#returns-86"></a></h4>
+<h4 id="returns-87">Returns<a class="anchor" aria-label="anchor" href="#returns-87"></a></h4>
 <p>a character vector of cell styles</p>
 </div>
 
@@ -4344,10 +4368,10 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-set_cell_style"></a><div class="section">
 <h3 id="wbworkbook-set-cell-style-"><code>wbWorkbook$set_cell_style()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-cell-style-"></a></h3>
 <p>set sheet style</p><div class="section">
-<h4 id="usage-102">Usage<a class="anchor" aria-label="anchor" href="#usage-102"></a></h4>
+<h4 id="usage-103">Usage<a class="anchor" aria-label="anchor" href="#usage-103"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_cell_style</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">dims</span>, <span class="va">style</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-97">Arguments<a class="anchor" aria-label="anchor" href="#arguments-97"></a></h4>
+<h4 id="arguments-98">Arguments<a class="anchor" aria-label="anchor" href="#arguments-98"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4360,7 +4384,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-87">Returns<a class="anchor" aria-label="anchor" href="#returns-87"></a></h4>
+<h4 id="returns-88">Returns<a class="anchor" aria-label="anchor" href="#returns-88"></a></h4>
 <p>The <code>wbWorksheetObject</code>, invisibly</p>
 </div>
 
@@ -4369,7 +4393,7 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-set_cell_style_across"></a><div class="section">
 <h3 id="wbworkbook-set-cell-style-across-"><code>wbWorkbook$set_cell_style_across()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-cell-style-across-"></a></h3>
 <p>set style across columns and/or rows</p><div class="section">
-<h4 id="usage-103">Usage<a class="anchor" aria-label="anchor" href="#usage-103"></a></h4>
+<h4 id="usage-104">Usage<a class="anchor" aria-label="anchor" href="#usage-104"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_cell_style_across</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="va">style</span>,</span>
@@ -4377,7 +4401,7 @@ are removed.</p></dd>
 <span>  rows <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-98">Arguments<a class="anchor" aria-label="anchor" href="#arguments-98"></a></h4>
+<h4 id="arguments-99">Arguments<a class="anchor" aria-label="anchor" href="#arguments-99"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>sheet</p></dd>
 
@@ -4393,7 +4417,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-88">Returns<a class="anchor" aria-label="anchor" href="#returns-88"></a></h4>
+<h4 id="returns-89">Returns<a class="anchor" aria-label="anchor" href="#returns-89"></a></h4>
 <p>The <code>wbWorkbook</code> object</p>
 </div>
 
@@ -4402,7 +4426,7 @@ are removed.</p></dd>
 <p></p><hr><a id="method-wbWorkbook-add_named_style"></a><div class="section">
 <h3 id="wbworkbook-add-named-style-"><code>wbWorkbook$add_named_style()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-named-style-"></a></h3>
 <p>set sheet style</p><div class="section">
-<h4 id="usage-104">Usage<a class="anchor" aria-label="anchor" href="#usage-104"></a></h4>
+<h4 id="usage-105">Usage<a class="anchor" aria-label="anchor" href="#usage-105"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_named_style</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  dims <span class="op">=</span> <span class="st">"A1"</span>,</span>
@@ -4411,7 +4435,7 @@ are removed.</p></dd>
 <span>  font_size <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-99">Arguments<a class="anchor" aria-label="anchor" href="#arguments-99"></a></h4>
+<h4 id="arguments-100">Arguments<a class="anchor" aria-label="anchor" href="#arguments-100"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4427,7 +4451,7 @@ are removed.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-89">Returns<a class="anchor" aria-label="anchor" href="#returns-89"></a></h4>
+<h4 id="returns-90">Returns<a class="anchor" aria-label="anchor" href="#returns-90"></a></h4>
 <p>The <code>wbWorkbook</code>, invisibly</p>
 </div>
 
@@ -4437,7 +4461,7 @@ are removed.</p></dd>
 <h3 id="wbworkbook-add-dxfs-style-"><code>wbWorkbook$add_dxfs_style()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-dxfs-style-"></a></h3>
 <p>create dxfs style
 These styles are used with conditional formatting and custom table styles</p><div class="section">
-<h4 id="usage-105">Usage<a class="anchor" aria-label="anchor" href="#usage-105"></a></h4>
+<h4 id="usage-106">Usage<a class="anchor" aria-label="anchor" href="#usage-106"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_dxfs_style</span><span class="op">(</span></span>
 <span>  <span class="va">name</span>,</span>
 <span>  font_name <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -4456,7 +4480,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-100">Arguments<a class="anchor" aria-label="anchor" href="#arguments-100"></a></h4>
+<h4 id="arguments-101">Arguments<a class="anchor" aria-label="anchor" href="#arguments-101"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>name</code></dt>
 <dd><p>the style name</p></dd>
 
@@ -4505,7 +4529,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-90">Returns<a class="anchor" aria-label="anchor" href="#returns-90"></a></h4>
+<h4 id="returns-91">Returns<a class="anchor" aria-label="anchor" href="#returns-91"></a></h4>
 <p>The <code>wbWorksheetObject</code>, invisibly</p>
 </div>
 
@@ -4514,10 +4538,10 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-clone_sheet_style"></a><div class="section">
 <h3 id="wbworkbook-clone-sheet-style-"><code>wbWorkbook$clone_sheet_style()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-clone-sheet-style-"></a></h3>
 <p>clone style from one sheet to another</p><div class="section">
-<h4 id="usage-106">Usage<a class="anchor" aria-label="anchor" href="#usage-106"></a></h4>
+<h4 id="usage-107">Usage<a class="anchor" aria-label="anchor" href="#usage-107"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">clone_sheet_style</span><span class="op">(</span>from <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">to</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-101">Arguments<a class="anchor" aria-label="anchor" href="#arguments-101"></a></h4>
+<h4 id="arguments-102">Arguments<a class="anchor" aria-label="anchor" href="#arguments-102"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>from</code></dt>
 <dd><p>the worksheet you are cloning</p></dd>
 
@@ -4533,10 +4557,10 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-add_sparklines"></a><div class="section">
 <h3 id="wbworkbook-add-sparklines-"><code>wbWorkbook$add_sparklines()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-sparklines-"></a></h3>
 <p>apply sparkline to worksheet</p><div class="section">
-<h4 id="usage-107">Usage<a class="anchor" aria-label="anchor" href="#usage-107"></a></h4>
+<h4 id="usage-108">Usage<a class="anchor" aria-label="anchor" href="#usage-108"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_sparklines</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">sparklines</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-102">Arguments<a class="anchor" aria-label="anchor" href="#arguments-102"></a></h4>
+<h4 id="arguments-103">Arguments<a class="anchor" aria-label="anchor" href="#arguments-103"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4552,7 +4576,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-add_ignore_error"></a><div class="section">
 <h3 id="wbworkbook-add-ignore-error-"><code>wbWorkbook$add_ignore_error()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-ignore-error-"></a></h3>
 <p>Ignore error on worksheet</p><div class="section">
-<h4 id="usage-108">Usage<a class="anchor" aria-label="anchor" href="#usage-108"></a></h4>
+<h4 id="usage-109">Usage<a class="anchor" aria-label="anchor" href="#usage-109"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_ignore_error</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  dims <span class="op">=</span> <span class="st">"A1"</span>,</span>
@@ -4568,7 +4592,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-103">Arguments<a class="anchor" aria-label="anchor" href="#arguments-103"></a></h4>
+<h4 id="arguments-104">Arguments<a class="anchor" aria-label="anchor" href="#arguments-104"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4614,7 +4638,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-set_sheetview"></a><div class="section">
 <h3 id="wbworkbook-set-sheetview-"><code>wbWorkbook$set_sheetview()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-sheetview-"></a></h3>
 <p>add sheetview</p><div class="section">
-<h4 id="usage-109">Usage<a class="anchor" aria-label="anchor" href="#usage-109"></a></h4>
+<h4 id="usage-110">Usage<a class="anchor" aria-label="anchor" href="#usage-110"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_sheetview</span><span class="op">(</span></span>
 <span>  sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  color_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -4639,7 +4663,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-104">Arguments<a class="anchor" aria-label="anchor" href="#arguments-104"></a></h4>
+<h4 id="arguments-105">Arguments<a class="anchor" aria-label="anchor" href="#arguments-105"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4694,7 +4718,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-91">Returns<a class="anchor" aria-label="anchor" href="#returns-91"></a></h4>
+<h4 id="returns-92">Returns<a class="anchor" aria-label="anchor" href="#returns-92"></a></h4>
 <p>The <code>wbWorksheetObject</code>, invisibly</p>
 </div>
 
@@ -4703,7 +4727,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-add_person"></a><div class="section">
 <h3 id="wbworkbook-add-person-"><code>wbWorkbook$add_person()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-add-person-"></a></h3>
 <p>add person to workbook</p><div class="section">
-<h4 id="usage-110">Usage<a class="anchor" aria-label="anchor" href="#usage-110"></a></h4>
+<h4 id="usage-111">Usage<a class="anchor" aria-label="anchor" href="#usage-111"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">add_person</span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  id <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -4711,7 +4735,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 <span>  provider_id <span class="op">=</span> <span class="st">"None"</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-105">Arguments<a class="anchor" aria-label="anchor" href="#arguments-105"></a></h4>
+<h4 id="arguments-106">Arguments<a class="anchor" aria-label="anchor" href="#arguments-106"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>name</code></dt>
 <dd><p>name</p></dd>
 
@@ -4733,10 +4757,10 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-get_person"></a><div class="section">
 <h3 id="wbworkbook-get-person-"><code>wbWorkbook$get_person()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-get-person-"></a></h3>
 <p>description get person</p><div class="section">
-<h4 id="usage-111">Usage<a class="anchor" aria-label="anchor" href="#usage-111"></a></h4>
+<h4 id="usage-112">Usage<a class="anchor" aria-label="anchor" href="#usage-112"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">get_person</span><span class="op">(</span>name <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-106">Arguments<a class="anchor" aria-label="anchor" href="#arguments-106"></a></h4>
+<h4 id="arguments-107">Arguments<a class="anchor" aria-label="anchor" href="#arguments-107"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>name</code></dt>
 <dd><p>name</p></dd>
 
@@ -4749,7 +4773,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-get_active_sheet"></a><div class="section">
 <h3 id="wbworkbook-get-active-sheet-"><code>wbWorkbook$get_active_sheet()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-get-active-sheet-"></a></h3>
 <p>description get active sheet</p><div class="section">
-<h4 id="usage-112">Usage<a class="anchor" aria-label="anchor" href="#usage-112"></a></h4>
+<h4 id="usage-113">Usage<a class="anchor" aria-label="anchor" href="#usage-113"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">get_active_sheet</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
@@ -4758,10 +4782,10 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-set_active_sheet"></a><div class="section">
 <h3 id="wbworkbook-set-active-sheet-"><code>wbWorkbook$set_active_sheet()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-active-sheet-"></a></h3>
 <p>description set active sheet</p><div class="section">
-<h4 id="usage-113">Usage<a class="anchor" aria-label="anchor" href="#usage-113"></a></h4>
+<h4 id="usage-114">Usage<a class="anchor" aria-label="anchor" href="#usage-114"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_active_sheet</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-107">Arguments<a class="anchor" aria-label="anchor" href="#arguments-107"></a></h4>
+<h4 id="arguments-108">Arguments<a class="anchor" aria-label="anchor" href="#arguments-108"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4774,7 +4798,7 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-get_selected"></a><div class="section">
 <h3 id="wbworkbook-get-selected-"><code>wbWorkbook$get_selected()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-get-selected-"></a></h3>
 <p>description get selected sheets</p><div class="section">
-<h4 id="usage-114">Usage<a class="anchor" aria-label="anchor" href="#usage-114"></a></h4>
+<h4 id="usage-115">Usage<a class="anchor" aria-label="anchor" href="#usage-115"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">get_selected</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
@@ -4783,10 +4807,10 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-set_selected"></a><div class="section">
 <h3 id="wbworkbook-set-selected-"><code>wbWorkbook$set_selected()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-set-selected-"></a></h3>
 <p>set selected sheet</p><div class="section">
-<h4 id="usage-115">Usage<a class="anchor" aria-label="anchor" href="#usage-115"></a></h4>
+<h4 id="usage-116">Usage<a class="anchor" aria-label="anchor" href="#usage-116"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">set_selected</span><span class="op">(</span>sheet <span class="op">=</span> <span class="fu"><a href="../reference/waivers.html">current_sheet</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-108">Arguments<a class="anchor" aria-label="anchor" href="#arguments-108"></a></h4>
+<h4 id="arguments-109">Arguments<a class="anchor" aria-label="anchor" href="#arguments-109"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sheet</code></dt>
 <dd><p>The name of the sheet</p></dd>
 
@@ -4799,10 +4823,10 @@ These styles are used with conditional formatting and custom table styles</p><di
 <p></p><hr><a id="method-wbWorkbook-clone"></a><div class="section">
 <h3 id="wbworkbook-clone-"><code>wbWorkbook$clone()</code><a class="anchor" aria-label="anchor" href="#wbworkbook-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-116">Usage<a class="anchor" aria-label="anchor" href="#usage-116"></a></h4>
+<h4 id="usage-117">Usage<a class="anchor" aria-label="anchor" href="#usage-117"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">wbWorkbook</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-109">Arguments<a class="anchor" aria-label="anchor" href="#arguments-109"></a></h4>
+<h4 id="arguments-110">Arguments<a class="anchor" aria-label="anchor" href="#arguments-110"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>deep</code></dt>
 <dd><p>Whether to make a deep clone.</p></dd>
 

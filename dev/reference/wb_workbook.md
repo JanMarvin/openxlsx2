@@ -20,6 +20,7 @@ wb_workbook(
   comments = NULL,
   manager = NULL,
   company = NULL,
+  calc_version = NULL,
   ...
 )
 ```
@@ -47,6 +48,10 @@ wb_workbook(
 
   Optional theme identified by string or number. See **Details** for
   options.
+
+- calc_version:
+
+  Optional calculation version, a positive whole number.
 
 - ...:
 
@@ -80,6 +85,11 @@ Event", "Mesh", "Office 2007 - 2010 Theme", "Office 2013 - 2022 Theme",
 "Office Theme", "Old Office Theme", "Organic", "Parallax", "Parcel",
 "Retrospect", "Savon", "Slice", "Vapor Trail", "View", "Wisp", "Wood
 Type"
+
+`calc_version` selects how spreadsheet software calculates some
+functions. It can be changed later, see
+[`wb_set_calc_version()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_set_calc_version.md)
+for details.
 
 ## See also
 

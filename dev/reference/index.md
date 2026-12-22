@@ -177,6 +177,8 @@ These functions are used to modify setting of a workbook as a whole.
 - [`wb_get_properties()`](https://janmarvin.github.io/openxlsx2/dev/reference/properties-wb.md)
   [`wb_set_properties()`](https://janmarvin.github.io/openxlsx2/dev/reference/properties-wb.md)
   : Modify workbook properties
+- [`wb_set_calc_version()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_set_calc_version.md)
+  : Set the calculation version of a workbook
 - [`wb_set_last_modified_by()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_set_last_modified_by.md)
   : Modify author in the metadata of a workbook
 - [`wb_add_creators()`](https://janmarvin.github.io/openxlsx2/dev/reference/creators-wb.md)
