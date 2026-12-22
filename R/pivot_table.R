@@ -774,16 +774,25 @@ create_pivot_table <- function(
   }
 
   if (use_cols) {
+    if (all(cols_field == -2L)) {
+      # only the values are on the columns, one item for each of them
+      col_items <- paste0(
+        sprintf('<colItems count="%s"><i><x/></i>', length(data_pos)),
+        paste0(sprintf('<i i="%1$s"><x v="%1$s"/></i>', seq_along(data_pos)[-1L] - 1L), collapse = ""),
+        '</colItems>'
+      )
+    } else {
+      col_items <- paste0(row_col_items(data = x, "colItems", cols_pos), collapse = "")
+    }
     colsFields <- paste0(
       sprintf('<colFields count="%s">', length(cols_pos)),
       paste0(sprintf('<field x="%s" />', cols_field), collapse = ""),
       '</colFields>',
-      paste0(row_col_items(data = x, "colItems", cols_pos), collapse = "")
+      col_items
     )
-  } else if (values_on_rows) {
-    colsFields <- '<colItems count="1"><i/></colItems>'
   } else {
-    colsFields <- ""
+    # a single column of values
+    colsFields <- '<colItems count="1"><i/></colItems>'
   }
 
   if (use_rows) {

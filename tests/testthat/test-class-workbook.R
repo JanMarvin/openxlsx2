@@ -1999,3 +1999,21 @@ test_that("a page field with a single item does not allow several items", {
   expect_equal(attrs[[2]][["multipleItemSelectionAllowed"]], "1")
 
 })
+
+test_that("the column items of a pivot table without column fields are written", {
+
+  wb <- wb_workbook()$add_worksheet("Data")$add_data(x = mtcars)
+  wb$add_pivot_table(wb_data(wb, 1), rows = "cyl", data = "mpg")
+  wb$add_pivot_table(wb_data(wb, 1), rows = "cyl", data = c("mpg", "hp", "wt"))
+
+  # a single column
+  exp <- "<colItems count=\"1\"><i/></colItems>"
+  got <- xml_node(wb$pivotTables[1], "pivotTableDefinition", "colItems")
+  expect_equal(got, exp)
+
+  # one column for each value
+  exp <- "<colItems count=\"3\"><i><x/></i><i i=\"1\"><x v=\"1\"/></i><i i=\"2\"><x v=\"2\"/></i></colItems>"
+  got <- xml_node(wb$pivotTables[2], "pivotTableDefinition", "colItems")
+  expect_equal(got, exp)
+
+})
