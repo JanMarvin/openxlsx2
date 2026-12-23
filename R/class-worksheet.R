@@ -507,56 +507,40 @@ wbWorksheet <- R6::R6Class(
         dims <- unlist(strsplit(dims, split = "[,;]"))
 
       current <- rbindlist(xml_attr(xml = self$mergeCells, "mergeCell"))$ref
-      if (length(current))
-        current_cells <- lapply(current, function(x) unlist(dims_to_dataframe(x, fill = TRUE), use.names = FALSE))
 
       for (dim in dims) {
 
-        ddims <- dims_to_rowcol(dim)
-        cols <- range(col2int(ddims[["col"]]))
-        rows <- range(as.integer(ddims[["row"]]))
-
-        sqref <- paste0(int2col(cols), rows)
+        ddims <- dims_to_rowcol(dim, as_integer = TRUE)
+        sqref <- paste0(int2col(range(ddims[["col"]])), range(ddims[["row"]]))
         sqref <- stri_join(sqref, collapse = ":", sep = " ")
 
-        # regmatch0 will return character(0) when x is NULL
-        if (length(current)) {
+        if (length(current) && any(overlap <- dims_overlap(current, sqref))) {
 
-          new_merge     <- unlist(dims_to_dataframe(sqref, fill = TRUE), use.names = FALSE)
-          intersects    <- vapply(current_cells, function(x) any(x %in% new_merge), NA)
-
-          # Error if merge intersects
-          if (any(intersects)) {
-            if (solve) {
-              refs <- NULL
-              for (i in current) {
-                got <- solve_merge(i, sqref)
-                refs <- c(refs, got)
-              }
-              # replace all merged Cells
-              if (all(is.na(refs))) {
-                self$mergeCells <- character()
-              } else {
-                self$mergeCells <- sprintf('<mergeCell ref="%s"/>', refs[!is.na(refs)])
-              }
-            } else {
-              msg <- sprintf(
-                "Merge intersects with existing merged cells: \n\t\t%s.\nRemove existing merge first.",
-                stri_join(current[intersects], collapse = "\n\t\t")
-              )
-              stop(msg, call. = FALSE)
-            }
+          if (!solve) {
+            msg <- sprintf(
+              "Merge intersects with existing merged cells: \n\t\t%s.\nRemove existing merge first.",
+              stri_join(current[overlap], collapse = "\n\t\t")
+            )
+            stop(msg, call. = FALSE)
           }
+
+          # split the existing merges. NA if nothing remains
+          refs <- as.list(current)
+          refs[overlap] <- lapply(current[overlap], solve_merge, want = sqref)
+          current <- unlist(refs)
+          current <- current[!is.na(current)]
         }
 
         if (!is.null(direction)) {
           if (direction == "row") direction <- 1
           if (direction == "col") direction <- 2
-          sqref <- split_dims(sqref, direction = direction)
+          sqref <- unname(split_dims(sqref, direction = direction))
         }
 
-        self$append("mergeCells", sprintf('<mergeCell ref="%s"/>', sqref))
+        current <- c(current, sqref)
       }
+
+      self$mergeCells <- sprintf('<mergeCell ref="%s"/>', current)
 
       invisible(self)
 
@@ -574,26 +558,19 @@ wbWorksheet <- R6::R6Class(
       if (any(grepl(",", dims)))
         dims <- unlist(strsplit(dims, ","))
 
+      current <- rbindlist(xml_attr(xml = self$mergeCells, "mergeCell"))$ref
+
       for (dim in dims) {
 
-        ddims <- dims_to_rowcol(dim)
-        cols <- range(col2int(ddims[["col"]]))
-        rows <- range(as.integer(ddims[["row"]]))
-
-        sqref <- paste0(int2col(cols), rows)
+        ddims <- dims_to_rowcol(dim, as_integer = TRUE)
+        sqref <- paste0(int2col(range(ddims[["col"]])), range(ddims[["row"]]))
         sqref <- stri_join(sqref, collapse = ":", sep = " ")
 
-        current       <- rbindlist(xml_attr(xml = self$mergeCells, "mergeCell"))$ref
-        current_cells <- lapply(current, function(x) unlist(dims_to_dataframe(x, fill = TRUE)))
-
-        if (!is.null(current)) {
-          new_merge     <- unlist(dims_to_dataframe(sqref, fill = TRUE), use.names = FALSE)
-          intersects    <- vapply(current_cells, function(x) any(x %in% new_merge), NA)
-
-          # Remove intersection
-          self$mergeCells <- self$mergeCells[!intersects]
-        }
+        # Remove intersection
+        if (length(current)) current <- current[!dims_overlap(current, sqref)]
       }
+
+      self$mergeCells <- sprintf('<mergeCell ref="%s"/>', current)
 
       invisible(self)
 

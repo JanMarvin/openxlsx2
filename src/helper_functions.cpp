@@ -333,6 +333,27 @@ std::vector<std::string> needed_cells(const std::string& range, bool all = true)
   return cells;
 }
 
+// which of the cell ranges in dims overlap with the cell range dim
+// [[Rcpp::export]]
+Rcpp::LogicalVector dims_overlap(Rcpp::CharacterVector dims, std::string dim) {
+  std::vector<std::string> cells = needed_cells(dim, false);
+  std::pair<int32_t, int32_t> rows = std::minmax({cell_to_rowint(cells.front()), cell_to_rowint(cells.back())});
+  std::pair<int32_t, int32_t> cols = std::minmax({cell_to_colint(cells.front()), cell_to_colint(cells.back())});
+
+  R_xlen_t n = dims.size();
+  Rcpp::LogicalVector res(n);
+
+  for (R_xlen_t i = 0; i < n; ++i) {
+    cells = needed_cells(Rcpp::as<std::string>(dims[i]), false);
+    std::pair<int32_t, int32_t> r = std::minmax({cell_to_rowint(cells.front()), cell_to_rowint(cells.back())});
+    std::pair<int32_t, int32_t> c = std::minmax({cell_to_colint(cells.front()), cell_to_colint(cells.back())});
+    res[i] = r.first <= rows.second && r.second >= rows.first &&
+      c.first <= cols.second && c.second >= cols.first;
+  }
+
+  return res;
+}
+
 //' check if non consecutive dims is equal sized: "A1:A4,B1:B4"
 //' @param dims dims
 //' @param check check if all the same size

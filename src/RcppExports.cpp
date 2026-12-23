@@ -102,6 +102,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// dims_overlap
+Rcpp::LogicalVector dims_overlap(Rcpp::CharacterVector dims, std::string dim);
+RcppExport SEXP _openxlsx2_dims_overlap(SEXP dimsSEXP, SEXP dimSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type dims(dimsSEXP);
+    Rcpp::traits::input_parameter< std::string >::type dim(dimSEXP);
+    rcpp_result_gen = Rcpp::wrap(dims_overlap(dims, dim));
+    return rcpp_result_gen;
+END_RCPP
+}
 // get_dims
 SEXP get_dims(Rcpp::CharacterVector dims, bool check);
 RcppExport SEXP _openxlsx2_get_dims(SEXP dimsSEXP, SEXP checkSEXP) {
@@ -1211,6 +1223,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_openxlsx2_rbindlist", (DL_FUNC) &_openxlsx2_rbindlist, 1},
     {"_openxlsx2_copy", (DL_FUNC) &_openxlsx2_copy, 1},
     {"_openxlsx2_needed_cells", (DL_FUNC) &_openxlsx2_needed_cells, 2},
+    {"_openxlsx2_dims_overlap", (DL_FUNC) &_openxlsx2_dims_overlap, 2},
     {"_openxlsx2_get_dims", (DL_FUNC) &_openxlsx2_get_dims, 2},
     {"_openxlsx2_dims_to_row_col_fill", (DL_FUNC) &_openxlsx2_dims_to_row_col_fill, 2},
     {"_openxlsx2_dims_to_df", (DL_FUNC) &_openxlsx2_dims_to_df, 5},
