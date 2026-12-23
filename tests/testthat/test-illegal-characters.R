@@ -8,6 +8,11 @@ test_that("clean_worksheet_name", {
   got <- clean_worksheet_name(c("a\b", "a/b", "a?b", "a*b", "a:b", "a[b", "a]b"))
   expect_equal(exp, got)
 
+  # everything else is kept
+  exp <- "Ums\u00e4tze \"10 2026\""
+  got <- clean_worksheet_name("Ums\u00e4tze \"10/2026\"")
+  expect_equal(exp, got)
+
 })
 
 test_that("control characters do not end up in the xml files", {

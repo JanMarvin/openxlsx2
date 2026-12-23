@@ -131,11 +131,7 @@ test_that("stri_read_lines", {
   expect_equal(Encoding(res[1]), "UTF-8")
 })
 
-test_that("stri_escape_unicode and stri_unescape_unicode", {
-  expect_equal(stri_escape_unicode("aä€\n"), "a\\u00e4\\u20ac\\n")
-  expect_equal(stri_escape_unicode("\U0001F600"), "\\U0001f600")
-  expect_equal(stri_escape_unicode(c("\"", NA)), c("\\\"", NA))
-
+test_that("stri_unescape_unicode", {
   expect_equal(stri_unescape_unicode("\\u20ac"), "€")
   expect_equal(stri_unescape_unicode("\\U0001F600"), "\U0001F600")
   expect_equal(stri_unescape_unicode("\\ud83d\\ude00"), "\U0001F600")

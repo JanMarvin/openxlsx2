@@ -612,38 +612,6 @@ stri_read_lines <- function(con, encoding = "UTF-8") {
   res
 }
 
-#' Escape non ASCII characters
-#'
-#' Replacement for `stringi::stri_escape_unicode()`. Everything that is not
-#' printable ASCII is written as `\uXXXX` (`\UXXXXXXXX` above U+FFFF), as are
-#' quotes and backslashes. Control characters like tab and newline get their
-#' short form.
-#' @param str character vector
-#' @examples
-#' stri_escape_unicode("a\u00e4\u20ac\n")
-#' #> [1] "a\\u00e4\\u20ac\\n"
-#' @noRd
-stri_escape_unicode <- function(str) {
-  str <- enc2utf8(as.character(str))
-  special <- c("\\" = "\\\\", "\"" = "\\\"", "'" = "\\'", "\a" = "\\a", "\b" = "\\b",
-               "\t" = "\\t", "\n" = "\\n", "\v" = "\\v", "\f" = "\\f", "\r" = "\\r")
-
-  esc <- function(chars) {
-    vapply(chars, function(ch) {
-      if (!is.na(sp <- special[ch])) return(sp)
-      cp <- utf8ToInt(ch)
-      if (cp > 0xFFFFL) sprintf("\\U%08x", cp) else sprintf("\\u%04x", cp)
-    }, NA_character_, USE.NAMES = FALSE)
-  }
-
-  pat <- "[^ -~]|[\\\\\"']"
-  m <- gregexpr(pat, str, perl = TRUE)
-  na <- is.na(str)
-  regmatches(str, m) <- lapply(regmatches(str, m), esc)
-  str[na] <- NA_character_
-  str
-}
-
 #' Resolve Unicode escapes
 #'
 #' Replacement for `stringi::stri_unescape_unicode()`. Understands `\uXXXX`

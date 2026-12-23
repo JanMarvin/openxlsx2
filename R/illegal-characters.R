@@ -57,8 +57,15 @@ replace_legal_chars <- function(x) {
 
 replace_illegal_chars <- function(x, replacement = " ") {
   x <- as.character(x)
-  x <- stri_escape_unicode(x)
-  stri_replace_all_fixed(x, illegal_chars(), replacement, vectorize_all = FALSE)
+  # a single backslash in R code turns the next letter into a control character: "test\that"
+  x <- stri_replace_all_fixed(
+    x,
+    c("\a", "\b", "\t", "\n", "\v", "\f", "\r"),
+    paste0("\\", c("a", "b", "t", "n", "v", "f", "r")),
+    vectorize_all = FALSE
+  )
+  x <- stri_replace_all_fixed(x, illegal_chars(), replacement, vectorize_all = FALSE)
+  strip_xml_control_chars(x)
 }
 
 # TODO investigate if this should be integrated into replace_legal_chars()
