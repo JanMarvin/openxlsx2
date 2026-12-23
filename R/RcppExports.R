@@ -258,6 +258,10 @@ stri_extract_first_cpp <- function(str, start, len) {
     .Call(`_openxlsx2_stri_extract_first_cpp`, str, start, len)
 }
 
+stri_extract_ranges_cpp <- function(str, id, start, len) {
+    .Call(`_openxlsx2_stri_extract_ranges_cpp`, str, id, start, len)
+}
+
 stri_order_numeric_cpp <- function(str) {
     .Call(`_openxlsx2_stri_order_numeric_cpp`, str)
 }

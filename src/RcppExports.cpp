@@ -584,6 +584,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// stri_extract_ranges_cpp
+Rcpp::CharacterVector stri_extract_ranges_cpp(Rcpp::CharacterVector str, Rcpp::IntegerVector id, Rcpp::IntegerVector start, Rcpp::IntegerVector len);
+RcppExport SEXP _openxlsx2_stri_extract_ranges_cpp(SEXP strSEXP, SEXP idSEXP, SEXP startSEXP, SEXP lenSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type str(strSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type id(idSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type start(startSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type len(lenSEXP);
+    rcpp_result_gen = Rcpp::wrap(stri_extract_ranges_cpp(str, id, start, len));
+    return rcpp_result_gen;
+END_RCPP
+}
 // stri_order_numeric_cpp
 Rcpp::IntegerVector stri_order_numeric_cpp(Rcpp::CharacterVector str);
 RcppExport SEXP _openxlsx2_stri_order_numeric_cpp(SEXP strSEXP) {
@@ -1236,6 +1249,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_openxlsx2_stri_unique_cpp", (DL_FUNC) &_openxlsx2_stri_unique_cpp, 1},
     {"_openxlsx2_stri_pad_left_cpp", (DL_FUNC) &_openxlsx2_stri_pad_left_cpp, 3},
     {"_openxlsx2_stri_extract_first_cpp", (DL_FUNC) &_openxlsx2_stri_extract_first_cpp, 3},
+    {"_openxlsx2_stri_extract_ranges_cpp", (DL_FUNC) &_openxlsx2_stri_extract_ranges_cpp, 4},
     {"_openxlsx2_stri_order_numeric_cpp", (DL_FUNC) &_openxlsx2_stri_order_numeric_cpp, 1},
     {"_openxlsx2_is_to_txt", (DL_FUNC) &_openxlsx2_is_to_txt, 1},
     {"_openxlsx2_si_to_txt", (DL_FUNC) &_openxlsx2_si_to_txt, 1},
