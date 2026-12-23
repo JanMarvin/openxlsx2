@@ -2649,12 +2649,13 @@ wbWorkbook <- R6::R6Class(
         self$workbook$extLst <- xml_node_create("extLst")
       }
 
-      if (!grepl("xmlns:x14", self$workbook$extLst)) {
+      # other extensions use the x14 and x15 namespaces too
+      if (!grepl("{BBE1A952-AA13-448e-AADC-164F8A28A991}", self$workbook$extLst, fixed = TRUE)) {
         self$workbook$extLst <- xml_add_child(self$workbook$extLst, xml_child = '<ext uri="{BBE1A952-AA13-448e-AADC-164F8A28A991}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"></ext>')
       }
 
       extLst_xml <- xml_node(self$workbook$extLst, "extLst", "ext")
-      is_ext_x14 <- grepl("xmlns:x14", extLst_xml)
+      is_ext_x14 <- grepl("{BBE1A952-AA13-448e-AADC-164F8A28A991}", extLst_xml, fixed = TRUE)
 
       # check if node has x14:slicerCaches
       if (!grepl("<x14:slicerCaches>", extLst_xml[is_ext_x14])) {
@@ -3052,12 +3053,12 @@ wbWorkbook <- R6::R6Class(
         self$workbook$extLst <- xml_node_create("extLst")
       }
 
-      if (!grepl("xmlns:x15", self$workbook$extLst)) {
+      if (!grepl("{D0CA8CA8-9F24-4464-BF8E-62219DCF47F9}", self$workbook$extLst, fixed = TRUE)) {
         self$workbook$extLst <- xml_add_child(self$workbook$extLst, xml_child = '<ext xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main" uri="{D0CA8CA8-9F24-4464-BF8E-62219DCF47F9}"></ext>')
       }
 
       extLst_xml <- xml_node(self$workbook$extLst, "extLst", "ext")
-      is_ext_x15 <- grepl("xmlns:x15", extLst_xml)
+      is_ext_x15 <- grepl("{D0CA8CA8-9F24-4464-BF8E-62219DCF47F9}", extLst_xml, fixed = TRUE)
 
       # check if node has x15:timelineCacheRefs
       if (!grepl("<x15:timelineCacheRefs>", extLst_xml[is_ext_x15])) {
