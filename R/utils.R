@@ -137,7 +137,13 @@ as_xml_attr <- function(x) {
   } else {
     op <- options(OutDec = ".")
     on.exit(options(op), add = TRUE)
-    as.character(x)
+    out <- as.character(x)
+    # whole numbers such as 3e+05 are no valid integers in a file
+    if (is.numeric(x)) {
+      whole <- is.finite(x) & x == trunc(x) & abs(x) < 1e15
+      out[whole] <- sprintf("%.0f", x[whole])
+    }
+    out
   }
 }
 

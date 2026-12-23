@@ -39,3 +39,16 @@ test_that("slicers and timelines are added next to other workbook extensions", {
   expect_length(xml_node(ext[3], "ext", "x14:slicerCaches", "x14:slicerCache"), 2L)
   expect_length(xml_node(ext[4], "ext", "x15:timelineCacheRefs", "x15:timelineCacheRef"), 1L)
 })
+
+test_that("large whole numbers are not written in scientific notation", {
+  expect_identical(as_xml_attr(300000), "300000")
+  expect_identical(as_xml_attr(c(1, 0.5, 1e5, NA)), c("1", "0.5", "100000", NA))
+  expect_identical(as_xml_attr(100000L), "100000")
+  expect_identical(as_xml_attr(TRUE), "1")
+  expect_identical(as_xml_attr(factor("a")), "a")
+  wb <- wb_workbook()$add_worksheet("data")$add_data(x = data.frame(a = c("x", "y"), v = 1:2))
+  df <- wb_data(wb, sheet = "data")
+  wb$add_worksheet("p")$add_pivot_table(df, sheet = "p", rows = "a", data = "v", slicer = "a", pivot_table = "p")
+  wb$add_slicer(df, sheet = "p", slicer = "a", pivot_table = "p", params = list(row_height = 300000))
+  expect_identical(xml_attr(wb$slicers, "slicers", "slicer")[[1]][["rowHeight"]], "300000")
+})
