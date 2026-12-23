@@ -13,10 +13,11 @@ test_that("encode Hyperlink works", {
     add_formula(dims = "B1", x = formula_old)$
     add_formula(dims = "B2", x = formula_new)
 
-  got <- wb$worksheets[[1]]$sheet_data$cc["11", "f"]
+  cc <- wb$worksheets[[1]]$sheet_data$cc
+  got <- cc$f[cc$r == "B1"]
   expect_equal(formula_old, got)
 
-  got <- wb$worksheets[[1]]$sheet_data$cc["12", "f"]
+  got <- cc$f[cc$r == "B2"]
   expect_equal(formula_old, got)
 
   expect_equal(formula_new, wb_to_df(wb, col_names = FALSE, show_formula = TRUE)[1, "B"])
@@ -34,7 +35,8 @@ test_that("formulas with hyperlinks works", {
     add_formula(dims = "B2", x = '=IF(2017 = VALUE(A1), HYPERLINK("github.com","github.com"), A1)')
 
   exp <- "=IF(2017 = VALUE(A1), HYPERLINK(\"github.com\",\"github.com\"), A1)"
-  got <- wb$worksheets[[1]]$sheet_data$cc["12", "f"]
+  cc <- wb$worksheets[[1]]$sheet_data$cc
+  got <- cc$f[cc$r == "B2"]
   expect_equal(exp, got)
 
 })

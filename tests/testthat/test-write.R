@@ -11,7 +11,7 @@ test_that("write_formula", {
          v = "", f = "SUM(C2:C11*D2:D11)",
          f_attr = "t=\"array\" ref=\"E2\"",
          is = "", typ = "11"),
-    row.names = 23L, class = "data.frame")
+    row.names = 5L, class = "data.frame")
 
   # write data add array formula later
   wb <- wb_workbook()
@@ -25,8 +25,6 @@ test_that("write_formula", {
   got <- cc[cc$row_r == "2" & cc$c_r == "E", ]
   expect_equal(exp[1:10], got[1:10])
 
-
-  rownames(exp) <- 1L
   # write formula first add data later
   wb <- wb_workbook()
   wb <- wb_add_worksheet(wb, "df")
@@ -141,7 +139,7 @@ test_that("update_cells", {
     list(c_t = c("", "str", "str"),
          f = c("SUM(C2:C11*D2:D11)", "C3 + D3", "=HYPERLINK(\"https://www.google.com\", \"google\")"),
          f_attr = c("t=\"array\" ref=\"E2\"", "", "")),
-    row.names = c("23", "110", "111"), class = "data.frame")
+    row.names = c(5L, 8L, 11L), class = "data.frame")
   got <- wb$worksheets[[1]]$sheet_data$cc[c(5, 8, 11), c("c_t", "f", "f_attr")]
   expect_equal(exp, got)
 

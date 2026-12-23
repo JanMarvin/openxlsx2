@@ -260,3 +260,32 @@ test_that("filling merged cells reads each sheet's own merges", {
   expect_equal(wb_to_df(wb, sheet = 1, dims = "A1:A2", col_names = FALSE, fill_merged_cells = TRUE)$A, rep(as.Date("2024-03-01"), 2))
   expect_equal(unname(unlist(wb_to_df(wb, sheet = 2, dims = "A1:B1", col_names = FALSE, fill_merged_cells = TRUE))), c("two", "two"))
 })
+
+test_that("merging several dims in one call works", {
+  wb <- wb_workbook()$add_worksheet()
+  wb$merge_cells(dims = "A1:C3,E1:F2")
+
+  # the dims must not intersect with each other
+  expect_error(wb$merge_cells(dims = "H1:I2,I2:J3"), "Remove existing merge first.")
+
+  exp <- c("<mergeCell ref=\"A1:C3\"/>", "<mergeCell ref=\"E1:F2\"/>")
+  got <- wb$worksheets[[1]]$mergeCells
+  expect_equal(got, exp)
+
+  # merges added in the same call are kept
+  wb$merge_cells(dims = "B1:B5,C1:C5", solve = TRUE)
+
+  exp <- c(
+    "<mergeCell ref=\"A1:A3\"/>", "<mergeCell ref=\"E1:F2\"/>",
+    "<mergeCell ref=\"B1:B5\"/>", "<mergeCell ref=\"C1:C5\"/>"
+  )
+  got <- wb$worksheets[[1]]$mergeCells
+  expect_equal(got, exp)
+
+  wb$unmerge_cells(dims = "A1:B1,F2")
+  got <- wb$worksheets[[1]]$mergeCells
+  expect_equal(got, exp[4])
+
+  wb$unmerge_cells(dims = "A1:Z9")
+  expect_length(wb$worksheets[[1]]$mergeCells, 0)
+})

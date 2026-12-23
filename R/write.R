@@ -62,11 +62,12 @@ inner_update <- function(
       cc_missing[[col]] <- ""
     }
 
-    # assign to cc
-    cc <- rbind(cc, cc_missing[names(cc)])
-
-    # order cc (not really necessary, will be done when saving)
-    cc <- cc[order(cc$key), ]
+    # assign to cc and order it (not really necessary, will be done when saving).
+    # this is done per column, rbind() is slow on large data frames
+    ord <- order(c(cc$key, cc_missing$key))
+    nms <- names(cc)
+    cc  <- lapply(nms, function(nm) c(cc[[nm]], cc_missing[[nm]])[ord])
+    cc  <- structure(cc, names = nms, class = "data.frame", row.names = seq_along(ord))
 
     # update dimensions (only required if new cols and rows are added) ------
     all_rows <- as.numeric(unique(cc$row_r))

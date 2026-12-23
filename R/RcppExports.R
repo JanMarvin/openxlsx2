@@ -36,6 +36,10 @@ needed_cells <- function(range, all = TRUE) {
     .Call(`_openxlsx2_needed_cells`, range, all)
 }
 
+dims_overlap <- function(dims, dim) {
+    .Call(`_openxlsx2_dims_overlap`, dims, dim)
+}
+
 #' check if non consecutive dims is equal sized: "A1:A4,B1:B4"
 #' @param dims dims
 #' @param check check if all the same size
