@@ -2769,7 +2769,7 @@ wbWorkbook <- R6::R6Class(
 
       cache_names     <- unname(sapply(xml_attr(self$slicers[slicer_id], "slicers", "slicer"), "[", "cache"))
       slicer_names    <- unname(sapply(xml_attr(self$slicerCaches, "slicerCacheDefinition"), "[", "name"))
-      slicer_cache_id <- which(cache_names %in% slicer_names)
+      slicer_cache_id <- which(slicer_names %in% cache_names)
 
       # strings to grep
       slicer_xml <- sprintf("slicers/slicer%s.xml", slicer_id)
@@ -3188,7 +3188,7 @@ wbWorkbook <- R6::R6Class(
 
       cache_names       <- unname(sapply(xml_attr(self$timelines[timeline_id], "timelines", "timeline"), "[", "cache"))
       timeline_names    <- unname(sapply(xml_attr(self$timelineCaches, "timelineCacheDefinition"), "[", "name"))
-      timeline_cache_id <- which(cache_names %in% timeline_names)
+      timeline_cache_id <- which(timeline_names %in% cache_names)
 
       # strings to grep
       timeline_xml <- sprintf("timelines/timeline%s.xml", timeline_id)
