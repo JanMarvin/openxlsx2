@@ -18,10 +18,12 @@ poi_file <- function(x) {
     url <- paste0(
       "https://raw.githubusercontent.com/apache/poi/dc577a8cbcdec22ae5547615502d63b2051f35a6/test-data/spreadsheet/", x
     )
-    tryCatch(
-      suppressWarnings(download.file(url, destfile = fl, quiet = TRUE, mode = "wb")),
-      error = function(e) NULL
-    )
+    tmp <- tempfile(tmpdir = test_dir)
+    on.exit(unlink(tmp), add = TRUE)
+    tryCatch({
+      suppressWarnings(download.file(url, destfile = tmp, quiet = TRUE, mode = "wb"))
+      file.rename(tmp, fl)
+    }, error = function(e) NULL)
   }
 
   if (!file.exists(fl)) testthat::skip(paste("Testfile", x, "could not be acquired."))

@@ -144,11 +144,15 @@ testfile_path <- function(x, replace = FALSE) {
       return(testthat::skip("Skip on CRAN"))
   }
 
-  # Download logic
+  # Download logic. A failing or unfinished download leaves an incomplete file,
+  # which must not be visible to tests running in parallel
   if (!file.exists(fl) || replace) {
+    tmp <- tempfile(tmpdir = test_dir)
+    on.exit(unlink(tmp), add = TRUE)
     url <- paste0("https://github.com/JanMarvin/openxlsx-data/raw/main/", x)
     tryCatch({
-      suppressWarnings(download.file(url, destfile = fl, quiet = TRUE, mode = "wb"))
+      suppressWarnings(download.file(url, destfile = tmp, quiet = TRUE, mode = "wb"))
+      file.rename(tmp, fl)
     }, error = function(e) NULL)
   }
 

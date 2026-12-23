@@ -446,6 +446,47 @@ Rcpp::CharacterVector stri_extract_first_cpp(Rcpp::CharacterVector str, Rcpp::In
   return res;
 }
 
+// cuts several ranges out of the strings. id is the string a range belongs to,
+// start and len are counted in characters. the ranges are sorted by id and
+// start, so every string is read only once
+// [[Rcpp::export(rng = false)]]
+Rcpp::CharacterVector stri_extract_ranges_cpp(
+    Rcpp::CharacterVector str,
+    Rcpp::IntegerVector id,
+    Rcpp::IntegerVector start,
+    Rcpp::IntegerVector len
+) {
+  R_xlen_t n = id.size();
+  Rcpp::CharacterVector res(n);
+
+  const void* vmax = vmaxget();
+  const char* chars = nullptr;
+  size_t nbytes = 0;
+  size_t pos = 0;       // byte offset
+  int64_t pos_char = 1; // character at this offset
+
+  for (R_xlen_t i = 0; i < n; ++i) {
+    if (i == 0 || id[i] != id[i - 1]) {
+      vmaxset(vmax);
+      chars = Rf_translateCharUTF8(STRING_ELT(str, id[i] - 1));
+      nbytes = std::strlen(chars);
+      pos = 0;
+      pos_char = 1;
+    }
+    if (start[i] < pos_char) Rcpp::stop("ranges must be sorted");
+
+    size_t head = advance_chars(chars, nbytes, pos, start[i] - pos_char);
+    size_t tail = advance_chars(chars, nbytes, head, static_cast<int64_t>(len[i]));
+    SET_STRING_ELT(res, i, Rf_mkCharLenCE(chars + head, static_cast<int>(tail - head), CE_UTF8));
+
+    pos = head;
+    pos_char = start[i];
+  }
+  vmaxset(vmax);
+
+  return res;
+}
+
 // order of the strings like sorting by code points, but digit sequences are
 // compared by their value. NA is last. equal strings keep their order
 static int natural_compare(const char* a, const char* b) {

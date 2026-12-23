@@ -486,7 +486,20 @@ test_that("show_hyperlink works", {
 })
 
 test_that("file extension handling works", {
-  docx_path <- "https://github.com/JanMarvin/msoc/raw/refs/heads/main/inst/extdata/Untitled1.docx"
+  docx_dir  <- tempfile("docx")
+  docx_path <- tempfile(fileext = ".docx")
+  on.exit(unlink(c(docx_dir, docx_path), recursive = TRUE), add = TRUE)
+
+  dir.create(file.path(docx_dir, "word"), recursive = TRUE)
+  writeLines(
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>',
+    file.path(docx_dir, "[Content_Types].xml")
+  )
+  writeLines(
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>',
+    file.path(docx_dir, "word", "document.xml")
+  )
+  zip_output(zip_path = docx_path, source_dir = docx_dir, compression_level = 1)
 
   # confusing error on docx
   expect_error(wb_load(docx_path), "File does not appear to be xlsx, xlsm or xlsb")

@@ -216,8 +216,13 @@ stri_replace_all_fixed <- function(str, pattern, replacement, vectorize_all = TR
 #'
 #' Replacement for `stringi::stri_extract_all_regex()`. `gregexpr()` is slow on
 #' long vectors, so only elements that contain a match are passed to it and the
-#' matches are cut out of all strings at once. Elements without a match are
-#' `NA` or an empty vector with `omit_no_match = TRUE`, same as in stringi.
+#' matches are cut out of all strings at once in C++. Elements without a match
+#' are `NA` or an empty vector with `omit_no_match = TRUE`, same as in stringi.
+#'
+#' For non ASCII strings `gregexpr()` counts the characters from the start of
+#' the string for every match, which takes quadratic time on long strings. With
+#' an ASCII pattern, non ASCII characters are therefore replaced by a single
+#' ASCII control character before the search. The positions stay the same.
 #' Patterns that can match the empty string are not supported, stringi reports
 #' an additional empty match at the end of the string.
 #' @param str character vector
@@ -249,12 +254,14 @@ stri_extract_all_regex <- function(str, pattern, omit_no_match = FALSE) {
   res <- rep(list(if (omit_no_match) character() else NA_character_), length(str))
 
   if (length(hit)) {
-    m <- gregexpr(pattern, str[hit], perl = TRUE)
+    x <- str[hit]
+    if (!grepl("[^\\x01-\\x7F]", pattern, perl = TRUE)) x <- gsub("[^\\x01-\\x7F]", "\x1a", x, perl = TRUE)
+    m <- gregexpr(pattern, x, perl = TRUE)
     start <- unlist(m, use.names = FALSE)
     len <- unlist(lapply(m, attr, "match.length"), use.names = FALSE)
     id <- rep.int(seq_along(hit), lengths(m))
     found <- start > 0L
-    res[hit] <- unname(split(substring(str[hit][id[found]], start[found], start[found] + len[found] - 1L),
+    res[hit] <- unname(split(stri_extract_ranges_cpp(str[hit], id[found], start[found], len[found]),
                              factor(id[found], seq_along(hit))))
   }
 
@@ -317,7 +324,8 @@ stri_match_first_regex <- function(str, pattern) {
 #'
 #' Replacement for `stringi::stri_locate_all_regex()`. A list with one matrix
 #' (columns `start` and `end`, in characters) per string. Without a match the
-#' matrix has one row of `NA`, as in stringi.
+#' matrix has one row of `NA`, as in stringi. Non ASCII characters are replaced
+#' before the search, see `stri_extract_all_regex()`.
 #' @param str character vector
 #' @param pattern single regular expression
 #' @examples
@@ -335,7 +343,9 @@ stri_match_first_regex <- function(str, pattern) {
 #' @noRd
 stri_locate_all_regex <- function(str, pattern) {
   str <- enc2utf8(as.character(str))
-  lapply(gregexpr(pcre_pattern(pattern), str, perl = TRUE), function(m) {
+  pattern <- pcre_pattern(pattern)
+  if (!grepl("[^\\x01-\\x7F]", pattern, perl = TRUE)) str <- gsub("[^\\x01-\\x7F]", "\x1a", str, perl = TRUE)
+  lapply(gregexpr(pattern, str, perl = TRUE), function(m) {
     if (is.na(m[1L]) || m[1L] == -1L) {
       return(matrix(NA_integer_, 1L, 2L, dimnames = list(NULL, c("start", "end"))))
     }
@@ -494,7 +504,9 @@ stri_sub_replace_all <- function(str, from, to, replacement) {
 
   # the ranges are sorted and do not overlap
   replacement <- rep_len(enc2utf8(as.character(replacement)), length(from))
-  keep <- substring(str, c(1L, to + 1L), c(from - 1L, nchar(str)))
+  start <- c(1L, to + 1L)
+  end <- c(from - 1L, nchar(str))
+  keep <- stri_extract_ranges_cpp(str, rep.int(1L, length(start)), start, end - start + 1L)
 
   paste(c(rbind(keep, c(replacement, ""))), collapse = "")
 }
@@ -598,38 +610,6 @@ stri_read_lines <- function(con, encoding = "UTF-8") {
   }
 
   res
-}
-
-#' Escape non ASCII characters
-#'
-#' Replacement for `stringi::stri_escape_unicode()`. Everything that is not
-#' printable ASCII is written as `\uXXXX` (`\UXXXXXXXX` above U+FFFF), as are
-#' quotes and backslashes. Control characters like tab and newline get their
-#' short form.
-#' @param str character vector
-#' @examples
-#' stri_escape_unicode("a\u00e4\u20ac\n")
-#' #> [1] "a\\u00e4\\u20ac\\n"
-#' @noRd
-stri_escape_unicode <- function(str) {
-  str <- enc2utf8(as.character(str))
-  special <- c("\\" = "\\\\", "\"" = "\\\"", "'" = "\\'", "\a" = "\\a", "\b" = "\\b",
-               "\t" = "\\t", "\n" = "\\n", "\v" = "\\v", "\f" = "\\f", "\r" = "\\r")
-
-  esc <- function(chars) {
-    vapply(chars, function(ch) {
-      if (!is.na(sp <- special[ch])) return(sp)
-      cp <- utf8ToInt(ch)
-      if (cp > 0xFFFFL) sprintf("\\U%08x", cp) else sprintf("\\u%04x", cp)
-    }, NA_character_, USE.NAMES = FALSE)
-  }
-
-  pat <- "[^ -~]|[\\\\\"']"
-  m <- gregexpr(pat, str, perl = TRUE)
-  na <- is.na(str)
-  regmatches(str, m) <- lapply(regmatches(str, m), esc)
-  str[na] <- NA_character_
-  str
 }
 
 #' Resolve Unicode escapes

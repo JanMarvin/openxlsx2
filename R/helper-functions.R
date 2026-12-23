@@ -1528,11 +1528,9 @@ shared_as_fml <- function(cc, cc_shared) {
 
   # begin updating the formulas. find a1 notion, get the next cell, update formula
   cells <- find_a1_notation(cc_shared$f)
-  repls <- vector("list", length = length(cells))
-
-  for (i in seq_along(cells)) {
-    repls[[i]] <- next_cell(cells[[i]], cc_shared$cols[i], cc_shared$rows[i])
-  }
+  id    <- rep.int(seq_along(cells), lengths(cells))
+  repls <- next_cell(unlist(cells), cc_shared$cols[id], cc_shared$rows[id])
+  repls <- unname(split(repls, id))
 
   cc_shared$f      <- replace_a1_notation(cc_shared$f, repls)
   cc_shared$cols   <- NULL

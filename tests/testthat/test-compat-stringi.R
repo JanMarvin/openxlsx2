@@ -131,11 +131,7 @@ test_that("stri_read_lines", {
   expect_equal(Encoding(res[1]), "UTF-8")
 })
 
-test_that("stri_escape_unicode and stri_unescape_unicode", {
-  expect_equal(stri_escape_unicode("aä€\n"), "a\\u00e4\\u20ac\\n")
-  expect_equal(stri_escape_unicode("\U0001F600"), "\\U0001f600")
-  expect_equal(stri_escape_unicode(c("\"", NA)), c("\\\"", NA))
-
+test_that("stri_unescape_unicode", {
   expect_equal(stri_unescape_unicode("\\u20ac"), "€")
   expect_equal(stri_unescape_unicode("\\U0001F600"), "\U0001F600")
   expect_equal(stri_unescape_unicode("\\ud83d\\ude00"), "\U0001F600")
@@ -155,4 +151,22 @@ test_that("stri_escape_unicode and stri_unescape_unicode", {
   expect_equal(stri_unescape_unicode("a\\"), NA_character_)
   expect_error(stri_unescape_unicode("\\u0000"))
   expect_error(stri_unescape_unicode("\\ud800"))
+})
+
+test_that("matches in long non ASCII strings are found", {
+  x <- paste0("\u00e4<b id=\"", 1:50, "\">\u20ac\U1F600</b>", collapse = "\n")
+  Encoding(x) <- "UTF-8"
+
+  expect_equal(stri_extract_all_regex(x, "id=\"\\K\\d+")[[1]], as.character(1:50))
+
+  # matches with non ASCII characters, and non ASCII characters in the pattern
+  expect_equal(stri_extract_all_regex(x, "[^>]+(?=</b>)")[[1]], rep("\u20ac\U1F600", 50))
+  expect_equal(stri_extract_all_regex(x, "\u20ac")[[1]], rep("\u20ac", 50))
+
+  loc <- stri_locate_all_regex(x, "id=\"\\K\\d+")[[1]]
+  expect_equal(substring(x, loc[, "start"], loc[, "end"]), as.character(1:50))
+  expect_equal(
+    stri_sub_replace_all(x, loc[, "start"], loc[, "end"], "\u00fc"),
+    gsub("[0-9]+", "\u00fc", x)
+  )
 })

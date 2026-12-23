@@ -496,7 +496,12 @@ test_that("row headers with additional bytes are read (ExcelDataReader Issue541)
   fl <- testthat::test_path("testfiles", "edr_Issue541.xlsb")
   if (!file.exists(fl)) {
     url <- "https://raw.githubusercontent.com/ExcelDataReader/ExcelDataReader/41170064052fdf0173915206fbf53878de1572fc/src/TestData/Issue541.xlsb"
-    tryCatch(suppressWarnings(download.file(url, destfile = fl, quiet = TRUE, mode = "wb")), error = function(e) NULL)
+    tmp <- tempfile(tmpdir = dirname(fl))
+    on.exit(unlink(tmp), add = TRUE)
+    tryCatch({
+      suppressWarnings(download.file(url, destfile = tmp, quiet = TRUE, mode = "wb"))
+      file.rename(tmp, fl)
+    }, error = function(e) NULL)
   }
   if (!file.exists(fl)) testthat::skip("Testfile Issue541.xlsb could not be acquired.")
   wb <- wb_load(fl)
