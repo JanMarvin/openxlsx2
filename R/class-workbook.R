@@ -2464,7 +2464,8 @@ wbWorkbook <- R6::R6Class(
       sel <- which(pt$name == replace_legal_chars(pivot_table))
       cid <- pt$cacheId[sel]
 
-      uni_name <- paste0(stri_replace_all_fixed(slicer, " ", "_"), cid)
+      # used as defined name too: only letters, digits, "_" and "." are valid
+      uni_name <- paste0(stri_replace_all_regex(slicer, "[^\\p{L}\\p{N}_.]", "_"), cid)
 
       check_params(
         params, "add_slicer",
@@ -2506,7 +2507,7 @@ wbWorkbook <- R6::R6Class(
       fields <- xml_node(self$pivotDefinitions[pt], "pivotCacheDefinition", "cacheFields", "cacheField")
       names(fields) <- vapply(xml_attr(fields, "cacheField"), function(x) x[["name"]], "")
 
-      if (is.na(xml_attr(fields[slicer], "cacheField", "sharedItems")[[1]]["count"])) {
+      if (is.na(xml_attr(fields[replace_legal_chars(slicer)], "cacheField", "sharedItems")[[1]]["count"])) {
         stop("slicer was not initialized in pivot table!")
       }
 
@@ -2550,7 +2551,7 @@ wbWorkbook <- R6::R6Class(
           %s
         </slicerCacheDefinition>',
         uni_name,
-        slicer,
+        replace_legal_chars(slicer),
         sheet,
         replace_legal_chars(pivot_table),
         tab_xml,
@@ -2622,7 +2623,8 @@ wbWorkbook <- R6::R6Class(
           level          = as_xml_attr(level),
           lockedPosition = as_xml_attr(lockedPosition),
           style          = style
-        )
+        ),
+        escapes = TRUE
       )
 
       sel <- self$worksheets[[sheet]]$relships$slicer
@@ -2854,7 +2856,8 @@ wbWorkbook <- R6::R6Class(
       sel <- which(pt$name == replace_legal_chars(pivot_table))
       cid <- pt$cacheId[sel]
 
-      uni_name <- paste0(stri_replace_all_fixed(timeline, " ", "_"), cid)
+      # used as defined name too: only letters, digits, "_" and "." are valid
+      uni_name <- paste0(stri_replace_all_regex(timeline, "[^\\p{L}\\p{N}_.]", "_"), cid)
 
       # TODO we might be able to initialize the field from here. Something like
       # get_item(...) and insert it to the pivotDefinition
@@ -2867,7 +2870,7 @@ wbWorkbook <- R6::R6Class(
       fields <- xml_node(self$pivotDefinitions[pt], "pivotCacheDefinition", "cacheFields", "cacheField")
       names(fields) <- vapply(xml_attr(fields, "cacheField"), function(x) x[["name"]], "")
 
-      if (is.na(xml_attr(fields[timeline], "cacheField", "sharedItems")[[1]]["count"])) {
+      if (is.na(xml_attr(fields[replace_legal_chars(timeline)], "cacheField", "sharedItems")[[1]]["count"])) {
         stop("timeline was not initialized in pivot table!")
       }
 
@@ -2935,7 +2938,7 @@ wbWorkbook <- R6::R6Class(
         </timelineCacheDefinition>',
         uni_name,
         st_guid(),
-        timeline,
+        replace_legal_chars(timeline),
         sheet,
         replace_legal_chars(pivot_table),
         cid,
@@ -3023,7 +3026,8 @@ wbWorkbook <- R6::R6Class(
           showTimeLevel           = as_xml_attr(showTimeLevel),
           showHorizontalScrollbar = as_xml_attr(showHorizontalScrollbar),
           style                   = style
-        )
+        ),
+        escapes = TRUE
       )
 
       sel <- self$worksheets[[sheet]]$relships$timeline

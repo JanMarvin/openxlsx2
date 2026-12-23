@@ -156,7 +156,8 @@ cacheFields <- function(wbdata, filter, rows, cols, data, slicer, timeline) {
       xml_node_create(
         "cacheField",
         xml_attributes = c(name = x, numFmtId = "0", formula = formula, databaseField = databaseField),
-        xml_children = sharedItems
+        xml_children = sharedItems,
+        escapes = TRUE
       )
     },
     USE.NAMES = FALSE
@@ -865,7 +866,8 @@ create_pivot_table <- function(
             baseField  = base_field[i],
             baseItem   = base_item[i],
             numFmtId   = numfmts[i]
-          )
+          ),
+          escapes = TRUE
         )
       )
     }
