@@ -1508,66 +1508,47 @@ a1_pattern <- function() {
 
 #' the function to replace the next cell
 #' this function is used with `show_formula` in [wb_to_df()]
-#' @param cell the cell from a shared formula find_a1_notation()
-#' @param cols,rows an integer where to move the cell
+#' @param cell the cells from shared formulas, see find_a1_notation()
+#' @param cols,rows integers where to move the cells, recycled along `cell`
 #' @family internal
 #' @noRd
 next_cell <- function(cell, cols = 0L, rows = 0L) {
 
-  # if shared formula contains no A1 reference
-  if (anyNA(cell)) return(NA_character_)
+  cols <- rep_len(cols, length(cell))
+  rows <- rep_len(rows, length(cell))
 
-  z <- cell
-  for (i in seq_along(cell)) {
+  # a cell (A1), a range (A1:B2), columns (A:B) or rows (1:2). The parts are
+  # column, row, second half of the range, second column and second row. A part
+  # includes its $
+  parts <- stri_match_first_regex(
+    cell,
+    "^(\\$?[A-Z]+)?(\\$?[0-9]+)?(:(\\$?[A-Z]+)?(\\$?[0-9]+)?)?$"
+  )
 
-    # columns and rows
-    match <- stri_match_first_regex(cell[[i]], "^(\\$?)([A-Z]+|[0-9]+):(\\$?)([A-Z]+|[0-9]+)$")
-    if (!is.na(match[1, 1])) {
-      move <- function(fixed, x) {
-        if (fixed != "") return(x)
-        if (grepl("[A-Z]", x)) int2col(col2int(x) + cols) else as.character(as.numeric(x) + rows)
-      }
-      z[i] <- paste0(match[2], move(match[2], match[3]), ":", match[4], move(match[4], match[5]))
-      next
-    }
+  # strings, sheet names and formulas without A1 reference are left as they are
+  hit <- which(!is.na(parts[, 1]))
+  if (length(hit) == 0) return(cell)
 
-    # Match individual cells and ranges
-    match <- stri_match_first_regex(cell[[i]], "^(\\$?)([A-Z]+)(\\$?)(\\d+)(:(\\$?)([A-Z]+)(\\$?)(\\d+))?$")
+  parts <- parts[hit, , drop = FALSE]
+  cols  <- cols[hit]
+  rows  <- rows[hit]
+  parts[is.na(parts)] <- ""
 
-    # strings and sheet names are left as they are
-    if (is.na(match[1, 1])) next
-
-    # Extract parts of the cell
-    fixed_col1 <- match[2]
-    col1 <- match[3]
-    fixed_row1 <- match[4]
-    row1 <- as.numeric(match[5])
-
-    fixed_col2 <- match[7]
-    col2 <- match[8]
-    fixed_row2 <- match[9]
-    row2 <- as.numeric(match[10])
-
-    if (is.na(col2)) {
-
-      # Handle individual cell
-      next_col <- if (fixed_col1 == "") int2col(col2int(col1) + cols) else col1
-      next_row <- if (fixed_row1 == "") row1 + rows else row1
-      z[i] <- paste0(fixed_col1, next_col, fixed_row1, next_row)
-
-    } else {
-
-      # Handle range
-      next_col1 <- if (fixed_col1 == "") int2col(col2int(col1) + cols) else col1
-      next_row1 <- if (fixed_row1 == "") row1 + rows else row1
-      next_col2 <- if (fixed_col2 == "") int2col(col2int(col2) + cols) else col2
-      next_row2 <- if (fixed_row2 == "") row2 + rows else row2
-      z[i] <- paste0(fixed_col1, next_col1, fixed_row1, next_row1, ":", fixed_col2, next_col2, fixed_row2, next_row2)
-
-    }
+  # parts with a $ are fixed
+  for (j in c(2, 5)) {
+    sel <- which(parts[, j] != "" & !startsWith(parts[, j], "$"))
+    if (length(sel)) parts[sel, j] <- int2col(col2int(parts[sel, j]) + cols[sel])
   }
 
-  z
+  for (j in c(3, 6)) {
+    sel <- which(parts[, j] != "" & !startsWith(parts[, j], "$"))
+    if (length(sel)) parts[sel, j] <- sprintf("%.0f", as.numeric(parts[sel, j]) + rows[sel])
+  }
+
+  colon <- ifelse(parts[, 4] == "", "", ":")
+  cell[hit] <- paste0(parts[, 2], parts[, 3], colon, parts[, 5], parts[, 6])
+
+  cell
 }
 
 #' the replacement function for shared formulas

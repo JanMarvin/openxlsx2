@@ -387,6 +387,8 @@ test_that("shared formulas are moved with all their references", {
   expect_equal(shared("AY1+1", "BJ1:BL1"), c("AY1+1", "AZ1+1", "BA1+1"))
   expect_equal(shared("SUM(A:$B)", "J1:K1"), c("SUM(A:$B)", "SUM(B:$B)"))
   expect_equal(shared("SUM(1:$2)", "J3:J4"), c("SUM(1:$2)", "SUM(2:$2)"))
+  # large row numbers are not written in scientific notation
+  expect_equal(shared("A99999", "J1:J2"), c("A99999", "A100000"))
   # any number of references, and none
   x <- paste(rep("A1", 150), collapse = "+")
   expect_equal(shared(x, "J1:J2"), c(x, gsub("A1", "A2", x)))
