@@ -2041,3 +2041,33 @@ test_that("media files are not shared between clones and names are unique", {
   wb <- wb_load(tmp)$add_image(dims = "D1", file = fl2)
   expect_named(wb$media, c("image2.jpg", "image3.jpg"))
 })
+
+test_that("cells are sorted by row if row heights were set first", {
+  wb <- wb_workbook()$add_worksheet()
+  wb$set_row_heights(rows = 1:12, heights = 24)
+  wb$add_fill(dims = "A1:C12", color = wb_color("red"))
+
+  cc <- wb$worksheets[[1]]$sheet_data$cc
+  expect_type(cc$key, "double")
+  expect_equal(unique(cc$row_r), as.character(1:12))
+
+  tmp <- temp_xlsx()
+  wb$save(tmp)
+  tmp_dir <- tempfile()
+  unzip(tmp, files = "xl/worksheets/sheet1.xml", exdir = tmp_dir)
+  sheet <- read_xml(file.path(tmp_dir, "xl/worksheets/sheet1.xml"))
+  rows <- xml_node(sheet, "worksheet", "sheetData", "row")
+  cells <- lapply(rows, function(x) rbindlist(xml_attr(x, "row", "c"))$r)
+  expect_equal(cells, lapply(1:12, function(i) paste0(c("A", "B", "C"), i)))
+})
+
+test_that("cloned sheet styles keep a numeric key", {
+  wb <- wb_workbook()$add_worksheet("a")$add_worksheet("b")
+  wb$add_fill(sheet = "a", dims = "A1:C12", color = wb_color("red"))
+  wb$clone_sheet_style(from = "a", to = "b")
+  wb$add_data(sheet = "b", dims = "A13", x = 1)
+
+  cc <- wb$worksheets[[2]]$sheet_data$cc
+  expect_type(cc$key, "double")
+  expect_equal(unique(cc$row_r), as.character(1:13))
+})

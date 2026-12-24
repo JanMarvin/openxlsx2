@@ -10934,8 +10934,10 @@ wbWorkbook <- R6::R6Class(
         message("'from' has no sheet data styles to clone")
       } else {
 
-        if (is.null(wb_style)) # if null, create empty dataframe
+        if (is.null(wb_style)) { # if null, create empty dataframe
           wb_style <- create_char_dataframe(names(org_style), n = 0)
+          wb_style$key <- numeric()
+        }
 
         # remove all values
         org_style <- org_style[c("key", "r", "row_r", "c_r", "c_s")]
@@ -12298,6 +12300,8 @@ wbWorkbook <- R6::R6Class(
           colnames = c("key", "r", "row_r", "c_r", "c_s", "c_t", "v", "f", "f_attr", "is"),
           n = 0
         )
+        # key must be numeric, otherwise the cells are sorted as text
+        ws$sheet_data$cc$key <- numeric()
       }
 
       invisible(self)
