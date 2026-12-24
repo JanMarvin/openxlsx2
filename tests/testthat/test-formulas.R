@@ -421,3 +421,15 @@ test_that("cell metadata is added to a workbook with value metadata", {
     '<valueMetadata count="1"><bk><rc t="1" v="0"/></bk></valueMetadata>'
   )
 })
+
+test_that("semicolons in array constants separate rows", {
+
+  fml <- c("ROWS({1;2})", "SUM({1,2;3,4};A2;{5;6})", "IF(A2=\"a;{b\";{\"x;}\";\"y\"};1)", "SUM('a;b'!A1;1)")
+  exp <- c("ROWS({1;2})", "SUM({1,2;3,4},A2,{5;6})", "IF(A2=\"a;{b\",{\"x;}\";\"y\"},1)", "SUM('a;b'!A1,1)")
+
+  wb <- wb_workbook()$add_worksheet()
+  for (i in seq_along(fml)) wb$add_formula(x = fml[i], dims = paste0("A", i))
+  got <- wb$worksheets[[1]]$sheet_data$cc$f
+  expect_equal(got, exp)
+
+})
