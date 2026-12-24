@@ -2464,7 +2464,8 @@ wbWorkbook <- R6::R6Class(
       sel <- which(pt$name == replace_legal_chars(pivot_table))
       cid <- pt$cacheId[sel]
 
-      uni_name <- paste0(stri_replace_all_fixed(slicer, " ", "_"), cid)
+      # used as defined name too: only letters, digits, "_" and "." are valid
+      uni_name <- paste0(stri_replace_all_regex(slicer, "[^\\p{L}\\p{N}_.]", "_"), cid)
 
       check_params(
         params, "add_slicer",
@@ -2506,7 +2507,7 @@ wbWorkbook <- R6::R6Class(
       fields <- xml_node(self$pivotDefinitions[pt], "pivotCacheDefinition", "cacheFields", "cacheField")
       names(fields) <- vapply(xml_attr(fields, "cacheField"), function(x) x[["name"]], "")
 
-      if (is.na(xml_attr(fields[slicer], "cacheField", "sharedItems")[[1]]["count"])) {
+      if (is.na(xml_attr(fields[replace_legal_chars(slicer)], "cacheField", "sharedItems")[[1]]["count"])) {
         stop("slicer was not initialized in pivot table!")
       }
 
@@ -2550,7 +2551,7 @@ wbWorkbook <- R6::R6Class(
           %s
         </slicerCacheDefinition>',
         uni_name,
-        slicer,
+        replace_legal_chars(slicer),
         sheet,
         replace_legal_chars(pivot_table),
         tab_xml,
@@ -2622,7 +2623,8 @@ wbWorkbook <- R6::R6Class(
           level          = as_xml_attr(level),
           lockedPosition = as_xml_attr(lockedPosition),
           style          = style
-        )
+        ),
+        escapes = TRUE
       )
 
       sel <- self$worksheets[[sheet]]$relships$slicer
@@ -2647,12 +2649,13 @@ wbWorkbook <- R6::R6Class(
         self$workbook$extLst <- xml_node_create("extLst")
       }
 
-      if (!grepl("xmlns:x14", self$workbook$extLst)) {
+      # other extensions use the x14 and x15 namespaces too
+      if (!grepl("{BBE1A952-AA13-448e-AADC-164F8A28A991}", self$workbook$extLst, fixed = TRUE)) {
         self$workbook$extLst <- xml_add_child(self$workbook$extLst, xml_child = '<ext uri="{BBE1A952-AA13-448e-AADC-164F8A28A991}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"></ext>')
       }
 
       extLst_xml <- xml_node(self$workbook$extLst, "extLst", "ext")
-      is_ext_x14 <- grepl("xmlns:x14", extLst_xml)
+      is_ext_x14 <- grepl("{BBE1A952-AA13-448e-AADC-164F8A28A991}", extLst_xml, fixed = TRUE)
 
       # check if node has x14:slicerCaches
       if (!grepl("<x14:slicerCaches>", extLst_xml[is_ext_x14])) {
@@ -2767,7 +2770,7 @@ wbWorkbook <- R6::R6Class(
 
       cache_names     <- unname(sapply(xml_attr(self$slicers[slicer_id], "slicers", "slicer"), "[", "cache"))
       slicer_names    <- unname(sapply(xml_attr(self$slicerCaches, "slicerCacheDefinition"), "[", "name"))
-      slicer_cache_id <- which(cache_names %in% slicer_names)
+      slicer_cache_id <- which(slicer_names %in% cache_names)
 
       # strings to grep
       slicer_xml <- sprintf("slicers/slicer%s.xml", slicer_id)
@@ -2854,7 +2857,8 @@ wbWorkbook <- R6::R6Class(
       sel <- which(pt$name == replace_legal_chars(pivot_table))
       cid <- pt$cacheId[sel]
 
-      uni_name <- paste0(stri_replace_all_fixed(timeline, " ", "_"), cid)
+      # used as defined name too: only letters, digits, "_" and "." are valid
+      uni_name <- paste0(stri_replace_all_regex(timeline, "[^\\p{L}\\p{N}_.]", "_"), cid)
 
       # TODO we might be able to initialize the field from here. Something like
       # get_item(...) and insert it to the pivotDefinition
@@ -2867,7 +2871,7 @@ wbWorkbook <- R6::R6Class(
       fields <- xml_node(self$pivotDefinitions[pt], "pivotCacheDefinition", "cacheFields", "cacheField")
       names(fields) <- vapply(xml_attr(fields, "cacheField"), function(x) x[["name"]], "")
 
-      if (is.na(xml_attr(fields[timeline], "cacheField", "sharedItems")[[1]]["count"])) {
+      if (is.na(xml_attr(fields[replace_legal_chars(timeline)], "cacheField", "sharedItems")[[1]]["count"])) {
         stop("timeline was not initialized in pivot table!")
       }
 
@@ -2935,7 +2939,7 @@ wbWorkbook <- R6::R6Class(
         </timelineCacheDefinition>',
         uni_name,
         st_guid(),
-        timeline,
+        replace_legal_chars(timeline),
         sheet,
         replace_legal_chars(pivot_table),
         cid,
@@ -3023,7 +3027,8 @@ wbWorkbook <- R6::R6Class(
           showTimeLevel           = as_xml_attr(showTimeLevel),
           showHorizontalScrollbar = as_xml_attr(showHorizontalScrollbar),
           style                   = style
-        )
+        ),
+        escapes = TRUE
       )
 
       sel <- self$worksheets[[sheet]]$relships$timeline
@@ -3048,12 +3053,12 @@ wbWorkbook <- R6::R6Class(
         self$workbook$extLst <- xml_node_create("extLst")
       }
 
-      if (!grepl("xmlns:x15", self$workbook$extLst)) {
+      if (!grepl("{D0CA8CA8-9F24-4464-BF8E-62219DCF47F9}", self$workbook$extLst, fixed = TRUE)) {
         self$workbook$extLst <- xml_add_child(self$workbook$extLst, xml_child = '<ext xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main" uri="{D0CA8CA8-9F24-4464-BF8E-62219DCF47F9}"></ext>')
       }
 
       extLst_xml <- xml_node(self$workbook$extLst, "extLst", "ext")
-      is_ext_x15 <- grepl("xmlns:x15", extLst_xml)
+      is_ext_x15 <- grepl("{D0CA8CA8-9F24-4464-BF8E-62219DCF47F9}", extLst_xml, fixed = TRUE)
 
       # check if node has x15:timelineCacheRefs
       if (!grepl("<x15:timelineCacheRefs>", extLst_xml[is_ext_x15])) {
@@ -3184,7 +3189,7 @@ wbWorkbook <- R6::R6Class(
 
       cache_names       <- unname(sapply(xml_attr(self$timelines[timeline_id], "timelines", "timeline"), "[", "cache"))
       timeline_names    <- unname(sapply(xml_attr(self$timelineCaches, "timelineCacheDefinition"), "[", "name"))
-      timeline_cache_id <- which(cache_names %in% timeline_names)
+      timeline_cache_id <- which(timeline_names %in% cache_names)
 
       # strings to grep
       timeline_xml <- sprintf("timelines/timeline%s.xml", timeline_id)

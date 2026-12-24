@@ -314,8 +314,9 @@ write_data2 <- function(
         val <- replaceXMLEntities(val)
         val <- strip_xml_control_chars(val)
         # replace localized separators ";" used e.g. in German formulas must be ","
-        # otherwise the semicolon will interfere with the XML formulas
-        val <- gsub('(;)(?=(?:[^"\']*(["\'])[^"\']*\\2)*[^"\']*$)', ',', val, perl = TRUE)
+        # otherwise the semicolon will interfere with the XML formulas. In texts, quoted
+        # sheet names and array constants, where it separates rows, it remains unchanged.
+        val <- gsub("(?:\"[^\"]*\"|'[^']*'|\\{(?:[^\"}]|\"[^\"]*\")*\\})(*SKIP)(*FAIL)|;", ",", val, perl = TRUE)
         vapply(val, function(x) xml_value(xml_node_create("fml", x, escapes = TRUE), "fml"), "")
       }
     )

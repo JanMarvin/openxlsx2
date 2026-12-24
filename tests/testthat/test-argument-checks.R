@@ -205,6 +205,36 @@ test_that("pivot table, slicer and timeline params are checked", {
   expect_error(wb$set_properties(datetime_modified = "yesterday"), "`datetime_modified` must be a single date-time", fixed = TRUE)
 })
 
+test_that("pivot table fields with special characters are escaped", {
+  dat <- data.frame(c("x", "y"), as.Date("2024-01-01") + 0:1, 1:2)
+  names(dat) <- c("a & b", "d<t", "v & \"w\"")
+  wb <- wb_workbook()$add_worksheet()$add_data(x = dat)
+  x <- wb_data(wb)
+  wb$add_pivot_table(
+    x, dims = "A3", rows = "a & b", data = "v & \"w\"",
+    slicer = "a & b", timeline = "d<t", pivot_table = "pt"
+  )
+  wb$add_slicer(x, slicer = "a & b", pivot_table = "pt")
+  wb$add_timeline(x, timeline = "d<t", pivot_table = "pt")
+
+  fields <- xml_node(wb$pivotDefinitions, "pivotCacheDefinition", "cacheFields", "cacheField")
+  got <- vapply(xml_attr(fields, "cacheField"), function(x) x[["name"]], "")
+  expect_equal(got, c("a &amp; b", "d&lt;t", "v &amp; &quot;w&quot;"))
+  expect_match(wb$pivotTables, "name=\"Sum of v &amp; &quot;w&quot;\"", fixed = TRUE)
+  expect_match(wb$slicerCaches, "name=\"Slicer_a___b1\"", fixed = TRUE)
+  expect_match(wb$slicerCaches, "sourceName=\"a &amp; b\"", fixed = TRUE)
+  expect_match(wb$slicers, "caption=\"a &amp; b\"", fixed = TRUE)
+  expect_match(wb$timelineCaches, "sourceName=\"d&lt;t\"", fixed = TRUE)
+  expect_match(wb$timelines, "caption=\"d&lt;t\"", fixed = TRUE)
+
+  # all parts can be read again
+  tmp <- temp_xlsx()
+  wb$save(tmp)
+  wb2 <- wb_load(tmp)
+  expect_equal(length(wb2$pivotTables), 1L)
+  expect_equal(length(wb2$slicerCaches), 1L)
+})
+
 test_that("escaped pivot table names and noncharacters in cells", {
   wb <- wb_workbook()$add_worksheet()$add_data(x = data.frame(a = 1:3, b = c("x", "y", "z")))
   wb$add_pivot_table(wb_data(wb, 1), rows = "b", data = "a", pivot_table = "<b>&</b>", slicer = "b")
