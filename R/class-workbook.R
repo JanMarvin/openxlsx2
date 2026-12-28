@@ -3895,7 +3895,7 @@ wbWorkbook <- R6::R6Class(
           )
         }
 
-        for (i in seq_along(self$pivotDefinitionsRels)) {
+        for (i in which(nzchar(self$pivotDefinitionsRels))) {
           write_file(
             body = self$pivotDefinitionsRels[[i]],
             fl = file.path(pivotCacheRelsDir, sprintf("pivotCacheDefinition%s.xml.rels", i))

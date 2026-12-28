@@ -1064,3 +1064,44 @@ test_that("the Google Sheets extension is removed from the workbook", {
   got <- wb$workbook$extLst
   expect_equal(got, exp)
 })
+
+test_that("pivot caches without records keep the records of the others", {
+
+  tmp <- temp_xlsx()
+  tmp2 <- temp_xlsx()
+  on.exit(unlink(c(tmp, tmp2)), add = TRUE)
+
+  wb <- wb_workbook()$add_worksheet("data")$add_data(x = mtcars)
+  df <- wb_data(wb, sheet = "data")
+  wb$add_pivot_table(df, rows = "cyl", data = "disp")
+  wb$add_pivot_table(df, rows = "gear", data = "hp")
+
+  # the source data of the first pivot table is not saved with the file
+  root <- xml_attr(wb$pivotDefinitions[[1]], "pivotCacheDefinition")[[1]]
+  root <- c(root[names(root) != "r:id"], saveData = "0")
+  wb$pivotDefinitions[[1]] <- xml_node_create(
+    "pivotCacheDefinition",
+    xml_attributes = root,
+    xml_children = c(
+      xml_node(wb$pivotDefinitions[[1]], "pivotCacheDefinition", "cacheSource"),
+      xml_node(wb$pivotDefinitions[[1]], "pivotCacheDefinition", "cacheFields"),
+      xml_node(wb$pivotDefinitions[[1]], "pivotCacheDefinition", "extLst")
+    )
+  )
+  wb$pivotRecords <- wb$pivotRecords[2]
+  wb$pivotDefinitionsRels <- c("", pivot_def_rel(1))
+  wb$Content_Types <- wb$Content_Types[!grepl("pivotCacheRecords2.xml", wb$Content_Types)]
+  expect_silent(wb$save(tmp))
+
+  rels_in <- function(file) {
+    files <- unzip(file, list = TRUE)$Name
+    basename(files[grepl("pivotCache/_rels/.*rels$", files)])
+  }
+  expect_equal(rels_in(tmp), "pivotCacheDefinition2.xml.rels")
+
+  wb <- wb_load(tmp)
+  expect_equal(wb$pivotDefinitionsRels, c("", pivot_def_rel(1)))
+  expect_silent(wb$save(tmp2))
+  expect_equal(rels_in(tmp2), "pivotCacheDefinition2.xml.rels")
+
+})

@@ -792,7 +792,9 @@ wb_load <- function(
     }
 
     if (length(pivotDefRelsXML)) {
-      wb$pivotDefinitionsRels <- unapply(pivotDefRelsXML, read_xml, pointer = FALSE)
+      # a pivot cache without records has no relationship
+      sel <- match(basename2(pivotDefRelsXML), paste0(basename2(pivotDefXML), ".rels"))
+      wb$pivotDefinitionsRels[sel] <- unapply(pivotDefRelsXML, read_xml, pointer = FALSE)
     }
 
     if (length(pivotCacheRecords)) {
