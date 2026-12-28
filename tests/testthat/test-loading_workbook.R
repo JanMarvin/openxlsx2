@@ -1105,3 +1105,41 @@ test_that("pivot caches without records keep the records of the others", {
   expect_equal(rels_in(tmp2), "pivotCacheDefinition2.xml.rels")
 
 })
+
+test_that("pivot tables can be added if loaded ones share a pivot cache", {
+
+  tmp <- temp_xlsx()
+  tmp2 <- temp_xlsx()
+  on.exit(unlink(c(tmp, tmp2)), add = TRUE)
+
+  wb <- wb_workbook()$add_worksheet("data")$add_data(x = mtcars)
+  df <- wb_data(wb, sheet = "data")
+  wb$add_pivot_table(df, rows = "cyl", data = "disp")
+  wb$add_pivot_table(df, rows = "cyl", data = "disp")
+
+  # both pivot tables use the first pivot cache
+  wb$pivotTables[2] <- gsub("cacheId=\"2\"", "cacheId=\"1\"", wb$pivotTables[2])
+  wb$pivotTables.xml.rels[2] <- pivot_xml_rels(1)
+  wb$pivotDefinitions <- wb$pivotDefinitions[1]
+  wb$pivotDefinitionsRels <- wb$pivotDefinitionsRels[1]
+  wb$pivotRecords <- wb$pivotRecords[1]
+  wb$workbook$pivotCaches <- "<pivotCaches><pivotCache cacheId=\"1\" r:id=\"rId20001\"/></pivotCaches>"
+  wb$workbook.xml.rels <- wb$workbook.xml.rels[!grepl("pivotCacheDefinition2.xml", wb$workbook.xml.rels)]
+  wb$Content_Types <- wb$Content_Types[!grepl("pivotCache(Definition|Records)2.xml", wb$Content_Types)]
+  expect_silent(wb$save(tmp))
+
+  wb <- wb_load(tmp)
+  df <- wb_data(wb, sheet = "data")
+  wb$add_pivot_table(df, rows = "gear", data = "hp", slicer = "gear", pivot_table = "new")
+  expect_silent(wb$add_slicer(df, slicer = "gear", pivot_table = "new"))
+
+  expect_equal(wb$pivotTables.xml.rels[[3]], pivot_xml_rels(2))
+  expect_equal(wb$pivotDefinitionsRels[[2]], pivot_def_rel(2))
+  # warns about parts that are missing
+  expect_silent(wb$save(tmp2))
+
+  files <- unzip(tmp2, list = TRUE)$Name
+  expect_length(grep("pivotCacheDefinition[0-9]+.xml$", files), 2)
+  expect_length(grep("pivotCacheRecords[0-9]+.xml$", files), 2)
+
+})
