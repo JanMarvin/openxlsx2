@@ -71,7 +71,7 @@ lives only for the lifetime of the R session or once it is gc().
   print(x, raw = TRUE)
 #> <a><b/></a>
   str(x)
-#> Class 'pugi_xml' <pointer: 0x55c98c1a2790> 
+#> Class 'pugi_xml' <pointer: 0x55b5fd8ca240> 
 #>  - attr(*, "escapes")= logi FALSE
 #>  - attr(*, "empty_tags")= logi FALSE
 #>  - attr(*, "skip_control")= logi TRUE
