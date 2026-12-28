@@ -2375,12 +2375,16 @@ wbWorkbook <- R6::R6Class(
       if (length(choose_fields)) slicer <- unique(c(slicer[nzchar(slicer)], choose_fields))
       self$append("pivotDefinitions", pivot_def_xml(x, filter, rows, cols, data, slicer, timeline, cacheId))
 
-      self$append("pivotDefinitionsRels", pivot_def_rel(cacheId))
       self$append("pivotRecords", pivot_rec_xml(x))
-      self$append("pivotTables.xml.rels", pivot_xml_rels(cacheId))
+
+      # loaded pivot tables can share a pivot cache, and not every pivot cache has records
+      definition_no <- length(self$pivotDefinitions)
+      records_no <- length(self$pivotRecords)
+      self$append("pivotDefinitionsRels", pivot_def_rel(records_no))
+      self$append("pivotTables.xml.rels", pivot_xml_rels(definition_no))
 
 
-      rId <- paste0("rId", 20000 + cacheId)
+      rId <- paste0("rId", 20000 + definition_no)
 
       pivotCache <- sprintf(
         "<pivotCache cacheId=\"%s\" r:id=\"%s\"/>",
@@ -2408,15 +2412,15 @@ wbWorkbook <- R6::R6Class(
         sprintf(
           "<Relationship Id=\"%s\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition\" Target=\"pivotCache/pivotCacheDefinition%s.xml\"/>",
           rId,
-          cacheId
+          definition_no
         )
       )
 
       self$append("Content_Types",
                   c(
                     sprintf("<Override PartName=\"/xl/pivotTables/pivotTable%s.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml\"/>", cacheId),
-                    sprintf("<Override PartName=\"/xl/pivotCache/pivotCacheDefinition%s.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml\"/>", cacheId),
-                    sprintf("<Override PartName=\"/xl/pivotCache/pivotCacheRecords%s.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml\"/>", cacheId)
+                    sprintf("<Override PartName=\"/xl/pivotCache/pivotCacheDefinition%s.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml\"/>", definition_no),
+                    sprintf("<Override PartName=\"/xl/pivotCache/pivotCacheRecords%s.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml\"/>", records_no)
                   )
       )
 
@@ -2504,7 +2508,11 @@ wbWorkbook <- R6::R6Class(
       ptl <- rbindlist(xml_attr(self$pivotTables[pt], "pivotTableDefinition"))
       pt  <- pt[ptl$name == replace_legal_chars(pivot_table)]
 
-      fields <- xml_node(self$pivotDefinitions[pt], "pivotCacheDefinition", "cacheFields", "cacheField")
+      # the pivot cache of the pivot table
+      pc  <- rbindlist(xml_attr(self$pivotTables.xml.rels[pt], "Relationships", "Relationship"))
+      pc  <- cdigit(basename2(pc$Target), as_integer = TRUE)
+
+      fields <- xml_node(self$pivotDefinitions[pc], "pivotCacheDefinition", "cacheFields", "cacheField")
       names(fields) <- vapply(xml_attr(fields, "cacheField"), function(x) x[["name"]], "")
 
       if (is.na(xml_attr(fields[replace_legal_chars(slicer)], "cacheField", "sharedItems")[[1]]["count"])) {
@@ -2868,7 +2876,11 @@ wbWorkbook <- R6::R6Class(
       ptl <- rbindlist(xml_attr(self$pivotTables[pt], "pivotTableDefinition"))
       pt  <- pt[ptl$name == replace_legal_chars(pivot_table)]
 
-      fields <- xml_node(self$pivotDefinitions[pt], "pivotCacheDefinition", "cacheFields", "cacheField")
+      # the pivot cache of the pivot table
+      pc  <- rbindlist(xml_attr(self$pivotTables.xml.rels[pt], "Relationships", "Relationship"))
+      pc  <- cdigit(basename2(pc$Target), as_integer = TRUE)
+
+      fields <- xml_node(self$pivotDefinitions[pc], "pivotCacheDefinition", "cacheFields", "cacheField")
       names(fields) <- vapply(xml_attr(fields, "cacheField"), function(x) x[["name"]], "")
 
       if (is.na(xml_attr(fields[replace_legal_chars(timeline)], "cacheField", "sharedItems")[[1]]["count"])) {
@@ -3895,7 +3907,7 @@ wbWorkbook <- R6::R6Class(
           )
         }
 
-        for (i in seq_along(self$pivotDefinitionsRels)) {
+        for (i in which(nzchar(self$pivotDefinitionsRels))) {
           write_file(
             body = self$pivotDefinitionsRels[[i]],
             fl = file.path(pivotCacheRelsDir, sprintf("pivotCacheDefinition%s.xml.rels", i))
