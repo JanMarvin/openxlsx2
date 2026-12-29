@@ -5112,7 +5112,7 @@ wbWorkbook <- R6::R6Class(
     ### base font ----
 
     #' @description Get the base font
-    #' @return A list of of the font
+    #' @return A list of the font
     get_base_font = function() {
       baseFont <- self$styles_mgr$styles$fonts[[1]]
 
