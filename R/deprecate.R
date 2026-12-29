@@ -161,7 +161,7 @@ write_datatable <- function(
 
 #' Defunct: Write a character vector as a spreadsheet Formula
 #'
-#' Write a a character vector containing spreadsheet formula to a worksheet.
+#' Write a character vector containing spreadsheet formula to a worksheet.
 #' Use [wb_add_formula()] or `add_formula()` in new code. This function is
 #' deprecated and may be defunct.
 #'
