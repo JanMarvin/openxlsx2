@@ -1910,7 +1910,7 @@ int32_t workbook_bin(native_path filePath, native_path outPath, Rcpp::List conte
 
           std::string val = XLWideString(bin, swapit);
 
-          out << "<sheet r:id=\"" << rid << "\" state=\"" << HSState(hsState)<< "\" sheetId=\"" << iTabID<< "\" name=\"" << val << "\"/>" << std::endl;
+          out << "<sheet r:id=\"" << rid << "\" state=\"" << HSState(hsState)<< "\" sheetId=\"" << iTabID<< "\" name=\"" << escape_xml(val) << "\"/>" << std::endl;
           break;
         }
 
