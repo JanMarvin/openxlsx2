@@ -46,7 +46,7 @@ Add this, if you see "@" inserted into your formulas.}
 \item{...}{additional arguments}
 }
 \description{
-Write a a character vector containing spreadsheet formula to a worksheet.
+Write a character vector containing spreadsheet formula to a worksheet.
 Use \code{\link[=wb_add_formula]{wb_add_formula()}} or \code{add_formula()} in new code. This function is
 deprecated and may be defunct.
 }
