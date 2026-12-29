@@ -1,8 +1,10 @@
 #ifndef XLSB_FUNS_H
 #define XLSB_FUNS_H
 
+#include <clocale>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <map>
@@ -11,6 +13,33 @@
 #include <string>
 #include <type_traits>
 #include "xlsb_flags.h"
+
+// number as text that reads back as the same double. snprintf() and strtod() are
+// several times faster than streams, but use the decimal point of the C locale.
+// R keeps that locale at "C", if it is not, the streams are used.
+inline std::string xls_num(double d) {
+  const char* point = std::localeconv()->decimal_point;
+  if (point[0] == '.' && point[1] == '\0') {
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%.15g", d);
+    if (std::strtod(buf, nullptr) != d) std::snprintf(buf, sizeof(buf), "%.17g", d);
+    return std::string(buf);
+  }
+
+  std::string s;
+  for (int prec = 15; prec <= 17; prec += 2) {
+    std::ostringstream os;
+    os.imbue(std::locale::classic());
+    os << std::setprecision(prec) << d;
+    s = os.str();
+    std::istringstream is(s);
+    is.imbue(std::locale::classic());
+    double back = 0;
+    is >> back;
+    if (back == d) break;
+  }
+  return s;
+}
 
 /* We have no real way to test if the big endian stuff works. Some parts might,
  * others not. */
@@ -1713,9 +1742,7 @@ inline std::string rgce(std::string fml_out, std::istream& sas, bool swapit, boo
       case PtgNum: {
         if (debug) Rcpp::Rcout << "PtgNum" <<std::endl;
         double value = Xnum(sas, swapit);
-        std::stringstream numstr;
-        numstr << std::setprecision(16) << value;
-        fml_out += numstr.str();
+        fml_out += xls_num(value);
         fml_out += "\n";
         break;
       }
@@ -2253,11 +2280,8 @@ inline std::string rgcb(std::string fml_out, std::istream& sas, bool swapit, boo
               double xnum = 0.0;
               xnum = Xnum(sas, swapit);
 
-              std::stringstream stream;
-              stream << std::setprecision(16) << xnum;
-
               if (debug) Rcpp::Rcout << xnum << std::endl;
-              array_elems.push_back(stream.str());
+              array_elems.push_back(xls_num(xnum));
             }
 
             // SerStr

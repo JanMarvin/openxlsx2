@@ -222,33 +222,6 @@ inline std::string xls_error(uint8_t code) {
   }
 }
 
-// number as text that reads back as the same double. snprintf() and strtod() are
-// several times faster than streams, but use the decimal point of the C locale.
-// R keeps that locale at "C", if it is not, the streams are used.
-inline std::string xls_num(double d) {
-  const char* point = std::localeconv()->decimal_point;
-  if (point[0] == '.' && point[1] == '\0') {
-    char buf[32];
-    std::snprintf(buf, sizeof(buf), "%.15g", d);
-    if (std::strtod(buf, nullptr) != d) std::snprintf(buf, sizeof(buf), "%.17g", d);
-    return std::string(buf);
-  }
-
-  std::string s;
-  for (int prec = 15; prec <= 17; prec += 2) {
-    std::ostringstream os;
-    os.imbue(std::locale::classic());
-    os << std::setprecision(prec) << d;
-    s = os.str();
-    std::istringstream is(s);
-    is.imbue(std::locale::classic());
-    double back = 0;
-    is >> back;
-    if (back == d) break;
-  }
-  return s;
-}
-
 // Defined names, sheet names and 3D references need to know the sheets of the
 // workbook. This is what the formula decoder gets to see.
 // The formula of a cell, name or rule: the tokens (rgce, cce bytes) and the data
@@ -395,10 +368,7 @@ inline std::string xls_rgce(const XlsRgce& rgce, XlsFormulaContext& ctx, bool sw
       case PtgNum: {
         double value = 0;
         value = readbin(value, sas, swapit);
-        std::ostringstream num;
-        num.imbue(std::locale::classic());
-        num << std::setprecision(15) << value;
-        out += num.str() + "\n";
+        out += xls_num(value) + "\n";
         break;
       }
 
