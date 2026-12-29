@@ -1213,7 +1213,7 @@ the value returned from \code{\link[base:interactive]{base::interactive()}}}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    A list of of the font
+    A list of the font
   }
 }
 
