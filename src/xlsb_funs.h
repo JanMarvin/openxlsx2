@@ -1328,13 +1328,28 @@ inline XlsbContext xlsb_context_from_list(const Rcpp::List& x) {
   std::vector<utf8_string> table_name = Rcpp::as<std::vector<utf8_string>>(x["table_name"]);
   Rcpp::IntegerVector table_id = x["table_id"];
   Rcpp::List table_columns = x["table_columns"];
-  ctx.xti.assign(xti.begin(), xti.end());
-  ctx.names.assign(names.begin(), names.end());
+  // the formulas are written to xml, their tokens are separated by line breaks
+  auto as_text = [](const std::string& x) {
+    std::string out;
+    out.reserve(x.length());
+    for (char c : x) {
+      switch (c) {
+        case '&': out += "&amp;"; break;
+        case '<': out += "&lt;"; break;
+        case '>': out += "&gt;"; break;
+        case '\n': out += "&#xA;"; break;
+        default: out += c; break;
+      }
+    }
+    return out;
+  };
+  for (size_t i = 0; i < xti.size(); ++i) ctx.xti.push_back(as_text(xti[i]));
+  for (size_t i = 0; i < names.size(); ++i) ctx.names.push_back(as_text(names[i]));
   for (R_xlen_t i = 0; i < table_id.size(); ++i) {
     XlsbTable t;
-    t.name = table_name[static_cast<size_t>(i)];
+    t.name = as_text(table_name[static_cast<size_t>(i)]);
     std::vector<utf8_string> cols = Rcpp::as<std::vector<utf8_string>>(table_columns[i]);
-    t.columns.assign(cols.begin(), cols.end());
+    for (size_t j = 0; j < cols.size(); ++j) t.columns.push_back(as_text(cols[j]));
     ctx.tables[static_cast<uint32_t>(table_id[i])] = t;
   }
   return ctx;
