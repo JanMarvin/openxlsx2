@@ -469,6 +469,20 @@ XlsGlobals xls_globals(std::istream& bin, bool swapit, bool debug) {
 
   // names are decoded last, a name can use other names
   for (size_t i = 0; i < raw_names.size(); ++i) g.ctx.names.push_back(raw_names[i].name.name);
+
+  // names of this workbook as seen from another sheet: a name that belongs to a sheet is written with it, Sheet1!name
+  std::vector<std::string> own_names;
+  for (size_t i = 0; i < raw_names.size(); ++i) {
+    const XlsDefinedName& name = raw_names[i].name;
+    bool local = name.sheet > 0 && name.sheet <= g.sheets.size();
+    const std::string owner = local ? g.sheets[name.sheet - 1u].name : "";
+    own_names.push_back(local ? xls_sheet_prefix(owner, owner) + name.name : name.name);
+  }
+  for (size_t i = 0; i < xtis.size(); ++i) {
+    uint16_t book = xtis[i][0];
+    if (book < supbooks.size() && supbooks[book] == 0) g.ctx.xnames[i] = own_names;
+  }
+
   for (size_t i = 0; i < raw_names.size(); ++i) {
     XlsDefinedName name = raw_names[i].name;
     name.formula = xls_rgce(raw_names[i].rgce, g.ctx, swapit, debug);

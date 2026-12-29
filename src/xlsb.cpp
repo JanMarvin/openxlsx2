@@ -894,7 +894,11 @@ int32_t table_bin(native_path filePath, native_path outPath, Rcpp::List context,
                  "xmlns:xr3=\"http://schemas.microsoft.com/office/spreadsheetml/2016/revision3\" mc:Ignorable=\"xr "
                  "xr3\""
               << " id=\"" << idList << "\" name=\"" << stName << "\" displayName=\"" << stDisplayName << "\" ref=\""
-              << ref << "\" totalsRowShown=\"" << crwTotals << "\">" << std::endl;
+              << ref << "\"";
+          if (crwHeader == 0) out << " headerRowCount=\"0\"";
+          if (crwTotals > 0) out << " totalsRowCount=\"" << crwTotals << "\"";
+          else out << " totalsRowShown=\"" << (flags & 1u) << "\"";
+          out << ">" << std::endl;
 
           // if (debug) Rcpp::Rcout << bin.tellg() << std::endl;
           break;
