@@ -1510,7 +1510,7 @@ int32_t externalreferences_bin(native_path filePath, native_path outPath, bool d
           int32_t col = UncheckedCol(bin, swapit);
           value = Xnum(bin, swapit);
           out << "<cell r=\"" << int_to_col(col + 1) << row + 1 << "\">" << std::endl;
-          out << "<v>" << std::setprecision(16) << value << "</v>" << std::endl;
+          out << "<v>" << xls_num(value) << "</v>" << std::endl;
           out << "</cell>" << std::endl;
 
           break;
@@ -3097,11 +3097,9 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
           val3 = readbin(val3, bin, swapit);
           // Rcpp::Rcout << RkNumber(val) << std::endl;
 
-          std::stringstream stream;
-          stream << std::setprecision(16) << RkNumber(val3);
 
           xml_col column;
-          column.v = stream.str();
+          column.v = xls_num(RkNumber(val3));
           if (val2) column.c_s = std::to_string(val2);
           column.c_r = int_to_col(val1 + 1) + std::to_string(row + 1);
           colvec.push_back(column);
@@ -3125,11 +3123,9 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
           dbl = readbin(dbl, bin, swapit);
           // Rcpp::Rcout << dbl << std::endl;
 
-          std::stringstream stream;
-          stream << std::setprecision(16) << dbl;
 
           xml_col column;
-          column.v = stream.str();
+          column.v = xls_num(dbl);
           if (val2) column.c_s = std::to_string(val2);
           column.c_r = int_to_col(val1 + 1) + std::to_string(row + 1);
           colvec.push_back(column);
@@ -3312,13 +3308,11 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
 
           std::string fml = CellParsedFormula(bin, swapit, debug, 0, row, is_shared_formula, has_revision_record, ctx);
 
-          std::stringstream stream;
-          stream << std::setprecision(16) << xnum;
           std::string a0 = int_to_col(cell[0] + 1) + std::to_string(row);
           std::string a1 = int_to_col(cell[0] + 1) + std::to_string(row + 1);
 
           xml_col column;
-          column.v = stream.str();
+          column.v = xls_num(xnum);
 
           // fml is a reference to another cell in shared formula case?
 
