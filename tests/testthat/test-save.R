@@ -353,7 +353,7 @@ test_that("writing NA, NaN and Inf", {
 })
 
 
-test_that("writing NA, NaN and Inf", {
+test_that("writing NA, NaN and Inf (pt2)", {
 
   tmp <- temp_xlsx()
   on.exit(unlink(tmp), add = TRUE)

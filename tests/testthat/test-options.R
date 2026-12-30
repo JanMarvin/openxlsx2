@@ -70,7 +70,7 @@ test_that("na option works", {
 
 })
 
-test_that("na option works", {
+test_that("na option works (pt2)", {
   op <- options("openxlsx2.na" = "_openxlsx_NULL")
   on.exit(options(op), add = TRUE)
   wb <- write_xlsx(matrix(NA, 2, 2))

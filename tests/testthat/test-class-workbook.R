@@ -540,7 +540,7 @@ test_that("set and remove row heights work", {
 
 })
 
-test_that("set and remove row heights work", {
+test_that("set and remove row heights work (pt2)", {
 
   rows <- c(99999, 100000, 100001)
 
@@ -617,7 +617,7 @@ test_that("add_drawing works", {
 
 })
 
-test_that("add_drawing works", {
+test_that("add_drawing works (pt2)", {
 
   skip_if_not_installed("mschart")
 
@@ -1493,7 +1493,7 @@ test_that("pivot tables downfill works", {
   expect_true(grepl("fillDownLabels", wb$pivotTables))
 })
 
-test_that("pivot tables downfill works", {
+test_that("pivot tables downfill works (pt2)", {
   wb <- wb_workbook()$add_worksheet("Pivot Examples")$add_data(x = mtcars)
   df <- wb_data(wb, sheet = 1)
   wb$add_pivot_table(
@@ -1506,7 +1506,7 @@ test_that("pivot tables downfill works", {
   expect_true(grepl("fillDownLabels", wb$pivotTables))
 })
 
-test_that("disabling subtotals works", {
+test_that("workbook part: disabling subtotals works", {
 
   wb <- wb_workbook()$add_worksheet()$add_data(x = mtcars)
   pt <- wb_data(wb)
@@ -1575,7 +1575,7 @@ test_that("data caption works", {
 
 })
 
-test_that("data caption works", {
+test_that("data caption works (pt2)", {
 
   wb <- wb_workbook()$add_worksheet("DataSheet")$add_data(x = mtcars)
 

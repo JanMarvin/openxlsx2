@@ -77,6 +77,9 @@ test_that("wb_merge_cells(), wb_unmerge_cells() are wrappers", {
 test_that("wb_freeze_pane() is a wrapper", {
   wb <- wbWorkbook$new()$add_worksheet("sheet")
   expect_wrapper("freeze_pane", wb = wb, params = list(sheet = "sheet", first_row = TRUE))
+
+  wb <- wbWorkbook$new()$add_worksheet("sheet")
+  expect_wrapper("freeze_pane", wb = wb, params = list(sheet = "sheet"))
 })
 
 # wb_unfreeze_pane() ------------------------------------------------------
@@ -97,13 +100,6 @@ test_that("wb_clone_worksheet() is a wrapper", {
   expect_equal(from$.__enclos_env__$private$current_sheet, 2L)
   expect_wrapper("clone_worksheet", wb = wb, params = list(old = "from", new = "new", from = from))
   expect_error(wb_clone_worksheet(wb, from = "x"), "wbWorkbook")
-})
-
-# wb_freeze_pane() --------------------------------------------------------
-
-test_that("wb_freeze_pane() is a wrapper", {
-  wb <- wbWorkbook$new()$add_worksheet("sheet")
-  expect_wrapper("freeze_pane", wb = wb, params = list(sheet = "sheet"))
 })
 
 # wb_set_row_heights() --------------------------------------------------------
@@ -412,6 +408,9 @@ test_that("wb_clean_sheet() is a wrapper", {
   wb <- wb_workbook()$add_worksheet("a")
   params <- list(sheet = "a")
   expect_wrapper("clean_sheet", wb = wb, params = params)
+
+  wb <- wb_workbook()$add_worksheet(1)
+  expect_wrapper("clean_sheet", wb = wb, params = list(sheet = 1))
 })
 
 ## disable test bailing in covr in GitHub action
@@ -663,13 +662,6 @@ test_that("wb_get_sheet_names() is a wrapper", {
   expect_wrapper("get_sheet_names", wb = wb)
 })
 
-# wb_clean_sheet() --------------------------------------------------------
-
-test_that("wb_clean_sheet() is a wrapper", {
-  wb <- wb_workbook()$add_worksheet(1)
-  expect_wrapper("clean_sheet", wb = wb, params = list(sheet = 1))
-})
-
 # wb_add_border() ---------------------------------------------------------
 
 test_that("wb_add_border() is a wrapper", {
@@ -813,7 +805,7 @@ test_that("wb_add_style() is a wrapper", {
 
 # wb_set_cell_style_across() ----------------------------------------------
 
-test_that("wb_add_style() is a wrapper", {
+test_that("wb_set_cell_style_across() is a wrapper", {
 
   wb <- wb_workbook()$
     add_worksheet()$
