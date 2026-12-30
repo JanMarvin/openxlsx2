@@ -539,7 +539,7 @@ test_that("writing slicers works", {
 
 })
 
-test_that("writing slicers works", {
+test_that("writing slicers works (pt2)", {
 
   dat <- data.frame(
     date = seq(from = as.Date("2024-01-01"), length.out = 26, by = "month"),

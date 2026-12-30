@@ -192,7 +192,7 @@ test_that("xlsb formula line breaks are handled", {
 })
 
 
-test_that("xlsb formula line breaks are handled", {
+test_that("xlsb formula line breaks are handled (pt2)", {
   skip_if_big_endian("XLSB")
   skip_online_checks()
 
