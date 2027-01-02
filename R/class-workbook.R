@@ -1426,7 +1426,10 @@ wbWorkbook <- R6::R6Class(
       # sheet and are updated to the copies.
       if (length(vml_id)) {
         self$append("vml",      from$vml[[vml_id]])
-        self$append("vml_rels", from$vml_rels[[vml_id]])
+        # not every vml drawing has relationships, but the position must match
+        vml_rel <- if (length(from$vml_rels) >= vml_id) from$vml_rels[[vml_id]]
+        self$vml_rels <- c(self$vml_rels, rep_len(list(""), max(0L, length(self$vml) - length(self$vml_rels))))
+        self$vml_rels[[length(self$vml)]] <- vml_rel %||% ""
         self$worksheets[[newSheetIndex]]$relships$vmlDrawing <- length(self$vml)
         self$worksheets_rels[[newSheetIndex]] <- stri_replace_all_fixed(
           self$worksheets_rels[[newSheetIndex]],
@@ -4402,7 +4405,7 @@ wbWorkbook <- R6::R6Class(
       if (nComments > 0) {
         # FIXME why is this needed at all? We should not be required to modify Content_Types here ...
         # TODO This default extension is most likely wrong here and should be set when searching for and writing the vml entrys
-        need_comments_xml <- which(self$comments != "")
+        need_comments_xml <- which(vapply(self$comments, function(x) length(x) > 0 && all(nchar(x)), NA))
         ct <- c(
           ct,
           '<Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/>',
@@ -8376,14 +8379,14 @@ wbWorkbook <- R6::R6Class(
         has_no_vmlDrawing <- !any(relship$typ == "vmlDrawing")
       }
 
-      if (has_no_vmlDrawing) {
-        if (!any(grepl("vmlDrawing", self$Content_Types))) {
-          self$append(
-            "Content_Types",
-            "<Default Extension=\"vml\" ContentType=\"application/vnd.openxmlformats-officedocument.vmlDrawing\"/>"
-          )
-        }
+      if (!any(grepl("vmlDrawing", self$Content_Types))) {
+        self$append(
+          "Content_Types",
+          "<Default Extension=\"vml\" ContentType=\"application/vnd.openxmlformats-officedocument.vmlDrawing\"/>"
+        )
+      }
 
+      if (has_no_vmlDrawing) {
         self$worksheets_rels[[sheet]] <- c(
           self$worksheets_rels[[sheet]],
           sprintf("<Relationship Id=\"rId%s\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing\" Target=\"../drawings/vmlDrawing%s.vml\"/>", next_relship, length(self$vml))

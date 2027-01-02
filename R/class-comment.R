@@ -281,10 +281,15 @@ do_write_comment <- function(
     vml_id <- wb$worksheets[[sheet]]$relships$vmlDrawing
     wb$.__enclos_env__$private$add_media(file = file)
     file <- names(wb$media)[length(wb$media)]
-    if (length(vml_id)) # continue rId indexing
-      rID <- paste0("rId", length(wb$vml_rels[[vml_id]]) + 1L)
-    else # add a new rId
-      rID <- paste0("rId", 1L)
+    rID <- "rId1"
+    if (length(vml_id)) { # continue rId indexing
+      # not every vml drawing has relationships
+      wb$vml_rels <- c(wb$vml_rels, rep_len(list(NULL), max(0L, vml_id - length(wb$vml_rels))))
+      vml_rels <- wb$vml_rels[[vml_id]]
+      vml_rels <- vml_rels[nzchar(vml_rels)]
+      wb$vml_rels[[vml_id]] <- as.character(vml_rels)
+      rID <- get_next_id(vml_rels)
+    }
 
     vml_relship <- sprintf(
       '<Relationship Id="%s" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/%s"/>',
@@ -347,17 +352,8 @@ do_write_comment <- function(
 
       wb$worksheets[[sheet]]$relships$vmlDrawing <- next_id
       if (!is.null(rID)) {
-        if (length(wb$vml_rels) == 0) {
-          wb$vml_rels <- list()
-        }
-        if (length(wb$vml_rels) < next_id) {
-          wb$vml_rels <- wb$vml_rels[seq_len(next_id)]
-        }
-
-        wb$vml_rels[[next_id]] <- append(
-          wb$vml_rels[[next_id]],
-          vml_relship
-        )
+        wb$vml_rels <- c(wb$vml_rels, rep_len(list(NULL), max(0L, next_id - length(wb$vml_rels))))
+        wb$vml_rels[[next_id]] <- vml_relship
       }
       # TODO hardcoded 2. Marvin fears that this is not good enough
       wb$worksheets[[sheet]]$legacyDrawing <- sprintf('<legacyDrawing r:id="rId%s"/>', next_rid)
@@ -462,14 +458,17 @@ vml_rm_note <- function(x, dims) {
   shps <- xml_node(x, c("xml", "v:shape"))
 
   shapes <- rbindlist(xml_attr(shps, "v:shape"))
-  shapes$rows <- xml_value(shps, c("v:shape", "x:ClientData", "x:Row"))
-  shapes$cols <- xml_value(shps, c("v:shape", "x:ClientData", "x:Column"))
-  shapes$dims <- paste0(
-    int2col(as.numeric(shapes$cols) + 1),
-    as.numeric(shapes$rows) + 1
+  # only comments have a cell, other shapes such as form controls have none
+  is_note <- which(shapes$type == "#_x0000_t202")
+  rows <- xml_value(shps[is_note], c("v:shape", "x:ClientData", "x:Row"))
+  cols <- xml_value(shps[is_note], c("v:shape", "x:ClientData", "x:Column"))
+  shapes$dims <- rep_len(NA_character_, nrow(shapes))
+  shapes$dims[is_note] <- paste0(
+    int2col(as.numeric(cols) + 1),
+    as.numeric(rows) + 1
   )
 
-  sel <- which(shapes$dims %in% dims & shapes$type == "#_x0000_t202")
+  sel <- which(shapes$dims %in% dims)
   if (length(sel) == 0) {
     warning("no comment to remove in cell ", paste(dims, collapse = ", "), call. = FALSE)
     return(x)
@@ -543,6 +542,11 @@ do_remove_comment <- function(
     comb <- unlist(dims_to_dataframe(dims, fill = TRUE))
   }
 
+  if (length(comment_id) == 0) {
+    warning("no comment to remove on sheet", call. = FALSE)
+    return(invisible(wb))
+  }
+
   refs <- sapply(wb$comments[[comment_id]], "[[", "ref")
   toKeep <- !refs %in% comb
 
@@ -557,18 +561,34 @@ do_remove_comment <- function(
     wb$vml[[vml_id]] <- vml_rm_note(wb$vml[[vml_id]], dims = dims)
   }
 
+  # remove the images of the removed notes
+  if (length(wb$vml_rels) >= vml_id && any(nzchar(wb$vml_rels[[vml_id]]))) {
+    vml_rels <- rbindlist(xml_attr(wb$vml_rels[[vml_id]], "Relationship"))
+    used     <- vapply(vml_rels$Id, function(x) any(grepl(paste0("\"", x, "\""), unlist(wb$vml[[vml_id]]), fixed = TRUE)), NA)
+    wb$vml_rels[[vml_id]] <- if (any(used)) wb$vml_rels[[vml_id]][used] else ""
+
+    others <- c(unlist(wb$worksheets_rels), unlist(wb$drawings_rels), unlist(wb$vml_rels), wb$charts$rels, wb$charts$relsEx, wb$richData$richValueRelrels)
+    for (image in basename(vml_rels$Target[!used])) {
+      if (!any(grepl(paste0("/", image, "\""), others, fixed = TRUE)))
+        wb$media <- wb$media[names(wb$media) != image]
+    }
+  }
+
   # check if there are comments left on sheet
   if (length(wb$comments[[comment_id]]) == 0) {
+    # blank parts are not written
+    wb$comments[[comment_id]] <- ""
     wb$worksheets[[sheet]]$relships$comments <- integer()
 
     # remove it from wb$worksheets_rels[[sheet]]
-    wb$worksheets_rels[[sheet]] <- wb$worksheets_rels[[sheet]][!grepl(sprintf("comments%s.xml", comment_id), wb$worksheets_rels[[sheet]])]
+    wb$worksheets_rels[[sheet]] <- wb$worksheets_rels[[sheet]][!grepl(sprintf("comments%s.xml\"", comment_id), wb$worksheets_rels[[sheet]], fixed = TRUE)]
 
     # remove it from wb$Content_Types
-    wb$Content_Types <- wb$Content_Types[!grepl(sprintf("comments%s.xml", comment_id), wb$Content_Types)]
+    wb$Content_Types <- wb$Content_Types[!grepl(sprintf("/xl/comments%s.xml\"", comment_id), wb$Content_Types, fixed = TRUE)]
 
     # remove vml if no longer needed
     if (identical(wb$vml[[vml_id]], list())) {
+      wb$vml[[vml_id]] <- ""
       wb$worksheets_rels[[sheet]] <- wb$worksheets_rels[[sheet]][!grepl(sprintf("vmlDrawing%s.vml", vml_id), wb$worksheets_rels[[sheet]])]
 
       wb$worksheets[[sheet]]$relships$vmlDrawing <- integer()
@@ -578,13 +598,13 @@ do_remove_comment <- function(
     # endif
   }
 
-  test_nchar <- function(x) ifelse(length(x) == 0, 0L, 1L)
-
-  if (sum(vapply(wb$comments, test_nchar, NA_integer_)) == 0)
+  if (!any(nzchar(unlist(wb$comments))))
     wb$comments <- list()
 
-  if (sum(vapply(wb$vml, test_nchar, NA_integer_)) == 0)
+  if (!any(nzchar(unlist(wb$vml)))) {
     wb$vml <- list()
+    wb$vml_rels <- NULL
+  }
 
 } # void
 
