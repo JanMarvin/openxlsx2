@@ -1731,7 +1731,8 @@ wbWorkbook <- R6::R6Class(
           else
             newid <- seq_along(rid)
 
-          if (any(stri_join(tbls$tab_name, suffix) %in% self$tables$tab_name)) {
+          # table names are not case sensitive
+          while (any(tolower(stri_join(tbls$tab_name, suffix)) %in% tolower(self$tables$tab_name))) {
             tbls$tab_name <- stri_join(tbls$tab_name, "1")
           }
 
