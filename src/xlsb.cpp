@@ -3015,11 +3015,12 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
           break;
         }
 
+        case BrtShortIsst:
         case BrtCellIsst: { // shared string
           if (debug) Rcpp::Rcout << "BrtCellIsst: " << bin.tellg() << std::endl;
 
           int32_t val1 = 0, val2 = 0, val3 = 0;
-          val1 = readbin(val1, bin, swapit);
+          val1 = (x == BrtShortIsst) ? next_col(colvec) : readbin(val1, bin, swapit);
           if (debug) Rcpp::Rcout << val1 << std::endl;
           val2 = readbin(val2, bin, swapit);
           if (debug) Rcpp::Rcout << val2 << std::endl;
@@ -3040,11 +3041,12 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
           break;
         }
 
+        case BrtShortSt:
         case BrtCellSt: {
           if (debug) Rcpp::Rcout << "BrtCellSt (inlineStr):" << bin.tellg() << std::endl;
 
           std::vector<int32_t> cell;
-          cell = Cell(bin, swapit);
+          cell = (x == BrtShortSt) ? ShortCell(next_col(colvec), bin, swapit) : Cell(bin, swapit);
           std::string a0 = int_to_col(cell[0] + 1) + std::to_string(row + 1);
           std::string value = XLWideString(bin, swapit); // not a RichStr?
 
@@ -3058,12 +3060,13 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
           break;
         }
 
+        case BrtShortBool:
         case BrtCellBool: { // bool
           if (debug) Rcpp::Rcout << "BrtCellBool: " << bin.tellg() << std::endl;
 
           int32_t val1 = 0, val2 = 0;
           uint8_t val3 = 0;
-          val1 = readbin(val1, bin, swapit);
+          val1 = (x == BrtShortBool) ? next_col(colvec) : readbin(val1, bin, swapit);
           // out << val1 << std::endl;
           val2 = readbin(val2, bin, swapit);
           // out << val2 << std::endl;
@@ -3085,11 +3088,12 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
           break;
         }
 
+        case BrtShortRk:
         case BrtCellRk: { // integer?
           if (debug) Rcpp::Rcout << "BrtCellRk: " << bin.tellg() << std::endl;
 
           int32_t val1 = 0, val2= 0, val3= 0;
-          val1 = readbin(val1, bin, swapit);
+          val1 = (x == BrtShortRk) ? next_col(colvec) : readbin(val1, bin, swapit);
           // Rcpp::Rcout << val << std::endl;
           val2 = readbin(val2, bin, swapit);
           // Rcpp::Rcout << val << std::endl;
@@ -3111,10 +3115,11 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
           break;
         }
 
+        case BrtShortReal:
         case BrtCellReal: {
           if (debug) Rcpp::Rcout << "BrtCellReal: " << bin.tellg() << std::endl;
           int32_t val1= 0, val2= 0;
-          val1 = readbin(val1, bin, swapit);
+          val1 = (x == BrtShortReal) ? next_col(colvec) : readbin(val1, bin, swapit);
           // Rcpp::Rcout << val << std::endl;
           val2 = readbin(val2, bin, swapit);
           // Rcpp::Rcout << val << std::endl;
@@ -3138,10 +3143,11 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
         }
 
           // 0 ?
+        case BrtShortBlank:
         case BrtCellBlank: {
           if (debug) Rcpp::Rcout << "BrtCellBlank: " << bin.tellg() << std::endl;
 
-          std::vector<int32_t> blank = Cell(bin, swapit);
+          std::vector<int32_t> blank = (x == BrtShortBlank) ? ShortCell(next_col(colvec), bin, swapit) : Cell(bin, swapit);
           col = blank[0];
           if (debug) Rf_PrintValue(Rcpp::wrap(blank));
 
@@ -3156,13 +3162,14 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
           break;
         }
 
+        case BrtShortError:
         case BrtCellError: { // t="e" & <v>#NUM!</v>
           if (debug) Rcpp::Rcout << "BrtCellError: " << bin.tellg() << std::endl;
 
           // uint8_t val8= 0;
 
           int32_t val1= 0, val2= 0;
-          val1 = readbin(val1, bin, swapit);
+          val1 = (x == BrtShortError) ? next_col(colvec) : readbin(val1, bin, swapit);
           // out << val << std::endl;
           val2 = readbin(val2, bin, swapit);
           // out << val << std::endl;
@@ -3481,6 +3488,14 @@ int32_t worksheet_bin(native_path filePath, bool chartsheet, native_path outPath
 
           ++shared_cell_cntr;
 
+          break;
+        }
+
+        case BrtSheetCalcProp: {
+          if (debug) Rcpp::Rcout << "BrtSheetCalcProp: " << bin.tellg() << std::endl;
+          uint8_t calc_flags = 0;
+          calc_flags = readbin(calc_flags, bin, swapit);
+          out << "<sheetCalcPr fullCalcOnLoad=\"" << (calc_flags & 0x01) << "\"/>" << std::endl;
           break;
         }
 

@@ -507,3 +507,13 @@ test_that("row headers with additional bytes are read (ExcelDataReader Issue541)
   wb <- wb_load(fl)
   expect_equal(wb_to_df(wb, col_names = FALSE, detect_dates = FALSE)[1, 1], 44211)
 })
+
+test_that("reading short cell records works", {
+  skip_if_big_endian("XLSB")
+  skip_online_checks()
+
+  fl <- "https://github.com/tafia/calamine/raw/refs/heads/master/tests/short_cell_records.xlsb"
+  got <- wb_to_df(fl)
+  expect_equal(dim(got), c(2, 3))
+  expect_equal(got$Flag, c(TRUE, FALSE))
+})

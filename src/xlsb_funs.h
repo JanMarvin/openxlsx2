@@ -942,6 +942,21 @@ inline std::vector<int32_t> Cell(std::istream& sas, bool swapit) {
   return (out);
 }
 
+// The cell of a short record: the column is not stored
+inline std::vector<int32_t> ShortCell(int32_t col, std::istream& sas, bool swapit) {
+  int32_t unk1 = 0;
+  unk1 = readbin(unk1, sas, swapit);
+
+  return {col, unk1 & 0xFFFFFF, (unk1 & 0x02000000) >> 24};
+}
+
+// The zero based column of a short record is the one right of the previous cell in the row
+inline int32_t next_col(const std::vector<xml_col>& cells) {
+  int32_t col = cells.empty() ? 0 : cell_to_colint(cells.back().c_r);
+  if (col > 16383) Rcpp::stop("column exceeds valid range");
+  return col;
+}
+
 inline std::vector<std::string> dims_to_cells(int32_t firstRow, int32_t lastRow, int32_t firstCol, int32_t lastCol) {
   std::vector<int32_t> cols, rows;
   for (int32_t i = firstCol; i <= lastCol; ++i) {
