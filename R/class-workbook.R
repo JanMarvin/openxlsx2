@@ -3879,28 +3879,28 @@ wbWorkbook <- R6::R6Class(
         pivotCacheDir      <- dir_create(tmpDir, "xl", "pivotCache")
         pivotCacheRelsDir  <- dir_create(tmpDir, "xl", "pivotCache", "_rels")
 
-        for (i in seq_along(self$pivotTables)) {
+        for (i in which(nzchar(self$pivotTables))) {
           write_file(
             body = self$pivotTables[[i]],
             fl = file.path(pivotTablesDir, sprintf("pivotTable%s.xml", i))
           )
         }
 
-        for (i in seq_along(self$pivotTables.xml.rels)) {
+        for (i in which(nzchar(self$pivotTables.xml.rels))) {
           write_file(
             body = self$pivotTables.xml.rels[[i]],
             fl = file.path(pivotTablesRelsDir, sprintf("pivotTable%s.xml.rels", i))
           )
         }
 
-        for (i in seq_along(self$pivotRecords)) {
+        for (i in which(nzchar(self$pivotRecords))) {
           write_file(
             body = self$pivotRecords[[i]],
             fl = file.path(pivotCacheDir, sprintf("pivotCacheRecords%s.xml", i))
           )
         }
 
-        for (i in seq_along(self$pivotDefinitions)) {
+        for (i in which(nzchar(self$pivotDefinitions))) {
           write_file(
             body = self$pivotDefinitions[[i]],
             fl = file.path(pivotCacheDir, sprintf("pivotCacheDefinition%s.xml", i))
@@ -4058,7 +4058,8 @@ wbWorkbook <- R6::R6Class(
       # TODO remove length() check since we have seq_along()
       if (any(self$tables$tab_act == 1)) {
 
-        tab_ids <- table_ids(self)
+        tab_ids  <- table_ids(self)
+        tab_rels <- self$tables.xml.rels[self$tables$tab_act == 1]
 
         for (i in seq_along(tab_ids)) {
 
@@ -4079,9 +4080,9 @@ wbWorkbook <- R6::R6Class(
                 sprintf("/xl/tables/table%s.xml", tab_ids[i]))
             )
 
-            if (self$tables.xml.rels[[i]] != "") {
+            if (tab_rels[[i]] != "") {
               write_file(
-                body = self$tables.xml.rels[[i]],
+                body = tab_rels[[i]],
                 fl = file.path(xlTablesRelsDir, sprintf("table%s.xml.rels", tab_ids[i]))
               )
             }
@@ -4131,7 +4132,7 @@ wbWorkbook <- R6::R6Class(
       if (length(self$queryTables)) {
         xlqueryTablesDir <- dir_create(tmpDir, "xl", "queryTables")
 
-        for (i in seq_along(self$queryTables)) {
+        for (i in which(nzchar(self$queryTables))) {
           write_file(
             body = self$queryTables[[i]],
             fl = file.path(xlqueryTablesDir, sprintf("queryTable%s.xml", i))
@@ -4148,7 +4149,7 @@ wbWorkbook <- R6::R6Class(
       if (length(self$ctrlProps)) {
         ctrlPropsDir <- dir_create(tmpDir, "xl", "ctrlProps")
 
-        for (i in seq_along(self$ctrlProps)) {
+        for (i in which(nzchar(self$ctrlProps))) {
           write_file(body = self$ctrlProps[i], fl = file.path(ctrlPropsDir, sprintf("ctrlProp%i.xml", i)))
         }
       }
@@ -4321,7 +4322,7 @@ wbWorkbook <- R6::R6Class(
       if (length(self$namedSheetViews)) {
         namedSheetViewsDir <- dir_create(xlDir, "namedSheetViews")
 
-        for (i in seq_along(self$namedSheetViews)) {
+        for (i in which(nzchar(self$namedSheetViews))) {
           write_file(body = self$namedSheetViews[i], fl = file.path(namedSheetViewsDir, sprintf("namedSheetView%i.xml", i)))
         }
       }

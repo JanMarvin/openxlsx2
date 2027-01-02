@@ -305,7 +305,8 @@ do_write_comment <- function(
   # 1) to Content_Types
   # 2) to worksheets_rels
   if (length(wb$worksheets[[sheet]]$relships$comments) == 0) {
-    next_id <- length(wb$comments) + 1L
+    # comments and vml drawing share the number, it must be unused in both
+    next_id <- max(length(wb$comments), length(wb$vml)) + 1L
 
     wb$Content_Types <- c(
       wb$Content_Types,
@@ -341,10 +342,8 @@ do_write_comment <- function(
         ),
         xml_children = vml_xml
       )
-      if (length(wb$vml) == 0) {
-        wb$vml <- list()
-      }
-      wb$append("vml", vml_xml)
+      wb$vml <- c(wb$vml, rep_len(list(""), next_id - length(wb$vml)))
+      wb$vml[[next_id]] <- vml_xml
 
       wb$worksheets[[sheet]]$relships$vmlDrawing <- next_id
       if (!is.null(rID)) {
@@ -414,10 +413,9 @@ do_write_comment <- function(
 
   cmmnt_id <- wb$worksheets[[sheet]]$relships$comments
 
-  if (length(wb$comments) == 0) {
-    wb$comments <- list(NA)
-  } else if (length(wb$comments) < cmmnt_id) {
-    wb$comments <- append(wb$comments, NA)
+  if (length(wb$comments) < cmmnt_id) {
+    wb$comments <- c(wb$comments, rep_len(list(""), cmmnt_id - length(wb$comments)))
+    wb$comments[[cmmnt_id]] <- NA
   }
 
   if (all(is.na(wb$comments[[cmmnt_id]]))) {

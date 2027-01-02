@@ -1143,3 +1143,69 @@ test_that("pivot tables can be added if loaded ones share a pivot cache", {
   expect_length(grep("pivotCacheRecords[0-9]+.xml$", files), 2)
 
 })
+
+test_that("charts with gaps in the numbering are loaded", {
+
+  chart <- '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea/></c:chart></c:chartSpace>'
+
+  wb <- wb_workbook()$
+    add_worksheet()$add_chart_xml(xml = chart)$
+    add_worksheet()$add_chart_xml(xml = chart)$
+    add_worksheet()$add_chart_xml(xml = chart)
+
+  # remove the first two charts
+  wb$charts$chart[1:2] <- ""
+  wb$drawings[1:2]     <- ""
+  wb$worksheets_rels[[1]]  <- character()
+  wb$worksheets_rels[[2]]  <- character()
+  wb$worksheets[[1]]$drawing <- character()
+  wb$worksheets[[2]]$drawing <- character()
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+  wb$save(tmp)
+
+  expect_equal(nzchar(wb_load(tmp)$charts$chart), c(FALSE, FALSE, TRUE))
+
+})
+
+test_that("pivot caches are loaded independent of the attribute order", {
+
+  tmp <- temp_xlsx()
+  dir <- tempfile()
+  on.exit(unlink(c(tmp, dir), recursive = TRUE), add = TRUE)
+
+  wb <- wb_workbook()$add_worksheet("A")$add_data(x = mtcars)
+  wb$add_worksheet("B")$add_pivot_table(x = wb_data(wb, sheet = "A"), sheet = "B", rows = "cyl", data = "disp")
+  wb$workbook$pivotCaches <- gsub("(cacheId=\"[0-9]+\") (r:id=\"[^\"]+\")", "\\2 \\1", wb$workbook$pivotCaches)
+  wb$save(tmp)
+
+  got <- wb_load(tmp)$workbook$pivotCaches
+  expect_match(got, "r:id=\"rId20001\" cacheId=", fixed = TRUE)
+
+})
+
+test_that("comments can be added if comments and vml drawings are numbered differently", {
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+
+  # a vml drawing without comments
+  wb <- wb_workbook()$add_worksheet("A")$add_form_control(dims = "B2")
+  wb$add_worksheet("B")$add_comment(dims = "A1", comment = "one")$add_comment(dims = "A2", comment = "two")
+  vml_id <- c(wb$worksheets[[1]]$relships$vmlDrawing, wb$worksheets[[2]]$relships$vmlDrawing)
+  expect_equal(anyDuplicated(vml_id), 0)
+
+  # comments without a vml drawing at this position
+  wb <- wb_workbook()$add_worksheet("A")$add_worksheet("B")
+  wb$comments <- list("", "")
+  wb$add_comment(sheet = "A", dims = "A1", comment = "one")
+  wb$add_comment(sheet = "A", dims = "A2", comment = "two")
+  wb$add_comment(sheet = "B", dims = "A1", comment = "three")
+  expect_silent(wb$save(tmp))
+
+  wb <- wb_load(tmp)
+  expect_equal(nrow(wb$get_comment(sheet = "A")), 2)
+  expect_equal(nrow(wb$get_comment(sheet = "B")), 1)
+
+})
