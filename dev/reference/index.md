@@ -194,6 +194,8 @@ These functions are used to modify setting of a workbook as a whole.
   : Get / Set worksheet names for a workbook
 - [`wb_remove_worksheet()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_remove_worksheet.md)
   : Remove a worksheet from a workbook
+- [`wb_remove_chartsheet()`](https://janmarvin.github.io/openxlsx2/dev/reference/wb_remove_chartsheet.md)
+  : Remove a chartsheet from a workbook
 - [`wb_get_active_sheet()`](https://janmarvin.github.io/openxlsx2/dev/reference/active_sheet-wb.md)
   [`wb_set_active_sheet()`](https://janmarvin.github.io/openxlsx2/dev/reference/active_sheet-wb.md)
   [`wb_get_selected()`](https://janmarvin.github.io/openxlsx2/dev/reference/active_sheet-wb.md)

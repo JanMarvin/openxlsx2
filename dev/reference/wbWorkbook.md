@@ -378,6 +378,8 @@ rather than `?wbWorkbook`).
 
 - [`wbWorkbook$remove_worksheet()`](#method-wbWorkbook-remove_worksheet)
 
+- [`wbWorkbook$remove_chartsheet()`](#method-wbWorkbook-remove_chartsheet)
+
 - [`wbWorkbook$add_data_validation()`](#method-wbWorkbook-add_data_validation)
 
 - [`wbWorkbook$merge_cells()`](#method-wbWorkbook-merge_cells)
@@ -2482,6 +2484,26 @@ Remove a worksheet
 - `sheet`:
 
   The worksheet to delete
+
+#### Returns
+
+The `wbWorkbook` object, invisibly
+
+------------------------------------------------------------------------
+
+### `wbWorkbook$remove_chartsheet()`
+
+Remove a chartsheet
+
+#### Usage
+
+    wbWorkbook$remove_chartsheet(sheet = current_sheet())
+
+#### Arguments
+
+- `sheet`:
+
+  The chartsheet to delete
 
 #### Returns
 
