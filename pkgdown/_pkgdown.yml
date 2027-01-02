@@ -103,6 +103,7 @@ reference:
   - wb_order
   - sheet_names-wb
   - wb_remove_worksheet
+  - wb_remove_chartsheet
   - active_sheet-wb
   - sheet_visibility-wb
   - wb_set_bookview

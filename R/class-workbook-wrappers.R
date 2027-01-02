@@ -1868,6 +1868,29 @@ wb_remove_worksheet <- function(wb, sheet = current_sheet()) {
   wb$clone()$remove_worksheet(sheet = sheet)
 }
 
+#' Remove a chartsheet from a workbook
+#'
+#' @description
+#' Removes a chartsheet added with [wb_add_chartsheet()] or loaded from a file.
+#' Selecting a worksheet is an error, use [wb_remove_worksheet()] for these.
+#'
+#' @param wb A wbWorkbook object
+#' @param sheet The name or index of the chartsheet to remove
+#' @returns The `wbWorkbook` object, invisibly.
+#' @seealso [wb_add_chartsheet()], [wb_remove_worksheet()]
+#' @export
+#' @examples
+#' wb <- wb_workbook()
+#' wb <- wb_add_worksheet(wb, "Data")
+#' wb <- wb_add_chartsheet(wb, "Chart")
+#'
+#' wb <- wb_remove_chartsheet(wb, "Chart")
+#' wb_get_sheet_names(wb)
+wb_remove_chartsheet <- function(wb, sheet = current_sheet()) {
+  assert_workbook(wb)
+  wb$clone()$remove_chartsheet(sheet = sheet)
+}
+
 
 # base font ---------------------------------------------------------------
 

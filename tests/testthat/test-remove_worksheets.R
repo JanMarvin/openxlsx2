@@ -165,3 +165,47 @@ test_that("current sheet is valid after removing the last sheet", {
   expect_equal(wb_to_df(wb, sheet = "A", col_names = FALSE)[[1]], "x")
 
 })
+
+test_that("remove_chartsheet works", {
+
+  chart <- '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea/></c:chart></c:chartSpace>'
+
+  wb <- wb_workbook()$
+    add_worksheet("A")$
+    add_chartsheet("B")$
+    add_chart_xml(xml = chart)$
+    add_worksheet("C")$
+    add_data(x = "c")$
+    add_chartsheet("D")$
+    add_chart_xml(xml = chart)
+
+  expect_error(wb$remove_chartsheet("A"), "not a chartsheet")
+  expect_error(wb$remove_chartsheet(3), "not a chartsheet")
+  expect_error(wb$remove_chartsheet("E"), "not found")
+  expect_error(wb$remove_chartsheet(c("B", "D")), "length 1")
+  expect_error(wb_workbook()$remove_chartsheet(), "not a chartsheet")
+  expect_equal(wb$sheet_names, c("A", "B", "C", "D"))
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+  wb$save(tmp)
+
+  for (x in list(wb, wb_load(tmp))) {
+    x$remove_chartsheet("B")
+    expect_equal(x$sheet_names, c("A", "C", "D"))
+    expect_equal(x$is_chartsheet, c(FALSE, FALSE, TRUE))
+
+    x$save(tmp)
+    parts <- unzip(tmp, list = TRUE)$Name
+    expect_setequal(
+      grep("sheets/sheet", parts, value = TRUE, fixed = TRUE),
+      c("xl/chartsheets/sheet3.xml", "xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml")
+    )
+    expect_equal(wb_to_df(tmp, sheet = "C", col_names = FALSE)[[1]], "c")
+
+    x$remove_chartsheet("D")
+    expect_equal(x$sheet_names, c("A", "C"))
+    expect_equal(wb_load(x$save(tmp)$path)$sheet_names, c("A", "C"))
+  }
+
+})

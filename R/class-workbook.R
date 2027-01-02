@@ -6316,6 +6316,23 @@ wbWorkbook <- R6::R6Class(
       invisible(self)
     },
 
+    #' @description Remove a chartsheet
+    #' @param sheet The chartsheet to delete
+    #' @return The `wbWorkbook` object, invisibly
+    remove_chartsheet = function(sheet = current_sheet()) {
+      if (length(sheet) != 1) {
+        stop("sheet must have length 1.")
+      }
+
+      sheet <- private$get_sheet_index(sheet)
+
+      if (!isTRUE(self$is_chartsheet[sheet])) {
+        stop("sheet is not a chartsheet. Use remove_worksheet() to remove worksheets.")
+      }
+
+      self$remove_worksheet(sheet = sheet)
+    },
+
     #' @description Adds data validation
     #' @param type type
     #' @param operator operator
