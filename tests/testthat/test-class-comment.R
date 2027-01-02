@@ -530,3 +530,18 @@ test_that("threads check reply and resolve", {
   expect_error(wb$add_thread(dims = "A1", comment = "x", resolve = NA), "`resolve` must be TRUE or FALSE")
 
 })
+
+test_that("relationship ids of threads are unique", {
+
+  wb <- wb_workbook()$
+    add_worksheet()$
+    add_data_table(x = data.frame(a = 1:2), table_name = "tbl_a")$
+    add_data_table(dims = "C1", x = data.frame(b = 1:2), table_name = "tbl_b")$
+    remove_tables(table = "tbl_a")$
+    add_person(name = "someone")
+  wb$add_thread(dims = "E1", comment = "text", person_id = wb$get_person(name = "someone")$id)
+
+  rels <- rbindlist(xml_attr(wb$worksheets_rels[[1]], "Relationship"))
+  expect_equal(anyDuplicated(rels$Id), 0)
+
+})

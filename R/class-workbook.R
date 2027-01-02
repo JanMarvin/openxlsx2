@@ -6756,7 +6756,7 @@ wbWorkbook <- R6::R6Class(
 
         self$worksheets_rels[[sheet]] <- append(
           self$worksheets_rels[[sheet]],
-          sprintf("<Relationship Id=\"rId%s\" Type=\"http://schemas.microsoft.com/office/2017/10/relationships/threadedComment\" Target=\"../threadedComments/threadedComment%s.xml\"/>", length(self$worksheets_rels[[sheet]]) + 1L, thread_id)
+          sprintf("<Relationship Id=\"%s\" Type=\"http://schemas.microsoft.com/office/2017/10/relationships/threadedComment\" Target=\"../threadedComments/threadedComment%s.xml\"/>", get_next_id(self$worksheets_rels[[sheet]]), thread_id)
         )
 
         self$threadComments[[thread_id]] <- character()
@@ -8371,7 +8371,7 @@ wbWorkbook <- R6::R6Class(
       } else {
         relship <- rbindlist(xml_attr(self$worksheets_rels[[sheet]], "Relationship"))
         relship$typ <- basename(relship$Type)
-        next_relship <- cdigit(relship$Id, as_integer = TRUE) + 1L
+        next_relship <- max(cdigit(relship$Id, as_integer = TRUE)) + 1L
         has_no_drawing <- !any(relship$typ == "drawing")
         has_no_vmlDrawing <- !any(relship$typ == "vmlDrawing")
       }
