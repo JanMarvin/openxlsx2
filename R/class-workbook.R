@@ -1724,9 +1724,9 @@ wbWorkbook <- R6::R6Class(
 
           # newid and rid can be different. ids must be unique
           if (!is.null(self$tables$tab_xml))
-            newid <- max(as.integer(rbindlist(xml_attr(self$tables$tab_xml, "table"))$id)) + seq_along(rid)
+            newid <- max(last_table_id(self), table_ids(self)) + seq_along(rid)
           else
-            newid <- 1L
+            newid <- seq_along(rid)
 
           if (any(stri_join(tbls$tab_name, suffix) %in% self$tables$tab_name)) {
             tbls$tab_name <- stri_join(tbls$tab_name, "1")
@@ -4058,15 +4058,24 @@ wbWorkbook <- R6::R6Class(
       # TODO remove length() check since we have seq_along()
       if (any(self$tables$tab_act == 1)) {
 
-        tab_ids  <- table_ids(self)
+        # select only active tabs. in future there should only be active tabs
+        tabs     <- self$tables[self$tables$tab_act == 1, ]
         tab_rels <- self$tables.xml.rels[self$tables$tab_act == 1]
+
+        # The number of the file is part of the worksheet relationship. Tables of
+        # a sheet are in the order of the relationships, but the numbers are not
+        # necessarily increasing from sheet to sheet.
+        tab_ids <- rep_len(NA_integer_, nrow(tabs))
+        for (i in unique(tabs$tab_sheet)) {
+          relship <- rbindlist(xml_attr(self$worksheets_rels[[i]], "Relationship"))
+          relship <- relship[basename(as.character(relship$Type)) == "table", , drop = FALSE]
+          on_sheet <- which(tabs$tab_sheet == i)
+          tab_ids[on_sheet] <- cdigit(basename(as.character(relship$Target)), as_integer = TRUE)[seq_along(on_sheet)]
+        }
 
         for (i in seq_along(tab_ids)) {
 
-          # select only active tabs. in future there should only be active tabs
-          tabs <- self$tables[self$tables$tab_act == 1, ]
-
-          if (NROW(tabs)) {
+          if (!is.na(tab_ids[i])) {
             write_file(
               body = pxml(tabs$tab_xml[i]),
               fl = file.path(xlTablesDir, sprintf("table%s.xml", tab_ids[i]))
@@ -4726,7 +4735,7 @@ wbWorkbook <- R6::R6Class(
       numfmts           = NULL
     ) {
 
-      id <- as.character(last_table_id(self) + 1) # otherwise will start at 0 for table 1 length indicates the last known
+      id <- as.character(max(last_table_id(self), table_ids(self)) + 1) # otherwise will start at 0 for table 1 length indicates the last known
       sheet <- private$get_sheet_index(sheet)
       # get the next highest rid
       rid <- 1
