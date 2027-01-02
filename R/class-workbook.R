@@ -2560,7 +2560,7 @@ wbWorkbook <- R6::R6Class(
         </slicerCacheDefinition>',
         uni_name,
         replace_legal_chars(slicer),
-        sheet,
+        private$get_sheet_id("sheetId", sheet),
         replace_legal_chars(pivot_table),
         tab_xml,
         hide_items_with_no_data
@@ -2952,7 +2952,7 @@ wbWorkbook <- R6::R6Class(
         uni_name,
         st_guid(),
         replace_legal_chars(timeline),
-        sheet,
+        private$get_sheet_id("sheetId", sheet),
         replace_legal_chars(pivot_table),
         cid,
         selection_xml,

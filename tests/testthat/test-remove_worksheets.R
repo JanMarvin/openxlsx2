@@ -209,3 +209,24 @@ test_that("remove_chartsheet works", {
   }
 
 })
+
+test_that("slicers and timelines use the sheet id", {
+
+  df <- data.frame(x = c("a", "b"), y = 1:2, d = as.Date("2024-01-01") + 0:1)
+  wb <- wb_workbook()$
+    add_worksheet("A")$
+    add_worksheet("B")$
+    add_worksheet("C")$
+    add_data(x = df)$
+    remove_worksheet("A")
+
+  # the position of the sheet is 2, the sheet id is 3
+  x <- wb_data(wb, sheet = "C")
+  wb$add_pivot_table(x = x, sheet = "C", dims = "F3", rows = "x", data = "y", slicer = "x", timeline = "d", pivot_table = "pt")
+  wb$add_slicer(x = x, sheet = "C", dims = "J1:L8", slicer = "x", pivot_table = "pt")
+  wb$add_timeline(x = x, sheet = "C", dims = "N1:P8", timeline = "d", pivot_table = "pt")
+
+  expect_match(wb$slicerCaches, "<pivotTable tabId=\"3\" name=\"pt\"/>", fixed = TRUE)
+  expect_match(wb$timelineCaches, "<pivotTable tabId=\"3\" name=\"pt\"/>", fixed = TRUE)
+
+})
