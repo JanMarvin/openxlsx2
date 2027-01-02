@@ -208,3 +208,43 @@ test_that("Save and load Table Deletion", {
   expect_equal(unname(attr(wb$worksheets[[2]]$tableParts, "tableName")), "mtcars2")
 
 })
+
+test_that("only the selected table is removed", {
+
+  wb <- wb_workbook()$add_worksheet()
+  for (i in 1:12) {
+    wb$add_data_table(
+      dims = paste0(int2col(i * 2), 1),
+      x = data.frame(a = 1:2),
+      table_name = paste0("tbl_", i)
+    )
+  }
+  wb$remove_tables(table = "tbl_1")
+
+  parts <- rbindlist(xml_attr(wb$worksheets[[1]]$tableParts, "tablePart"))$`r:id`
+  rels  <- rbindlist(xml_attr(wb$worksheets_rels[[1]], "Relationship"))$Id
+  expect_length(parts, 11)
+  expect_equal(parts, rels)
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+  wb$save(tmp)
+  expect_equal(wb_load(tmp)$tables$tab_name, paste0("tbl_", 2:12))
+
+})
+
+test_that("slicers of removed tables are removed", {
+
+  wb <- wb_load(testfile_path("table_slicer.xlsx"))
+  expect_true(nzchar(wb$slicers))
+  wb$add_data_table(dims = "AA1", x = data.frame(a = 1:2), table_name = "other")
+
+  wb$remove_tables(table = "other")
+  expect_true(nzchar(wb$slicers))
+
+  wb$remove_tables(table = wb$get_tables()$tab_name)
+  expect_false(nzchar(wb$slicers))
+  expect_false(nzchar(wb$slicerCaches))
+  expect_false(any(grepl("sle:slicer ", wb$drawings, fixed = TRUE)))
+
+})

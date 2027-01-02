@@ -791,3 +791,15 @@ test_that("dxf styles of cloned tables are added to the new workbook", {
   got <- xml_node(to$tables$tab_xml, "table", "tableColumns")
   expect_equal(got, exp)
 })
+
+test_that("names of cloned tables are unique", {
+
+  wb <- wb_workbook()$
+    add_worksheet("A")$
+    add_data_table(x = data.frame(a = 1:2), table_name = "tbl")
+  for (i in 1:4) suppressWarnings(wb$clone_worksheet(old = "A", new = paste0("A", i)))
+
+  expect_equal(anyDuplicated(tolower(wb$tables$tab_name)), 0)
+  expect_equal(rbindlist(xml_attr(wb$tables$tab_xml, "table"))$displayName, wb$tables$tab_name)
+
+})

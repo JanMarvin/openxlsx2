@@ -47,3 +47,21 @@ test_that("add_form_control works", {
   expect_equal(15L, length(wb$ctrlProps))
 
 })
+
+test_that("form controls can be added to a sheet with other relationships", {
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+
+  wb <- wb_workbook()$
+    add_worksheet()$
+    add_data_table(x = data.frame(a = 1:2))$
+    add_form_control(dims = "D2")$
+    add_form_control(dims = "D4")
+
+  rels <- rbindlist(xml_attr(wb$worksheets_rels[[1]], "Relationship"))
+  expect_equal(anyDuplicated(rels$Id), 0)
+  expect_equal(sum(basename(rels$Type) == "vmlDrawing"), 1)
+  expect_silent(wb$save(tmp))
+
+})

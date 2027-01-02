@@ -530,3 +530,108 @@ test_that("threads check reply and resolve", {
   expect_error(wb$add_thread(dims = "A1", comment = "x", resolve = NA), "`resolve` must be TRUE or FALSE")
 
 })
+
+test_that("relationship ids of threads are unique", {
+
+  wb <- wb_workbook()$
+    add_worksheet()$
+    add_data_table(x = data.frame(a = 1:2), table_name = "tbl_a")$
+    add_data_table(dims = "C1", x = data.frame(b = 1:2), table_name = "tbl_b")$
+    remove_tables(table = "tbl_a")$
+    add_person(name = "someone")
+  wb$add_thread(dims = "E1", comment = "text", person_id = wb$get_person(name = "someone")$id)
+
+  rels <- rbindlist(xml_attr(wb$worksheets_rels[[1]], "Relationship"))
+  expect_equal(anyDuplicated(rels$Id), 0)
+
+})
+
+test_that("comments and form controls can share a sheet", {
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+  img <- system.file("extdata", "einstein.jpg", package = "openxlsx2")
+
+  # the vml drawing of sheet B has no relationship
+  wb <- wb_workbook()$
+    add_worksheet("A")$
+    add_comment(dims = "A1", comment = wb_comment("A"), file = img)$
+    add_worksheet("B")$
+    add_form_control(dims = "E2")
+  suppressWarnings(wb$clone_worksheet(old = "B", new = "C"))
+  expect_length(wb$vml_rels, 3)
+
+  wb$add_comment(sheet = "B", dims = "A1", comment = wb_comment("B"), file = img)
+  wb$add_comment(sheet = "B", dims = "A2", comment = wb_comment("B"), file = img)
+  expect_match(wb$vml_rels[[2]][2], "rId2", fixed = TRUE)
+  expect_silent(wb$save(tmp))
+
+  # one of the images is removed with its comment
+  wb$remove_comment(sheet = "B", dims = "A1")
+  expect_length(wb$vml_rels[[2]], 1)
+  expect_length(wb$media, 2)
+
+  # the form control remains
+  expect_true(any(grepl("Extension=\"vml\"", wb$Content_Types, fixed = TRUE)))
+  wb$remove_comment(sheet = "B", dims = "A2")
+  expect_match(wb$vml[[2]], "_x0000_t201", fixed = TRUE)
+  expect_length(wb$media, 1)
+  expect_silent(wb$save(tmp))
+
+  wb$add_comment(sheet = "B", dims = "A3", comment = "again")
+  expect_silent(wb$save(tmp))
+  expect_equal(wb_load(tmp)$get_comment(sheet = "B")$ref, "A3")
+
+})
+
+test_that("an image is removed with the only comment", {
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+
+  img <- system.file("extdata", "einstein.jpg", package = "openxlsx2")
+  wb <- wb_workbook()$
+    add_worksheet()$
+    add_comment(dims = "A1", comment = wb_comment("text"), file = img)$
+    remove_comment(dims = "A1")
+
+  expect_length(wb$media, 0)
+  expect_silent(wb$save(tmp))
+
+  # the image is used in a chart
+  chart <- '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea/></c:chart></c:chartSpace>'
+  wb <- wb_workbook()$
+    add_worksheet()$
+    add_comment(dims = "A1", comment = wb_comment("text"), file = img)$
+    add_chart_xml(dims = "F2", xml = chart)
+  wb$charts$rels[1] <- sprintf(
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/%s"/></Relationships>',
+    names(wb$media)
+  )
+  wb$remove_comment(dims = "A1")
+  expect_length(wb$media, 1)
+  expect_silent(wb$save(tmp))
+
+  expect_warning(wb$remove_comment(dims = "A1"), "no comment to remove")
+
+})
+
+test_that("comments can be added after removing all comments of a sheet", {
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+
+  wb <- wb_workbook()$
+    add_worksheet("A")$
+    add_comment(dims = "A1", comment = "A")$
+    add_worksheet("B")$
+    add_comment(dims = "A1", comment = "B")$
+    remove_comment(sheet = "A", dims = "A1")$
+    add_comment(sheet = "A", dims = "A2", comment = "again")
+
+  expect_silent(wb$save(tmp))
+  wb <- wb_load(tmp)
+  expect_equal(wb$get_comment(sheet = "A")$ref, "A2")
+  expect_equal(wb$get_comment(sheet = "B")$ref, "A1")
+
+})

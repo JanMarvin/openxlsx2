@@ -1426,7 +1426,10 @@ wbWorkbook <- R6::R6Class(
       # sheet and are updated to the copies.
       if (length(vml_id)) {
         self$append("vml",      from$vml[[vml_id]])
-        self$append("vml_rels", from$vml_rels[[vml_id]])
+        # not every vml drawing has relationships, but the position must match
+        vml_rel <- if (length(from$vml_rels) >= vml_id) from$vml_rels[[vml_id]]
+        self$vml_rels <- c(self$vml_rels, rep_len(list(""), max(0L, length(self$vml) - length(self$vml_rels))))
+        self$vml_rels[[length(self$vml)]] <- vml_rel %||% ""
         self$worksheets[[newSheetIndex]]$relships$vmlDrawing <- length(self$vml)
         self$worksheets_rels[[newSheetIndex]] <- stri_replace_all_fixed(
           self$worksheets_rels[[newSheetIndex]],
@@ -1728,7 +1731,8 @@ wbWorkbook <- R6::R6Class(
           else
             newid <- seq_along(rid)
 
-          if (any(stri_join(tbls$tab_name, suffix) %in% self$tables$tab_name)) {
+          # table names are not case sensitive
+          while (any(tolower(stri_join(tbls$tab_name, suffix)) %in% tolower(self$tables$tab_name))) {
             tbls$tab_name <- stri_join(tbls$tab_name, "1")
           }
 
@@ -4402,7 +4406,7 @@ wbWorkbook <- R6::R6Class(
       if (nComments > 0) {
         # FIXME why is this needed at all? We should not be required to modify Content_Types here ...
         # TODO This default extension is most likely wrong here and should be set when searching for and writing the vml entrys
-        need_comments_xml <- which(self$comments != "")
+        need_comments_xml <- which(vapply(self$comments, function(x) length(x) > 0 && all(nchar(x)), NA))
         ct <- c(
           ct,
           '<Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/>',
@@ -6756,7 +6760,7 @@ wbWorkbook <- R6::R6Class(
 
         self$worksheets_rels[[sheet]] <- append(
           self$worksheets_rels[[sheet]],
-          sprintf("<Relationship Id=\"rId%s\" Type=\"http://schemas.microsoft.com/office/2017/10/relationships/threadedComment\" Target=\"../threadedComments/threadedComment%s.xml\"/>", length(self$worksheets_rels[[sheet]]) + 1L, thread_id)
+          sprintf("<Relationship Id=\"%s\" Type=\"http://schemas.microsoft.com/office/2017/10/relationships/threadedComment\" Target=\"../threadedComments/threadedComment%s.xml\"/>", get_next_id(self$worksheets_rels[[sheet]]), thread_id)
         )
 
         self$threadComments[[thread_id]] <- character()
@@ -8371,19 +8375,19 @@ wbWorkbook <- R6::R6Class(
       } else {
         relship <- rbindlist(xml_attr(self$worksheets_rels[[sheet]], "Relationship"))
         relship$typ <- basename(relship$Type)
-        next_relship <- cdigit(relship$Id, as_integer = TRUE) + 1L
+        next_relship <- max(cdigit(relship$Id, as_integer = TRUE)) + 1L
         has_no_drawing <- !any(relship$typ == "drawing")
         has_no_vmlDrawing <- !any(relship$typ == "vmlDrawing")
       }
 
-      if (has_no_vmlDrawing) {
-        if (!any(grepl("vmlDrawing", self$Content_Types))) {
-          self$append(
-            "Content_Types",
-            "<Default Extension=\"vml\" ContentType=\"application/vnd.openxmlformats-officedocument.vmlDrawing\"/>"
-          )
-        }
+      if (!any(grepl("vmlDrawing", self$Content_Types))) {
+        self$append(
+          "Content_Types",
+          "<Default Extension=\"vml\" ContentType=\"application/vnd.openxmlformats-officedocument.vmlDrawing\"/>"
+        )
+      }
 
+      if (has_no_vmlDrawing) {
         self$worksheets_rels[[sheet]] <- c(
           self$worksheets_rels[[sheet]],
           sprintf("<Relationship Id=\"rId%s\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing\" Target=\"../drawings/vmlDrawing%s.vml\"/>", next_relship, length(self$vml))
@@ -9507,6 +9511,9 @@ wbWorkbook <- R6::R6Class(
         inds <- self$tables$tab_sheet %in% sheet & self$tables$tab_name %in% tbl
         table_name_original <- self$tables$tab_name[inds]
         refs <- self$tables$tab_ref[inds]
+        private$remove_connected_slicers(
+          table_ids = rbindlist(xml_attr(self$tables$tab_xml[inds], "table"))$id
+        )
 
         self$tables$tab_name[inds] <- paste0(table_name_original, "_openxlsx_deleted")
         self$tables$tab_ref[inds] <- ""
@@ -9519,9 +9526,9 @@ wbWorkbook <- R6::R6Class(
         to_remove <- which(worksheet_table_names == table_name_original)
 
         # (1) remove the rId from worksheet_rels
-        rm_tab_rId <- rbindlist(xml_attr(self$worksheets[[sheet]]$tableParts[to_remove], "tablePart"))["r:id"]
+        rm_tab_rId <- rbindlist(xml_attr(self$worksheets[[sheet]]$tableParts[to_remove], "tablePart"))$`r:id`
         ws_rels <- self$worksheets_rels[[sheet]]
-        is_rm_table <- grepl(rm_tab_rId, ws_rels)
+        is_rm_table <- rbindlist(xml_attr(ws_rels, "Relationship"))$Id %in% rm_tab_rId
         self$worksheets_rels[[sheet]] <- ws_rels[!is_rm_table]
 
         # (2) remove the rId from tableParts
@@ -11939,25 +11946,9 @@ wbWorkbook <- R6::R6Class(
       private$append_workbook_field("definedNames", xml)
     },
 
-    # Remove everything that is only used by a single sheet. Parts that are
-    # stored by position are blanked, otherwise the index of the remaining parts
-    # would shift. Blank parts are not written.
-    remove_sheet_parts = function(sheet) {
-
-      # file names as used in the relationships and part names in Content_Types
-      files <- character()
-      parts <- character()
-
-      ## slicers and timelines: first on this sheet, followed by those on other
-      ## sheets that are connected to a pivot table or table on this sheet
-      if (length(self$worksheets[[sheet]]$relships$slicer))   self$remove_slicer(sheet)
-      if (length(self$worksheets[[sheet]]$relships$timeline)) self$remove_timeline(sheet)
-
-      sheet_id   <- private$get_sheet_id("sheetId")[private$get_sheet_id("rId") == sheet]
-      sheet_tabs <- self$tables$tab_xml[self$tables$tab_sheet == sheet & self$tables$tab_act == 1]
-      table_ids  <- vapply(xml_attr(sheet_tabs, "table"), function(x) x[["id"]], "")
-      sheet_pts  <- self$pivotTables[self$worksheets[[sheet]]$relships$pivotTable]
-      pivots     <- vapply(xml_attr(sheet_pts, "pivotTableDefinition"), function(x) x[["name"]], "")
+    # Remove slicers and timelines that are connected only to the tables or to
+    # the pivot tables of a sheet
+    remove_connected_slicers = function(table_ids, pivots = character(), sheet_id = "", skip = integer()) {
 
       for (type in c("slicer", "timeline")) {
         caches <- paste0(type, "Caches")
@@ -11988,7 +11979,7 @@ wbWorkbook <- R6::R6Class(
 
         for (i in seq_along(self$worksheets)) {
           part_id <- self$worksheets[[i]]$relships[[type]]
-          if (i == sheet || length(part_id) == 0 || length(dead_caches) == 0) next
+          if (i %in% skip || length(part_id) == 0 || length(dead_caches) == 0) next
 
           nodes <- xml_node(self[[paste0(type, "s")]][[part_id]], paste0(type, "s"), type)
           attrs <- rbindlist(xml_attr(nodes, type))
@@ -12033,6 +12024,31 @@ wbWorkbook <- R6::R6Class(
           }
         }
       }
+
+      invisible(self)
+    },
+
+    # Remove everything that is only used by a single sheet. Parts that are
+    # stored by position are blanked, otherwise the index of the remaining parts
+    # would shift. Blank parts are not written.
+    remove_sheet_parts = function(sheet) {
+
+      # file names as used in the relationships and part names in Content_Types
+      files <- character()
+      parts <- character()
+
+      ## slicers and timelines: first on this sheet, followed by those on other
+      ## sheets that are connected to a pivot table or table on this sheet
+      if (length(self$worksheets[[sheet]]$relships$slicer))   self$remove_slicer(sheet)
+      if (length(self$worksheets[[sheet]]$relships$timeline)) self$remove_timeline(sheet)
+
+      sheet_id   <- private$get_sheet_id("sheetId")[private$get_sheet_id("rId") == sheet]
+      sheet_tabs <- self$tables$tab_xml[self$tables$tab_sheet == sheet & self$tables$tab_act == 1]
+      table_ids  <- vapply(xml_attr(sheet_tabs, "table"), function(x) x[["id"]], "")
+      sheet_pts  <- self$pivotTables[self$worksheets[[sheet]]$relships$pivotTable]
+      pivots     <- vapply(xml_attr(sheet_pts, "pivotTableDefinition"), function(x) x[["name"]], "")
+
+      private$remove_connected_slicers(table_ids, pivots, sheet_id, skip = sheet)
 
       ## parts with a relationship to the sheet, unless another sheet uses them
       rels <- rbindlist(xml_attr(self$worksheets_rels[[sheet]], "Relationship"))
