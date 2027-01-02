@@ -152,3 +152,16 @@ test_that("bookViews activeTab attribute is updated", {
   expect_equal(got, exp)
 
 })
+
+test_that("current sheet is valid after removing the last sheet", {
+
+  wb <- wb_workbook()$
+    add_worksheet("A")$
+    add_worksheet("B")$
+    remove_worksheet()$
+    add_data(x = "x")
+
+  expect_equal(wb$sheet_names, "A")
+  expect_equal(wb_to_df(wb, sheet = "A", col_names = FALSE)[[1]], "x")
+
+})

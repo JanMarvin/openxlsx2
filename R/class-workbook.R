@@ -6310,6 +6310,9 @@ wbWorkbook <- R6::R6Class(
       wxr <- read_workbook.xml.rels(self$workbook.xml.rels)
       self$workbook.xml.rels <- write_workbook.xml.rels(wxr, rm_sheet = sheet)
 
+      # the removed sheet might have been the last one
+      private$current_sheet <- min(sheet, length(self$sheet_names))
+
       invisible(self)
     },
 
