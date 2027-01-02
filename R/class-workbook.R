@@ -9507,6 +9507,9 @@ wbWorkbook <- R6::R6Class(
         inds <- self$tables$tab_sheet %in% sheet & self$tables$tab_name %in% tbl
         table_name_original <- self$tables$tab_name[inds]
         refs <- self$tables$tab_ref[inds]
+        private$remove_connected_slicers(
+          table_ids = rbindlist(xml_attr(self$tables$tab_xml[inds], "table"))$id
+        )
 
         self$tables$tab_name[inds] <- paste0(table_name_original, "_openxlsx_deleted")
         self$tables$tab_ref[inds] <- ""
@@ -9519,9 +9522,9 @@ wbWorkbook <- R6::R6Class(
         to_remove <- which(worksheet_table_names == table_name_original)
 
         # (1) remove the rId from worksheet_rels
-        rm_tab_rId <- rbindlist(xml_attr(self$worksheets[[sheet]]$tableParts[to_remove], "tablePart"))["r:id"]
+        rm_tab_rId <- rbindlist(xml_attr(self$worksheets[[sheet]]$tableParts[to_remove], "tablePart"))$`r:id`
         ws_rels <- self$worksheets_rels[[sheet]]
-        is_rm_table <- grepl(rm_tab_rId, ws_rels)
+        is_rm_table <- rbindlist(xml_attr(ws_rels, "Relationship"))$Id %in% rm_tab_rId
         self$worksheets_rels[[sheet]] <- ws_rels[!is_rm_table]
 
         # (2) remove the rId from tableParts
@@ -11939,25 +11942,9 @@ wbWorkbook <- R6::R6Class(
       private$append_workbook_field("definedNames", xml)
     },
 
-    # Remove everything that is only used by a single sheet. Parts that are
-    # stored by position are blanked, otherwise the index of the remaining parts
-    # would shift. Blank parts are not written.
-    remove_sheet_parts = function(sheet) {
-
-      # file names as used in the relationships and part names in Content_Types
-      files <- character()
-      parts <- character()
-
-      ## slicers and timelines: first on this sheet, followed by those on other
-      ## sheets that are connected to a pivot table or table on this sheet
-      if (length(self$worksheets[[sheet]]$relships$slicer))   self$remove_slicer(sheet)
-      if (length(self$worksheets[[sheet]]$relships$timeline)) self$remove_timeline(sheet)
-
-      sheet_id   <- private$get_sheet_id("sheetId")[private$get_sheet_id("rId") == sheet]
-      sheet_tabs <- self$tables$tab_xml[self$tables$tab_sheet == sheet & self$tables$tab_act == 1]
-      table_ids  <- vapply(xml_attr(sheet_tabs, "table"), function(x) x[["id"]], "")
-      sheet_pts  <- self$pivotTables[self$worksheets[[sheet]]$relships$pivotTable]
-      pivots     <- vapply(xml_attr(sheet_pts, "pivotTableDefinition"), function(x) x[["name"]], "")
+    # Remove slicers and timelines that are connected only to the tables or to
+    # the pivot tables of a sheet
+    remove_connected_slicers = function(table_ids, pivots = character(), sheet_id = "", skip = integer()) {
 
       for (type in c("slicer", "timeline")) {
         caches <- paste0(type, "Caches")
@@ -11988,7 +11975,7 @@ wbWorkbook <- R6::R6Class(
 
         for (i in seq_along(self$worksheets)) {
           part_id <- self$worksheets[[i]]$relships[[type]]
-          if (i == sheet || length(part_id) == 0 || length(dead_caches) == 0) next
+          if (i %in% skip || length(part_id) == 0 || length(dead_caches) == 0) next
 
           nodes <- xml_node(self[[paste0(type, "s")]][[part_id]], paste0(type, "s"), type)
           attrs <- rbindlist(xml_attr(nodes, type))
@@ -12033,6 +12020,31 @@ wbWorkbook <- R6::R6Class(
           }
         }
       }
+
+      invisible(self)
+    },
+
+    # Remove everything that is only used by a single sheet. Parts that are
+    # stored by position are blanked, otherwise the index of the remaining parts
+    # would shift. Blank parts are not written.
+    remove_sheet_parts = function(sheet) {
+
+      # file names as used in the relationships and part names in Content_Types
+      files <- character()
+      parts <- character()
+
+      ## slicers and timelines: first on this sheet, followed by those on other
+      ## sheets that are connected to a pivot table or table on this sheet
+      if (length(self$worksheets[[sheet]]$relships$slicer))   self$remove_slicer(sheet)
+      if (length(self$worksheets[[sheet]]$relships$timeline)) self$remove_timeline(sheet)
+
+      sheet_id   <- private$get_sheet_id("sheetId")[private$get_sheet_id("rId") == sheet]
+      sheet_tabs <- self$tables$tab_xml[self$tables$tab_sheet == sheet & self$tables$tab_act == 1]
+      table_ids  <- vapply(xml_attr(sheet_tabs, "table"), function(x) x[["id"]], "")
+      sheet_pts  <- self$pivotTables[self$worksheets[[sheet]]$relships$pivotTable]
+      pivots     <- vapply(xml_attr(sheet_pts, "pivotTableDefinition"), function(x) x[["name"]], "")
+
+      private$remove_connected_slicers(table_ids, pivots, sheet_id, skip = sheet)
 
       ## parts with a relationship to the sheet, unless another sheet uses them
       rels <- rbindlist(xml_attr(self$worksheets_rels[[sheet]], "Relationship"))
