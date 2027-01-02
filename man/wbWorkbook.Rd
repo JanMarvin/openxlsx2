@@ -224,6 +224,7 @@ worksheet names.}
     \item \href{#method-wbWorkbook-group_rows}{\code{wbWorkbook$group_rows()}}
     \item \href{#method-wbWorkbook-ungroup_rows}{\code{wbWorkbook$ungroup_rows()}}
     \item \href{#method-wbWorkbook-remove_worksheet}{\code{wbWorkbook$remove_worksheet()}}
+    \item \href{#method-wbWorkbook-remove_chartsheet}{\code{wbWorkbook$remove_chartsheet()}}
     \item \href{#method-wbWorkbook-add_data_validation}{\code{wbWorkbook$add_data_validation()}}
     \item \href{#method-wbWorkbook-merge_cells}{\code{wbWorkbook$merge_cells()}}
     \item \href{#method-wbWorkbook-unmerge_cells}{\code{wbWorkbook$unmerge_cells()}}
@@ -1719,6 +1720,28 @@ are repeated across length of \code{cols}}
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{sheet}}{The worksheet to delete}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The \code{wbWorkbook} object, invisibly
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-wbWorkbook-remove_chartsheet"></a>}}
+\if{latex}{\out{\hypertarget{method-wbWorkbook-remove_chartsheet}{}}}
+\subsection{\code{wbWorkbook$remove_chartsheet()}}{
+  Remove a chartsheet
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{wbWorkbook$remove_chartsheet(sheet = current_sheet())}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{sheet}}{The chartsheet to delete}
     }
     \if{html}{\out{</div>}}
   }

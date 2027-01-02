@@ -764,44 +764,52 @@ wb_load <- function(
 
     # pivotTable cacheId links to workbook.xml which links to workbook.xml.rels via rId
     # we don't modify the cacheId, only the rId
-    nPivotTables <- length(pivotDefXML)
-    rIds <- 20000L + seq_len(nPivotTables)
+    #
+    # The position in the workbook is the number of the file. The numbering can
+    # have gaps.
+    pivotTable_id   <- filename_id(pivotTableXML)
+    pivotDef_id     <- filename_id(pivotDefXML)
+    pivotRecords_id <- filename_id(pivotCacheRecords)
+    rIds <- 20000L + pivotDef_id
 
-    wb$pivotDefinitionsRels <- character(nPivotTables)
+    wb$pivotDefinitionsRels <- character(max(pivotDef_id, 0L))
 
     pivot_content_type <- NULL
 
     if (length(pivotTableXML)) {
-      wb$pivotTables <- unapply(pivotTableXML, read_xml, pointer = FALSE)
+      wb$pivotTables <- character(max(pivotTable_id))
+      wb$pivotTables[pivotTable_id] <- unapply(pivotTableXML, read_xml, pointer = FALSE)
       pivot_content_type <- c(
         pivot_content_type,
-        sprintf('<Override PartName="/xl/pivotTables/pivotTable%s.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"/>', seq_along(pivotTableXML))
+        sprintf('<Override PartName="/xl/pivotTables/pivotTable%s.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"/>', pivotTable_id)
       )
     }
 
     if (length(pivotTableRelsXML)) {
-      wb$pivotTables.xml.rels <- unapply(pivotTableRelsXML, read_xml, pointer = FALSE)
+      wb$pivotTables.xml.rels <- character(length(wb$pivotTables))
+      wb$pivotTables.xml.rels[filename_id(pivotTableRelsXML)] <- unapply(pivotTableRelsXML, read_xml, pointer = FALSE)
     }
 
     if (length(pivotDefXML)) {
-      wb$pivotDefinitions <- unapply(pivotDefXML, read_xml, pointer = FALSE)
+      wb$pivotDefinitions <- character(max(pivotDef_id))
+      wb$pivotDefinitions[pivotDef_id] <- unapply(pivotDefXML, read_xml, pointer = FALSE)
       pivot_content_type <- c(
         pivot_content_type,
-        sprintf('<Override PartName="/xl/pivotCache/pivotCacheDefinition%s.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml"/>', seq_along(pivotDefXML))
+        sprintf('<Override PartName="/xl/pivotCache/pivotCacheDefinition%s.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml"/>', pivotDef_id)
       )
     }
 
     if (length(pivotDefRelsXML)) {
       # a pivot cache without records has no relationship
-      sel <- match(basename2(pivotDefRelsXML), paste0(basename2(pivotDefXML), ".rels"))
-      wb$pivotDefinitionsRels[sel] <- unapply(pivotDefRelsXML, read_xml, pointer = FALSE)
+      wb$pivotDefinitionsRels[filename_id(pivotDefRelsXML)] <- unapply(pivotDefRelsXML, read_xml, pointer = FALSE)
     }
 
     if (length(pivotCacheRecords)) {
-      wb$pivotRecords <- unapply(pivotCacheRecords, read_xml, pointer = FALSE)
+      wb$pivotRecords <- character(max(pivotRecords_id))
+      wb$pivotRecords[pivotRecords_id] <- unapply(pivotCacheRecords, read_xml, pointer = FALSE)
       pivot_content_type <- c(
         pivot_content_type,
-        sprintf('<Override PartName="/xl/pivotCache/pivotCacheRecords%s.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml"/>', seq_along(pivotCacheRecords))
+        sprintf('<Override PartName="/xl/pivotCache/pivotCacheRecords%s.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml"/>', pivotRecords_id)
       )
     }
 
@@ -810,20 +818,23 @@ wb_load <- function(
 
     ## workbook rels
     wxr <- c(wxr,
-      sprintf('<Relationship Id="rId%s" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition" Target="pivotCache/pivotCacheDefinition%s.xml"/>', rIds, seq_along(pivotDefXML))
+      sprintf('<Relationship Id="rId%s" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition" Target="pivotCache/pivotCacheDefinition%s.xml"/>', rIds, pivotDef_id)
     )
 
     caches <- xml_node(workbook_xml, "workbook", "pivotCaches", "pivotCache")
 
-    if (length(workbookBIN) && length(caches)) {
+    if (length(caches)) {
       cache_rels <- rbindlist(xml_attr(workbookXMLRels, "Relationships", "Relationship"))
-      cache_ids <- gsub('^.*r:id="|"[^"]*$', "", caches)
-      cache_no <- cdigit(basename2(cache_rels$Target[match(cache_ids, cache_rels$Id)]), as_integer = TRUE)
-      caches <- caches[order(cache_no)]
-    }
+      cache_ids  <- vapply(xml_attr(caches, "pivotCache"), function(x) x[["r:id"]], "")
+      cache_no   <- cdigit(basename2(cache_rels$Target[match(cache_ids, cache_rels$Id)]), as_integer = TRUE)
+      if (length(workbookBIN)) {
+        caches   <- caches[order(cache_no)]
+        cache_no <- sort(cache_no)
+      }
 
-    for (i in seq_along(caches)) {
-      caches[i] <- gsub('"rId[0-9]+"', sprintf('"rId%s"', rIds[i]), caches[i])
+      for (i in seq_along(caches)) {
+        caches[i] <- gsub('"rId[0-9]+"', sprintf('"rId%s"', 20000L + cache_no[i]), caches[i])
+      }
     }
 
     wb$workbook$pivotCaches <- paste0("<pivotCaches>", paste(caches, collapse = ""), "</pivotCaches>")
@@ -870,9 +881,21 @@ wb_load <- function(
 
     # There are some newer charts (presumably all x14), that are written as
     # chartEX and ofc they are counted starting at 1. So the total number of
-    # charts is chartsXML + chartsExXML.
+    # charts is chartsXML + chartsExXML. If the numbering of the files has gaps,
+    # the highest number is required.
 
-    chart_num <- length(chartsXML) + length(chartExsXML)
+    chartsXML_id        <- filename_id(chartsXML)
+    chartExsXML_id      <- filename_id(chartExsXML)
+    chartsXML_colors_id <- filename_id(chartsXML_colors)
+    chartsXML_styles_id <- filename_id(chartsXML_styles)
+    chartsRels_id       <- filename_id(chartsRels)
+    chartExsRels_id     <- filename_id(chartExsRels)
+
+    chart_num <- max(
+      length(chartsXML) + length(chartExsXML),
+      chartsXML_id, chartExsXML_id, chartsXML_colors_id,
+      chartsXML_styles_id, chartsRels_id, chartExsRels_id
+    )
     empty_chr <- vector("character", chart_num)
     charts <- data.frame(
       chart   = empty_chr,
@@ -883,13 +906,6 @@ wb_load <- function(
       relsEx  = empty_chr,
       stringsAsFactors = FALSE
     )
-
-    chartsXML_id        <- filename_id(chartsXML)
-    chartExsXML_id      <- filename_id(chartExsXML)
-    chartsXML_colors_id <- filename_id(chartsXML_colors)
-    chartsXML_styles_id <- filename_id(chartsXML_styles)
-    chartsRels_id       <- filename_id(chartsRels)
-    chartExsRels_id     <- filename_id(chartExsRels)
 
     charts$chart[chartsXML_id]         <- names(chartsXML_id)
     charts$chartEx[chartExsXML_id]     <- names(chartExsXML_id)
@@ -1317,14 +1333,14 @@ wb_load <- function(
       # maybe these need to be sorted?
       # slicerXML <- slicerXML[order(nchar(slicerXML), slicerXML)] ???
 
-      wb$slicers <- vapply(slicerXML, read_xml, pointer = FALSE,
-                           FUN.VALUE = NA_character_, USE.NAMES = FALSE)
+      seq_slicer <- filename_id(slicerXML)
+      wb$slicers <- character(max(seq_slicer))
+      wb$slicers[seq_slicer] <- vapply(slicerXML, read_xml, pointer = FALSE,
+                                       FUN.VALUE = NA_character_, USE.NAMES = FALSE)
 
-
-      seq_slicer <- seq_along(wb$slicers)
       ## worksheet_rels Id for slicer will be rId0
-      # this will add slicers to Content_Types. Ergo if worksheets with
-      # slicers are removed, the slicer needs to remain in the worksheet
+      # this will add slicers to Content_Types. If a worksheet with slicers is
+      # removed, they are removed from Content_Types as well
       cts <- c(cts,
         sprintf('<Override PartName="/xl/slicers/slicer%s.xml" ContentType="application/vnd.ms-excel.slicer+xml"/>', seq_slicer)
       )
@@ -1332,21 +1348,22 @@ wb_load <- function(
 
     ## ---- slicerCaches
     if (length(slicerCachesXML)) {
-      wb$slicerCaches <- vapply(slicerCachesXML, read_xml, pointer = FALSE,
-                                FUN.VALUE = NA_character_, USE.NAMES = FALSE)
+      seq_slicer_cache <- filename_id(slicerCachesXML)
+      wb$slicerCaches <- character(max(seq_slicer_cache))
+      wb$slicerCaches[seq_slicer_cache] <- vapply(slicerCachesXML, read_xml, pointer = FALSE,
+                                                  FUN.VALUE = NA_character_, USE.NAMES = FALSE)
 
-      seq_slicer_cache <- seq_along(wb$slicerCaches)
       cts <- c(cts, sprintf('<Override PartName="/xl/slicerCaches/slicerCache%s.xml" ContentType="application/vnd.ms-excel.slicerCache+xml"/>', seq_slicer_cache))
       wxr <- c(wxr, sprintf('<Relationship Id="rId%s" Type="http://schemas.microsoft.com/office/2007/relationships/slicerCache" Target="slicerCaches/slicerCache%s.xml"/>', 1E5 + seq_slicer_cache, seq_slicer_cache))
 
       # get extLst object. select the slicerCaches and replace it
       if (length(workbookBIN)) {
-        wb$workbook$extLst <- xml_node_create("extLst", xml_children = genSlicerCachesExtLst(1E5 + seq_along(slicerCachesXML)))
+        wb$workbook$extLst <- xml_node_create("extLst", xml_children = genSlicerCachesExtLst(1E5 + seq_slicer_cache))
       } else {
         ext_nams <- xml_node_name(wb$workbook$extLst, "extLst", "ext")
         is_slicer <- which(ext_nams %in% c("x14:slicerCaches", "x15:slicerCaches"))
         ext <- xml_node(wb$workbook$extLst, "extLst", "ext")
-        ext[is_slicer] <- genSlicerCachesExtLst(1E5 + seq_along(slicerCachesXML))
+        ext[is_slicer] <- genSlicerCachesExtLst(1E5 + seq_slicer_cache)
         wb$workbook$extLst <- xml_node_create("extLst", xml_children = ext)
       }
     }
@@ -1357,14 +1374,15 @@ wb_load <- function(
       # maybe these need to be sorted?
       # timelineXML <- timelineXML[order(nchar(timelineXML), timelineXML)] ???
 
-      wb$timelines <- vapply(timelineXML, read_xml, pointer = FALSE,
-                             FUN.VALUE = NA_character_, USE.NAMES = FALSE)
+      seq_timelines <- filename_id(timelineXML)
+      wb$timelines <- character(max(seq_timelines))
+      wb$timelines[seq_timelines] <- vapply(timelineXML, read_xml, pointer = FALSE,
+                                            FUN.VALUE = NA_character_, USE.NAMES = FALSE)
 
-      seq_timelines <- seq_along(wb$timelines)
       ## worksheet_rels Id for timeline will be rId0
 
-      # this will add timelines to Content_Types. Ergo if worksheets with
-      # timelines are removed, the timeline needs to remain in the worksheet
+      # this will add timelines to Content_Types. If a worksheet with timelines
+      # is removed, they are removed from Content_Types as well
       cts <- c(cts,
         sprintf('<Override PartName="/xl/timelines/timeline%s.xml" ContentType="application/vnd.ms-excel.timeline+xml"/>', seq_timelines)
       )
@@ -1372,10 +1390,11 @@ wb_load <- function(
 
     ## ---- timelineCaches
     if (length(timelineCachesXML)) {
-      wb$timelineCaches <- vapply(timelineCachesXML, read_xml, pointer = FALSE,
-                                  FUN.VALUE = NA_character_, USE.NAMES = FALSE)
+      seq_timeline_cache <- filename_id(timelineCachesXML)
+      wb$timelineCaches <- character(max(seq_timeline_cache))
+      wb$timelineCaches[seq_timeline_cache] <- vapply(timelineCachesXML, read_xml, pointer = FALSE,
+                                                      FUN.VALUE = NA_character_, USE.NAMES = FALSE)
 
-      seq_timeline_cache <- seq_along(wb$timelineCaches)
       cts <- c(cts, sprintf('<Override PartName="/xl/timelineCaches/timelineCache%s.xml" ContentType="application/vnd.ms-excel.timelineCache+xml"/>', seq_timeline_cache))
       wxr <- c(wxr, sprintf('<Relationship Id="rId%s" Type="http://schemas.microsoft.com/office/2011/relationships/timelineCache" Target="timelineCaches/timelineCache%s.xml"/>', 2E5 + seq_timeline_cache, seq_timeline_cache))
 
@@ -1383,7 +1402,7 @@ wb_load <- function(
       ext_nams <- xml_node_name(wb$workbook$extLst, "extLst", "ext")
       is_timeline <- which(ext_nams == "x15:timelineCacheRefs")
       ext <- xml_node(wb$workbook$extLst, "extLst", "ext")
-      ext[is_timeline] <- genTimelineCachesExtLst(2E5 + seq_along(timelineCachesXML))
+      ext[is_timeline] <- genTimelineCachesExtLst(2E5 + seq_timeline_cache)
       wb$workbook$extLst <- xml_node_create("extLst", xml_children = ext)
     }
 
@@ -1518,7 +1537,8 @@ wb_load <- function(
     ## vmlDrawing and comments
     if (length(commentsXML)) {
 
-      wb$comments <- vector("list", length(commentsXML))
+      comments_id <- filename_id(commentsXML)
+      wb$comments <- rep_len(list(""), max(comments_id))
 
       for (comment_xml in seq_along(commentsXML)) {
         # read xml and split into authors and comments
@@ -1578,7 +1598,7 @@ wb_load <- function(
           }
         })
 
-        wb$comments[[comment_xml]] <- lapply(seq_along(comments), function(j) {
+        wb$comments[[comments_id[comment_xml]]] <- lapply(seq_along(comments), function(j) {
           list(
             #"refId" = com_rId[j],
             "ref" = refs[j],
@@ -1594,7 +1614,9 @@ wb_load <- function(
     if (any(length(threadCommentsXML) > 0)) {
 
       if (any(lengths(threadCommentsXML))) {
-        wb$threadComments <- lapply(threadCommentsXML, function(x) xml_node(x, "ThreadedComments", "threadedComment"))
+        thread_id <- filename_id(threadCommentsXML)
+        wb$threadComments <- rep_len(list(character()), max(thread_id))
+        wb$threadComments[thread_id] <- lapply(threadCommentsXML, function(x) xml_node(x, "ThreadedComments", "threadedComment"))
       }
 
       cts <- c(cts,
@@ -1684,10 +1706,11 @@ wb_load <- function(
 
   ## queryTables
   if (!data_only && length(queryTablesXML) > 0) {
-    ids <- as.numeric(regmatches(queryTablesXML, regexpr("[0-9]+(?=\\.xml)", queryTablesXML, perl = TRUE)))
-    wb$queryTables <- unapply(queryTablesXML[order(ids)], read_xml, pointer = FALSE)
+    ids <- filename_id(queryTablesXML)
+    wb$queryTables <- character(max(ids))
+    wb$queryTables[ids] <- unapply(queryTablesXML, read_xml, pointer = FALSE)
     cts <- c(cts,
-      sprintf('<Override PartName="/xl/queryTables/queryTable%s.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.queryTable+xml"/>', seq_along(queryTablesXML))
+      sprintf('<Override PartName="/xl/queryTables/queryTable%s.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.queryTable+xml"/>', ids)
     )
   }
 
@@ -1731,8 +1754,9 @@ wb_load <- function(
   }
 
   if (!data_only && length(ctrlPropsXML)) {
-    wb$ctrlProps <- read_xml_files(ctrlPropsXML)
-    seq_ctrl_props <- seq_along(ctrlPropsXML)
+    seq_ctrl_props <- filename_id(ctrlPropsXML)
+    wb$ctrlProps <- character(max(seq_ctrl_props))
+    wb$ctrlProps[seq_ctrl_props] <- read_xml_files(ctrlPropsXML)
     cts <- c(cts,
               sprintf(
                 '<Override PartName="/xl/ctrlProps/ctrlProp%s.xml" ContentType="application/vnd.ms-excel.controlproperties+xml"/>',
@@ -1981,9 +2005,9 @@ wb_load <- function(
   ## namedSheetView
   # This is new in openxlsx2 1.16 and probably not yet entire correct
   if (!data_only && length(namedSheetViewsXML)) {
-    wb$namedSheetViews <- read_xml_files(namedSheetViewsXML)
-
-    seq_named_sv <- seq_along(namedSheetViewsXML)
+    seq_named_sv <- filename_id(namedSheetViewsXML)
+    wb$namedSheetViews <- character(max(seq_named_sv))
+    wb$namedSheetViews[seq_named_sv] <- read_xml_files(namedSheetViewsXML)
     cts <- c(cts,
               sprintf(
                 '<Override PartName="/xl/namedSheetViews/namedSheetView%s.xml" ContentType="application/vnd.ms-excel.namedsheetviews+xml"/>',

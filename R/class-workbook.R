@@ -1724,9 +1724,9 @@ wbWorkbook <- R6::R6Class(
 
           # newid and rid can be different. ids must be unique
           if (!is.null(self$tables$tab_xml))
-            newid <- max(as.integer(rbindlist(xml_attr(self$tables$tab_xml, "table"))$id)) + seq_along(rid)
+            newid <- max(last_table_id(self), table_ids(self)) + seq_along(rid)
           else
-            newid <- 1L
+            newid <- seq_along(rid)
 
           if (any(stri_join(tbls$tab_name, suffix) %in% self$tables$tab_name)) {
             tbls$tab_name <- stri_join(tbls$tab_name, "1")
@@ -2560,7 +2560,7 @@ wbWorkbook <- R6::R6Class(
         </slicerCacheDefinition>',
         uni_name,
         replace_legal_chars(slicer),
-        sheet,
+        private$get_sheet_id("sheetId", sheet),
         replace_legal_chars(pivot_table),
         tab_xml,
         hide_items_with_no_data
@@ -2776,13 +2776,20 @@ wbWorkbook <- R6::R6Class(
       # skip if nothing to do
       if (identical(slicer_id, integer())) return(invisible(self))
 
-      cache_names     <- unname(sapply(xml_attr(self$slicers[slicer_id], "slicers", "slicer"), "[", "cache"))
-      slicer_names    <- unname(sapply(xml_attr(self$slicerCaches, "slicerCacheDefinition"), "[", "name"))
-      slicer_cache_id <- which(slicer_names %in% cache_names)
+      cache_names <- unname(sapply(xml_attr(self$slicers[slicer_id], "slicers", "slicer"), "[", "cache"))
+      # keep caches used on other sheets
+      other_names <- unname(sapply(xml_attr(self$slicers[-slicer_id], "slicers", "slicer"), "[", "cache"))
+      cache_names <- setdiff(cache_names, other_names)
+
+      # removed caches are blank and not returned by xml_attr()
+      slicer_cache_id <- which(nzchar(self$slicerCaches))
+      slicer_names    <- unname(sapply(xml_attr(self$slicerCaches[slicer_cache_id], "slicerCacheDefinition"), "[", "name"))
+      slicer_cache_id <- slicer_cache_id[slicer_names %in% cache_names]
 
       # strings to grep
       slicer_xml <- sprintf("slicers/slicer%s.xml", slicer_id)
       caches_xml <- sprintf("slicerCaches/slicerCache%s.xml", slicer_cache_id)
+      if (length(slicer_cache_id) == 0) caches_xml <- slicer_xml
 
       # empty slicer
       self$slicers[slicer_id]                  <- ""
@@ -2952,7 +2959,7 @@ wbWorkbook <- R6::R6Class(
         uni_name,
         st_guid(),
         replace_legal_chars(timeline),
-        sheet,
+        private$get_sheet_id("sheetId", sheet),
         replace_legal_chars(pivot_table),
         cid,
         selection_xml,
@@ -3199,13 +3206,20 @@ wbWorkbook <- R6::R6Class(
       # skip if nothing to do
       if (identical(timeline_id, integer())) return(invisible(self))
 
-      cache_names       <- unname(sapply(xml_attr(self$timelines[timeline_id], "timelines", "timeline"), "[", "cache"))
-      timeline_names    <- unname(sapply(xml_attr(self$timelineCaches, "timelineCacheDefinition"), "[", "name"))
-      timeline_cache_id <- which(timeline_names %in% cache_names)
+      cache_names <- unname(sapply(xml_attr(self$timelines[timeline_id], "timelines", "timeline"), "[", "cache"))
+      # keep caches used on other sheets
+      other_names <- unname(sapply(xml_attr(self$timelines[-timeline_id], "timelines", "timeline"), "[", "cache"))
+      cache_names <- setdiff(cache_names, other_names)
+
+      # removed caches are blank and not returned by xml_attr()
+      timeline_cache_id <- which(nzchar(self$timelineCaches))
+      timeline_names    <- unname(sapply(xml_attr(self$timelineCaches[timeline_cache_id], "timelineCacheDefinition"), "[", "name"))
+      timeline_cache_id <- timeline_cache_id[timeline_names %in% cache_names]
 
       # strings to grep
       timeline_xml <- sprintf("timelines/timeline%s.xml", timeline_id)
       caches_xml   <- sprintf("timelineCaches/timelineCache%s.xml", timeline_cache_id)
+      if (length(timeline_cache_id) == 0) caches_xml <- timeline_xml
 
       # empty timelines
       self$timelines[timeline_id]                <- ""
@@ -3879,28 +3893,28 @@ wbWorkbook <- R6::R6Class(
         pivotCacheDir      <- dir_create(tmpDir, "xl", "pivotCache")
         pivotCacheRelsDir  <- dir_create(tmpDir, "xl", "pivotCache", "_rels")
 
-        for (i in seq_along(self$pivotTables)) {
+        for (i in which(nzchar(self$pivotTables))) {
           write_file(
             body = self$pivotTables[[i]],
             fl = file.path(pivotTablesDir, sprintf("pivotTable%s.xml", i))
           )
         }
 
-        for (i in seq_along(self$pivotTables.xml.rels)) {
+        for (i in which(nzchar(self$pivotTables.xml.rels))) {
           write_file(
             body = self$pivotTables.xml.rels[[i]],
             fl = file.path(pivotTablesRelsDir, sprintf("pivotTable%s.xml.rels", i))
           )
         }
 
-        for (i in seq_along(self$pivotRecords)) {
+        for (i in which(nzchar(self$pivotRecords))) {
           write_file(
             body = self$pivotRecords[[i]],
             fl = file.path(pivotCacheDir, sprintf("pivotCacheRecords%s.xml", i))
           )
         }
 
-        for (i in seq_along(self$pivotDefinitions)) {
+        for (i in which(nzchar(self$pivotDefinitions))) {
           write_file(
             body = self$pivotDefinitions[[i]],
             fl = file.path(pivotCacheDir, sprintf("pivotCacheDefinition%s.xml", i))
@@ -4058,14 +4072,24 @@ wbWorkbook <- R6::R6Class(
       # TODO remove length() check since we have seq_along()
       if (any(self$tables$tab_act == 1)) {
 
-        tab_ids <- table_ids(self)
+        # select only active tabs. in future there should only be active tabs
+        tabs     <- self$tables[self$tables$tab_act == 1, ]
+        tab_rels <- self$tables.xml.rels[self$tables$tab_act == 1]
+
+        # The number of the file is part of the worksheet relationship. Tables of
+        # a sheet are in the order of the relationships, but the numbers are not
+        # necessarily increasing from sheet to sheet.
+        tab_ids <- rep_len(NA_integer_, nrow(tabs))
+        for (i in unique(tabs$tab_sheet)) {
+          relship <- rbindlist(xml_attr(self$worksheets_rels[[i]], "Relationship"))
+          relship <- relship[basename(as.character(relship$Type)) == "table", , drop = FALSE]
+          on_sheet <- which(tabs$tab_sheet == i)
+          tab_ids[on_sheet] <- cdigit(basename(as.character(relship$Target)), as_integer = TRUE)[seq_along(on_sheet)]
+        }
 
         for (i in seq_along(tab_ids)) {
 
-          # select only active tabs. in future there should only be active tabs
-          tabs <- self$tables[self$tables$tab_act == 1, ]
-
-          if (NROW(tabs)) {
+          if (!is.na(tab_ids[i])) {
             write_file(
               body = pxml(tabs$tab_xml[i]),
               fl = file.path(xlTablesDir, sprintf("table%s.xml", tab_ids[i]))
@@ -4079,9 +4103,9 @@ wbWorkbook <- R6::R6Class(
                 sprintf("/xl/tables/table%s.xml", tab_ids[i]))
             )
 
-            if (self$tables.xml.rels[[i]] != "") {
+            if (tab_rels[[i]] != "") {
               write_file(
-                body = self$tables.xml.rels[[i]],
+                body = tab_rels[[i]],
                 fl = file.path(xlTablesRelsDir, sprintf("table%s.xml.rels", tab_ids[i]))
               )
             }
@@ -4131,7 +4155,7 @@ wbWorkbook <- R6::R6Class(
       if (length(self$queryTables)) {
         xlqueryTablesDir <- dir_create(tmpDir, "xl", "queryTables")
 
-        for (i in seq_along(self$queryTables)) {
+        for (i in which(nzchar(self$queryTables))) {
           write_file(
             body = self$queryTables[[i]],
             fl = file.path(xlqueryTablesDir, sprintf("queryTable%s.xml", i))
@@ -4148,7 +4172,7 @@ wbWorkbook <- R6::R6Class(
       if (length(self$ctrlProps)) {
         ctrlPropsDir <- dir_create(tmpDir, "xl", "ctrlProps")
 
-        for (i in seq_along(self$ctrlProps)) {
+        for (i in which(nzchar(self$ctrlProps))) {
           write_file(body = self$ctrlProps[i], fl = file.path(ctrlPropsDir, sprintf("ctrlProp%i.xml", i)))
         }
       }
@@ -4321,7 +4345,7 @@ wbWorkbook <- R6::R6Class(
       if (length(self$namedSheetViews)) {
         namedSheetViewsDir <- dir_create(xlDir, "namedSheetViews")
 
-        for (i in seq_along(self$namedSheetViews)) {
+        for (i in which(nzchar(self$namedSheetViews))) {
           write_file(body = self$namedSheetViews[i], fl = file.path(namedSheetViewsDir, sprintf("namedSheetView%i.xml", i)))
         }
       }
@@ -4725,7 +4749,7 @@ wbWorkbook <- R6::R6Class(
       numfmts           = NULL
     ) {
 
-      id <- as.character(last_table_id(self) + 1) # otherwise will start at 0 for table 1 length indicates the last known
+      id <- as.character(max(last_table_id(self), table_ids(self)) + 1) # otherwise will start at 0 for table 1 length indicates the last known
       sheet <- private$get_sheet_index(sheet)
       # get the next highest rid
       rid <- 1
@@ -6086,27 +6110,6 @@ wbWorkbook <- R6::R6Class(
     #' @param sheet The worksheet to delete
     #' @return The `wbWorkbook` object, invisibly
     remove_worksheet = function(sheet = current_sheet()) {
-      # To delete a worksheet
-      # Remove colwidths element
-      # Remove drawing partname from Content_Types (drawing(sheet).xml)
-      # Remove highest sheet from Content_Types
-      # Remove drawings element
-      # Remove drawings_rels element
-
-      # Remove vml element
-      # Remove vml_rels element
-
-      # Remove rowHeights element
-      # Remove last sheet element from workbook
-      # Remove last sheet element from workbook.xml.rels
-      # Remove element from worksheets
-      # Remove element from worksheets_rels
-      # Remove hyperlinks
-      # Reduce calcChain i attributes & remove calcs on sheet
-      # Remove sheet from sheetOrder
-      # Remove queryTable references from workbook$definedNames to worksheet
-      # remove tables
-
       # TODO can we allow multiple sheets?
       if (length(sheet) != 1) {
         stop("sheet must have length 1.")
@@ -6118,6 +6121,8 @@ wbWorkbook <- R6::R6Class(
       sheet_names <- sheet_names[[sheet]]
       position    <- match(sheet, self$sheetOrder) - 1L
       book_views  <- if (length(self$workbook$bookViews)) self$get_bookview() else NULL
+
+      private$remove_sheet_parts(sheet)
 
       ## definedNames
       if (length(self$workbook$definedNames)) {
@@ -6133,6 +6138,11 @@ wbWorkbook <- R6::R6Class(
       if (length(self$workbook$definedNames)) {
         dn_lid <- rbindlist(xml_attr(self$workbook$definedNames, "definedName"))$localSheetId
         lid <- as.integer(dn_lid)
+        # names local to the sheet can refer to anything
+        if (any(drop <- lid %in% position)) {
+          self$workbook$definedNames <- self$workbook$definedNames[!drop]
+          lid <- lid[!drop]
+        }
         shift <- which(lid > position)
         for (j in shift) {
           self$workbook$definedNames[j] <- xml_attr_mod(
@@ -6144,47 +6154,6 @@ wbWorkbook <- R6::R6Class(
 
       self$sheet_names <- self$sheet_names[-sheet]
       private$original_sheet_names <- private$original_sheet_names[-sheet]
-
-      # if a sheet has no relationships, we xml_rels will not contain data
-      if (!is.null(self$worksheets_rels[[sheet]])) {
-
-        xml_rels <- rbindlist(
-          xml_attr(self$worksheets_rels[[sheet]], "Relationship")
-        )
-
-        if (nrow(xml_rels) && ncol(xml_rels)) {
-          xml_rels$type   <- basename(xml_rels$Type)
-          xml_rels$target <- ""
-          sel <- xml_rels$type != "hyperlink"
-          xml_rels$target[sel] <- basename(xml_rels$Target[sel])
-          xml_rels$target_ind <- cdigit(xml_rels$target, as_integer = TRUE)
-        }
-
-        # Removing these is probably a bad idea
-        # NULL the sheets
-        comment_id    <- self$worksheets[[sheet]]$relships$comments
-        drawing_id    <- self$worksheets[[sheet]]$relships$drawing
-        thrComment_id <- self$worksheets[[sheet]]$relships$threadComments
-        vmlDrawing_id <- self$worksheets[[sheet]]$relships$vmlDrawing
-        if (length(comment_id))    self$comments[[comment_id]]          <- ""
-        if (length(drawing_id))    self$drawings[[drawing_id]]          <- ""
-        if (length(drawing_id))    self$drawings_rels[[drawing_id]]     <- ""
-        if (length(thrComment_id)) self$threadComments[[thrComment_id]] <- ""
-        if (length(vmlDrawing_id)) self$vml[[vmlDrawing_id]]            <- ""
-        if (length(vmlDrawing_id)) self$vml_rels[[vmlDrawing_id]]       <- ""
-
-        #### Modify Content_Types
-        ## remove drawing
-        drawing_name <- xml_rels$target[xml_rels$type == "drawings"]
-        if (!is.null(drawing_name) && !identical(drawing_name, character()))
-          self$Content_Types <- grep(drawing_name, self$Content_Types, invert = TRUE, value = TRUE)
-
-        # remove comment
-        comment_name <- xml_rels$target[xml_rels$type == "comments"]
-        if (!is.null(comment_name) && !identical(comment_name, character()))
-          self$Content_Types <- grep(comment_name, self$Content_Types, invert = TRUE, value = TRUE)
-
-      }
 
       nCharts <- max(which(self$is_chartsheet), 0)
       nWorks  <- max(which(!self$is_chartsheet), nSheets)
@@ -6200,54 +6169,7 @@ wbWorkbook <- R6::R6Class(
       self$sheetOrder[self$sheetOrder > sheet] <- self$sheetOrder[self$sheetOrder > sheet] - 1L
       self$sheetOrder <- self$sheetOrder[-toRemove]
 
-      # TODO regexpr should be replaced
-      ## Need to remove reference from workbook.xml.rels to pivotCache
-      removeRels <- grep("pivotTables", self$worksheets_rels[[sheet]], value = TRUE)
-      if (length(removeRels)) {
-        ## sheet rels links to a pivotTable file, the corresponding pivotTable_rels file links to the cacheDefn which is listing in workbook.xml.rels
-        ## remove reference to this file from the workbook.xml.rels
-        fileNo <- reg_match0(removeRels, "(?<=pivotTable)[0-9]+(?=\\.xml)")
-        fileNo <- as.integer(unlist(fileNo))
-
-        toRemove <- stri_join(
-          sprintf("(pivotCacheDefinition%i\\.xml)", fileNo),
-          sep = " ",
-          collapse = "|"
-        )
-
-        toRemove <- stri_join(
-          sprintf("(pivotCacheDefinition%i\\.xml)", grep(toRemove, self$pivotTables.xml.rels)),
-          sep = " ",
-          collapse = "|"
-        )
-
-        ## remove the pivotCache elements that use these relationships, then the references
-        cache_rels <- grep(toRemove, self$workbook.xml.rels, value = TRUE)
-        if (length(cache_rels) && length(self$workbook$pivotCaches)) {
-          cache_ids <- vapply(xml_attr(cache_rels, "Relationship"), function(x) x[["Id"]], "")
-          caches    <- xml_node(self$workbook$pivotCaches, "pivotCaches", "pivotCache")
-          cache_rid <- vapply(xml_attr(caches, "pivotCache"), function(x) x[["r:id"]], "")
-          caches    <- caches[!cache_rid %in% cache_ids]
-          self$workbook$pivotCaches <- if (length(caches)) xml_node_create("pivotCaches", xml_children = caches) else NULL
-        }
-        self$workbook.xml.rels <- grep(toRemove, self$workbook.xml.rels, invert = TRUE, value = TRUE)
-      }
-
-      ## As above for slicers
-      ## Need to remove reference from workbook.xml.rels to pivotCache
-      # removeRels <- grepl("slicers", self$worksheets_rels[[sheet]])
-
-      if (any(grepl("slicers", self$worksheets_rels[[sheet]]))) {
-        # don't change to a grep(value = TRUE)
-        self$workbook.xml.rels <- self$workbook.xml.rels[!grepl(sprintf("(slicerCache%s\\.xml)", sheet), self$workbook.xml.rels)]
-      }
-
-      if (any(grepl("timelines", self$worksheets_rels[[sheet]]))) {
-        # don't change to a grep(value = TRUE)
-        self$workbook.xml.rels <- self$workbook.xml.rels[!grepl(sprintf("(timelineCache%s\\.xml)", sheet), self$workbook.xml.rels)]
-      }
-
-      ## wont't remove tables and then won't need to reassign table r:id's but will rename them!
+      ## tables are only deactivated, this way the remaining tables are not renumbered
       self$worksheets[[sheet]] <- NULL
       self$worksheets_rels[[sheet]] <- NULL
 
@@ -6285,8 +6207,8 @@ wbWorkbook <- R6::R6Class(
       if (nSheets > 1) {
         for (i in (sheet + 1L):nSheets) {
           self$workbook$sheets <- gsub(
-            stri_join("rId", i),
-            stri_join("rId", i - 1L),
+            stri_join("\"rId", i, "\""),
+            stri_join("\"rId", i - 1L, "\""),
             self$workbook$sheets,
             fixed = TRUE
           )
@@ -6310,7 +6232,27 @@ wbWorkbook <- R6::R6Class(
       wxr <- read_workbook.xml.rels(self$workbook.xml.rels)
       self$workbook.xml.rels <- write_workbook.xml.rels(wxr, rm_sheet = sheet)
 
+      # the removed sheet might have been the last one
+      private$current_sheet <- min(sheet, length(self$sheet_names))
+
       invisible(self)
+    },
+
+    #' @description Remove a chartsheet
+    #' @param sheet The chartsheet to delete
+    #' @return The `wbWorkbook` object, invisibly
+    remove_chartsheet = function(sheet = current_sheet()) {
+      if (length(sheet) != 1) {
+        stop("sheet must have length 1.")
+      }
+
+      sheet <- private$get_sheet_index(sheet)
+
+      if (!isTRUE(self$is_chartsheet[sheet])) {
+        stop("sheet is not a chartsheet. Use remove_worksheet() to remove worksheets.")
+      }
+
+      self$remove_worksheet(sheet = sheet)
     },
 
     #' @description Adds data validation
@@ -11995,6 +11937,384 @@ wbWorkbook <- R6::R6Class(
       )
 
       private$append_workbook_field("definedNames", xml)
+    },
+
+    # Remove everything that is only used by a single sheet. Parts that are
+    # stored by position are blanked, otherwise the index of the remaining parts
+    # would shift. Blank parts are not written.
+    remove_sheet_parts = function(sheet) {
+
+      # file names as used in the relationships and part names in Content_Types
+      files <- character()
+      parts <- character()
+
+      ## slicers and timelines: first on this sheet, followed by those on other
+      ## sheets that are connected to a pivot table or table on this sheet
+      if (length(self$worksheets[[sheet]]$relships$slicer))   self$remove_slicer(sheet)
+      if (length(self$worksheets[[sheet]]$relships$timeline)) self$remove_timeline(sheet)
+
+      sheet_id   <- private$get_sheet_id("sheetId")[private$get_sheet_id("rId") == sheet]
+      sheet_tabs <- self$tables$tab_xml[self$tables$tab_sheet == sheet & self$tables$tab_act == 1]
+      table_ids  <- vapply(xml_attr(sheet_tabs, "table"), function(x) x[["id"]], "")
+      sheet_pts  <- self$pivotTables[self$worksheets[[sheet]]$relships$pivotTable]
+      pivots     <- vapply(xml_attr(sheet_pts, "pivotTableDefinition"), function(x) x[["name"]], "")
+
+      for (type in c("slicer", "timeline")) {
+        caches <- paste0(type, "Caches")
+        root   <- paste0(type, "CacheDefinition")
+
+        dead_caches <- character()
+        for (i in which(nzchar(self[[caches]]))) {
+          cache  <- self[[caches]][[i]]
+          # the sheet id alone is not enough, it is wrong in some files
+          pt_ref <- xml_attr(cache, root, "pivotTables", "pivotTable")
+          gone   <- vapply(pt_ref, function(x) x[["tabId"]] == sheet_id && x[["name"]] %in% pivots, NA)
+          # the extension is written with and without a prefix
+          tbl_id <- character()
+          for (ext in c("ext", "x:ext")) {
+            ext_xml <- xml_node(cache, root, "extLst", ext)
+            tbl_id  <- c(tbl_id, unlist(lapply(xml_attr(ext_xml, ext, "x15:tableSlicerCache"), function(x) x[["tableId"]])))
+          }
+
+          if (any(tbl_id %in% table_ids) || (length(gone) && all(gone))) {
+            dead_caches <- c(dead_caches, xml_attr(cache, root)[[1]][["name"]])
+          } else if (any(gone)) {
+            for (j in rev(which(gone))) {
+              cache <- xml_rm_child(cache, xml_child = "pivotTable", level = "pivotTables", which = j)
+            }
+            self[[caches]][[i]] <- cache
+          }
+        }
+
+        for (i in seq_along(self$worksheets)) {
+          part_id <- self$worksheets[[i]]$relships[[type]]
+          if (i == sheet || length(part_id) == 0 || length(dead_caches) == 0) next
+
+          nodes <- xml_node(self[[paste0(type, "s")]][[part_id]], paste0(type, "s"), type)
+          attrs <- rbindlist(xml_attr(nodes, type))
+          dead  <- attrs$cache %in% dead_caches
+          if (!any(dead)) next
+
+          # the slicer is removed including its shape
+          drawing_id <- self$worksheets[[i]]$relships$drawing
+          if (length(drawing_id)) {
+            drawing <- self$drawings[[drawing_id]]
+            for (anchor in c("xdr:twoCellAnchor", "xdr:oneCellAnchor", "xdr:absoluteAnchor")) {
+              shapes <- xml_node(drawing, "xdr:wsDr", anchor)
+              shape  <- rep_len(FALSE, length(shapes))
+              for (slicer_name in attrs$name[dead]) {
+                shape <- shape | grepl(paste0("name=\"", slicer_name, "\""), shapes, fixed = TRUE)
+              }
+              shape  <- shape & grepl("slicer ", shapes, fixed = TRUE)
+              for (j in rev(which(shape))) {
+                drawing <- xml_rm_child(drawing, xml_child = anchor, which = j)
+              }
+            }
+            self$drawings[[drawing_id]] <- drawing
+          }
+
+          # remove_slicer() and remove_timeline() remove all slicers of a sheet
+          keep      <- nodes[!dead]
+          ws_rels   <- self$worksheets_rels[[i]]
+          ws_ext    <- self$worksheets[[i]]$extLst
+          ct        <- self$Content_Types
+          root_node <- xml_node_create(paste0(type, "s"), xml_attributes = xml_attr(self[[paste0(type, "s")]][[part_id]], paste0(type, "s"))[[1]])
+
+          self[[paste0(type, "s")]][[part_id]] <- xml_add_child(root_node, nodes[dead])
+          if (type == "slicer") self$remove_slicer(i) else self$remove_timeline(i)
+
+          if (length(keep)) {
+            ct_part <- sprintf("/xl/%ss/%s%s.xml", type, type, part_id)
+            self[[paste0(type, "s")]][[part_id]]   <- xml_add_child(root_node, keep)
+            self$worksheets[[i]]$relships[[type]] <- part_id
+            self$worksheets[[i]]$extLst           <- ws_ext
+            self$worksheets_rels[[i]]             <- ws_rels
+            self$append("Content_Types", ct[grepl(ct_part, ct, fixed = TRUE)])
+          }
+        }
+      }
+
+      ## parts with a relationship to the sheet, unless another sheet uses them
+      rels <- rbindlist(xml_attr(self$worksheets_rels[[sheet]], "Relationship"))
+      if (nrow(rels)) {
+        rels$typ  <- basename(rels$Type)
+        rels      <- rels[rels$typ != "hyperlink", ]
+        rels$file <- basename(rels$Target)
+        others    <- unlist(self$worksheets_rels[-sheet])
+        used      <- vapply(rels$file, function(x) any(grepl(paste0("/", x, "\""), others, fixed = TRUE)), NA)
+        rels      <- rels[!used, ]
+        rels$id   <- cdigit(rels$file, as_integer = TRUE)
+      }
+
+      drawing_ids <- integer()
+      table_rels  <- self$tables$tab_sheet == sheet
+      query_ids   <- integer()
+      pivot_ids   <- integer()
+
+      for (i in seq_len(nrow(rels))) {
+        id <- rels$id[i]
+        switch(
+          rels$typ[i],
+          comments = {
+            self$comments[[id]] <- ""
+            parts <- c(parts, sprintf("/xl/%s", rels$file[i]))
+          },
+          threadedComment = {
+            self$threadComments[[id]] <- character()
+            parts <- c(parts, sprintf("/xl/threadedComments/%s", rels$file[i]))
+          },
+          vmlDrawing = {
+            self$vml[[id]] <- ""
+            if (length(self$vml_rels) >= id && any(nzchar(self$vml_rels[[id]]))) {
+              files <- c(files, basename(rbindlist(xml_attr(self$vml_rels[[id]], "Relationship"))$Target))
+              self$vml_rels[[id]] <- ""
+            }
+          },
+          drawing          = drawing_ids <- c(drawing_ids, id),
+          pivotTable       = pivot_ids   <- c(pivot_ids, id),
+          queryTable       = query_ids   <- c(query_ids, id),
+          tableSingleCells = self$tableSingleCells[[as.character(id)]] <- NULL,
+          ctrlProp = {
+            self$ctrlProps[[id]] <- ""
+            parts <- c(parts, sprintf("/xl/ctrlProps/%s", rels$file[i]))
+          },
+          namedSheetView = {
+            self$namedSheetViews[[id]] <- ""
+            parts <- c(parts, sprintf("/xl/namedSheetViews/%s", rels$file[i]))
+          },
+          control = {
+            ax_rels <- self$activeX[basename2(self$activeX) == paste0(rels$file[i], ".rels")]
+            if (length(ax_rels)) {
+              files <- c(files, basename(ax_rels), basename(rbindlist(xml_attr(ax_rels, "Relationships", "Relationship"))$Target))
+            }
+            files <- c(files, rels$file[i])
+            parts <- c(parts, sprintf("/xl/activeX/%s", rels$file[i]))
+          },
+          # image, oleObject, package
+          files <- c(files, rels$file[i])
+        )
+      }
+
+      ## drawings, the shapes on a chart are a drawing of their own
+      while (length(drawing_ids)) {
+        drawing_id  <- drawing_ids[1]
+        drawing_ids <- drawing_ids[-1]
+
+        drw_rels <- character()
+        if (length(self$drawings_rels) >= drawing_id) drw_rels <- self$drawings_rels[[drawing_id]]
+        self$drawings[[drawing_id]]      <- ""
+        self$drawings_rels[[drawing_id]] <- ""
+        if (!any(nzchar(drw_rels))) next
+
+        drw_rels      <- rbindlist(xml_attr(drw_rels, "Relationship"))
+        drw_rels$typ  <- basename(drw_rels$Type)
+        drw_rels      <- drw_rels[drw_rels$typ != "hyperlink", ]
+        drw_rels$file <- basename(drw_rels$Target)
+
+        others   <- unlist(self$drawings_rels)
+        used     <- vapply(drw_rels$file, function(x) any(grepl(paste0("/", x, "\""), others, fixed = TRUE)), NA)
+        drw_rels <- drw_rels[!used, ]
+
+        for (i in seq_len(nrow(drw_rels))) {
+          if (startsWith(drw_rels$typ[i], "diagram")) {
+            parts <- c(parts, sprintf("/xl/diagrams/%s", drw_rels$file[i]))
+          }
+
+          if (!drw_rels$typ[i] %in% c("chart", "chartEx")) {
+            files <- c(files, drw_rels$file[i])
+            next
+          }
+
+          chart_id  <- cdigit(drw_rels$file[i], as_integer = TRUE)
+          is_ex     <- drw_rels$typ[i] == "chartEx"
+          chart_xml <- self$charts[[if (is_ex) "chartEx" else "chart"]][chart_id]
+          chart_rel <- self$charts[[if (is_ex) "relsEx" else "rels"]][chart_id]
+          self$charts[[if (is_ex) "chartEx" else "chart"]][chart_id] <- ""
+          self$charts[[if (is_ex) "relsEx" else "rels"]][chart_id]   <- ""
+
+          # the data of a chartEx is referenced in hidden defined names
+          if (is_ex && length(self$workbook$definedNames)) {
+            dn_name <- rbindlist(xml_attr(self$workbook$definedNames, "definedName"))$name
+            dn_used <- vapply(
+              dn_name,
+              function(x) {
+                x <- paste0(">", x, "<")
+                startsWith(x, ">_xlchart.") && grepl(x, chart_xml, fixed = TRUE) &&
+                  !any(grepl(x, self$charts$chartEx, fixed = TRUE))
+              },
+              NA
+            )
+            self$workbook$definedNames <- self$workbook$definedNames[!dn_used]
+          }
+
+          # colors, style and everything else used by the chart
+          if (!nzchar(chart_rel)) next
+          chart_rel <- rbindlist(xml_attr(chart_rel, "Relationships", "Relationship"))
+          others    <- c(self$charts$rels, self$charts$relsEx)
+          for (j in seq_len(nrow(chart_rel))) {
+            file <- basename(chart_rel$Target[j])
+            if (any(grepl(paste0("\"", file, "\""), others, fixed = TRUE)) ||
+                any(grepl(paste0("/", file, "\""), others, fixed = TRUE))) next
+            id <- cdigit(file, as_integer = TRUE)
+            switch(
+              basename(chart_rel$Type[j]),
+              chartColorStyle = self$charts$colors[id] <- "",
+              chartStyle      = self$charts$style[id]  <- "",
+              chartUserShapes = drawing_ids <- c(drawing_ids, id),
+              files <- c(files, file)
+            )
+          }
+        }
+      }
+
+      ## tables and their queries
+      for (i in which(table_rels)) {
+        if (nzchar(self$tables.xml.rels[[i]])) {
+          tab_rels  <- rbindlist(xml_attr(self$tables.xml.rels[[i]], "Relationships", "Relationship"))
+          query_ids <- c(query_ids, cdigit(basename(tab_rels$Target[basename(tab_rels$Type) == "queryTable"]), as_integer = TRUE))
+          self$tables.xml.rels[[i]] <- ""
+        }
+      }
+      if (length(query_ids)) {
+        self$queryTables[query_ids] <- ""
+        parts <- c(parts, sprintf("/xl/queryTables/queryTable%s.xml", query_ids))
+      }
+
+      ## pivot tables, the cache is removed unless another pivot table uses it
+      if (length(pivot_ids)) {
+        sheet_rels <- self$pivotTables.xml.rels[pivot_ids]
+        self$pivotTables[pivot_ids]          <- ""
+        self$pivotTables.xml.rels[pivot_ids] <- ""
+        parts <- c(parts, sprintf("/xl/pivotTables/pivotTable%s.xml", pivot_ids))
+
+        cache_id <- unique(cdigit(basename(rbindlist(xml_attr(sheet_rels, "Relationships", "Relationship"))$Target), as_integer = TRUE))
+        cache_id <- cache_id[!vapply(
+          cache_id,
+          function(x) any(grepl(sprintf("/pivotCacheDefinition%s.xml\"", x), self$pivotTables.xml.rels, fixed = TRUE)),
+          NA
+        )]
+
+        for (id in cache_id) {
+          cache_xml <- sprintf("pivotCache/pivotCacheDefinition%s.xml", id)
+          parts     <- c(parts, paste0("/xl/", cache_xml))
+
+          if (nzchar(self$pivotDefinitionsRels[id])) {
+            record_id <- cdigit(basename(rbindlist(xml_attr(self$pivotDefinitionsRels[id], "Relationships", "Relationship"))$Target), as_integer = TRUE)
+            self$pivotRecords[record_id] <- ""
+            parts <- c(parts, sprintf("/xl/pivotCache/pivotCacheRecords%s.xml", record_id))
+          }
+          self$pivotDefinitions[id]     <- ""
+          self$pivotDefinitionsRels[id] <- ""
+
+          is_cache  <- grepl(paste0("\"", cache_xml, "\""), self$workbook.xml.rels, fixed = TRUE)
+          cache_rid <- vapply(xml_attr(self$workbook.xml.rels[is_cache], "Relationship"), function(x) x[["Id"]], "")
+          caches    <- xml_node(self$workbook$pivotCaches, "pivotCaches", "pivotCache")
+          caches    <- caches[!vapply(xml_attr(caches, "pivotCache"), function(x) x[["r:id"]], "") %in% cache_rid]
+          self$workbook$pivotCaches <- if (length(caches)) xml_node_create("pivotCaches", xml_children = caches) else NULL
+          self$workbook.xml.rels    <- self$workbook.xml.rels[!is_cache]
+        }
+      }
+
+      ## shared strings not used by any remaining sheet, only blanked to keep the
+      ## index. This includes strings of cells that were cleared or overwritten.
+      if (length(self$sharedStrings)) {
+        string_id <- lapply(self$worksheets[-sheet], function(x) {
+          cc <- x$sheet_data$cc
+          unique(cc$v[cc$c_t == "s"])
+        })
+        unused <- setdiff(seq_along(self$sharedStrings), as.integer(unlist(string_id)) + 1L)
+        self$sharedStrings[unused] <- "<si><t/></si>"
+      }
+
+      ## images in cells are not linked to a sheet but to the metadata of a cell
+      if (length(self$richData) && length(self$metadata) && nzchar(self$richData$richValueRelrels)) {
+        cell_vm <- lapply(self$worksheets, function(x) {
+          vm <- as.character(x$sheet_data$cc$c_vm)
+          unique(vm[!is.na(vm) & nzchar(vm)])
+        })
+        gone <- as.integer(setdiff(cell_vm[[sheet]], unlist(cell_vm[-sheet])))
+        kept <- as.integer(unique(unlist(cell_vm[-sheet])))
+
+        types   <- xml_node(self$metadata, "metadata", "metadataTypes", "metadataType")
+        rich_no <- which(vapply(xml_attr(types, "metadataType"), function(x) x[["name"]], "") == "XLRICHVALUE")
+        value   <- xml_node(self$metadata, "metadata", "valueMetadata", "bk")
+        future  <- xml_node(self$metadata, "metadata", "futureMetadata")
+        future  <- future[vapply(xml_attr(future, "futureMetadata"), function(x) x[["name"]], "") == "XLRICHVALUE"]
+        future  <- xml_node(future, "futureMetadata", "bk")
+        rich    <- xml_node(self$richData$rdrichvalue, "rvData", "rv")
+        struct  <- xml_node(self$richData$rdrichvaluestr, "rvStructures", "s")
+        rel_ids <- vapply(xml_attr(self$richData$richValueRel, "richValueRels", "rel"), function(x) x[["r:id"]], "")
+
+        # cell -> valueMetadata -> futureMetadata -> rich value -> relationship
+        find_rel <- function(vm) {
+          unlist(lapply(vm, function(x) {
+            rc <- xml_attr(value[x], "bk", "rc")[[1]]
+            if (rc[["t"]] != rich_no) return(NULL)
+            ext  <- xml_node(future[as.integer(rc[["v"]]) + 1L], "bk", "extLst", "ext")
+            rvb  <- xml_attr(ext, "ext", "xlrd:rvb")[[1]]
+            rv   <- rich[as.integer(rvb[["i"]]) + 1L]
+            keys <- xml_attr(struct[as.integer(xml_attr(rv, "rv")[[1]][["s"]]) + 1L], "s", "k")
+            key  <- which(vapply(keys, function(x) x[["n"]], "") == "_rvRel:LocalImageIdentifier")
+            rel_ids[as.integer(xml_value(rv, "rv", "v")[key]) + 1L]
+          }))
+        }
+
+        rid <- setdiff(find_rel(gone), find_rel(kept))
+        if (length(rid)) {
+          # keep the index of the rich values, but replace the image with a
+          # transparent png of a single pixel
+          blank <- tempfile(fileext = ".png")
+          png   <- paste0(
+            "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d494441",
+            "5478da63606060600000000500017aa857500000000049454e44ae426082"
+          )
+          png   <- substring(png, seq(1, nchar(png), 2), seq(2, nchar(png), 2))
+          writeBin(as.raw(strtoi(png, 16L)), blank)
+          private$add_media(blank)
+          unlink(blank)
+          blank <- names(self$media)[length(self$media)]
+
+          rich_rels <- rbindlist(xml_attr(self$richData$richValueRelrels, "Relationships", "Relationship"))
+          sel       <- rich_rels$Id %in% rid
+          files     <- c(files, basename(rich_rels$Target[sel]))
+          rich_rels$Target[sel] <- paste0("../media/", blank)
+          self$richData$richValueRelrels <- xml_node_create(
+            "Relationships",
+            xml_attributes = xml_attr(self$richData$richValueRelrels, "Relationships")[[1]],
+            xml_children   = df_to_xml("Relationship", rich_rels)
+          )
+        }
+      }
+
+      ## files that are not used elsewhere
+      others <- c(
+        unlist(self$worksheets_rels[-sheet]), unlist(self$drawings_rels), unlist(self$vml_rels),
+        self$charts$rels, self$charts$relsEx, self$richData$richValueRelrels
+      )
+      files <- unique(files)
+      used  <- vapply(files, function(x) any(grepl(paste0("/", x, "\""), others, fixed = TRUE)), NA)
+      files <- files[!used]
+      if (length(files)) {
+        self$media <- self$media[!names(self$media) %in% files]
+        for (field in c("embeddings", "activeX", "diagrams")) {
+          if (length(self[[field]])) {
+            self[[field]] <- self[[field]][!basename2(self[[field]]) %in% files]
+          }
+        }
+      }
+
+      for (part in parts) {
+        self$Content_Types <- self$Content_Types[!grepl(paste0("\"", part, "\""), self$Content_Types, fixed = TRUE)]
+      }
+
+      ## the calculation chain is optional and refers to cells on all sheets
+      if (length(self$calcChain)) {
+        self$calcChain         <- character()
+        self$Content_Types     <- self$Content_Types[!grepl("/xl/calcChain.xml", self$Content_Types, fixed = TRUE)]
+        self$workbook.xml.rels <- self$workbook.xml.rels[!grepl("calcChain.xml", self$workbook.xml.rels, fixed = TRUE)]
+      }
+
+      invisible(self)
     },
 
     get_sheet_id = function(type = c("rId", "sheetId"), i = NULL) {

@@ -764,3 +764,60 @@ test_that("no relationship to a missing shared strings part is written", {
   expect_true("worksheets/sheet1.xml" %in% targets)
   expect_false("sharedStrings.xml" %in% targets)
 })
+
+test_that("tables stay on their sheet", {
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+
+  # the tables are not created in the order of the sheets
+  wb <- wb_workbook()$
+    add_worksheet("A")$
+    add_worksheet("B")$
+    add_data_table(sheet = "B", x = data.frame(b = 1), table_name = "tbl_b")$
+    add_data_table(sheet = "A", x = data.frame(a = 1), table_name = "tbl_a")$
+    add_data_table(sheet = "B", dims = "D1", x = data.frame(c = 1), table_name = "tbl_c")
+
+  for (i in 1:3) {
+    wb$save(tmp)
+    wb <- wb_load(tmp)
+    expect_equal(wb$get_tables("A")$tab_name, "tbl_a")
+    expect_equal(wb$get_tables("B")$tab_name, c("tbl_b", "tbl_c"))
+  }
+
+  # the number of the file differs from the id of the table
+  wb <- wb_workbook()$add_worksheet("A")$add_data_table(x = data.frame(a = 1), table_name = "tbl_a")
+  wb$worksheets_rels[[1]] <- sub("table1.xml", "table2.xml", wb$worksheets_rels[[1]], fixed = TRUE)
+  wb$add_worksheet("B")$add_data_table(x = data.frame(b = 1), table_name = "tbl_b")
+  wb$save(tmp)
+  wb <- wb_load(tmp)
+  expect_equal(wb$get_tables("A")$tab_name, "tbl_a")
+  expect_equal(wb$get_tables("B")$tab_name, "tbl_b")
+
+})
+
+test_that("cloned tables do not replace other tables", {
+
+  tmp <- temp_xlsx()
+  on.exit(unlink(tmp), add = TRUE)
+
+  # the number of the file is greater than the id of the table
+  wb <- wb_workbook()$add_worksheet("A")$add_data_table(x = data.frame(a = 1), table_name = "tbl_a")
+  wb$worksheets_rels[[1]] <- sub("table1.xml", "table2.xml", wb$worksheets_rels[[1]], fixed = TRUE)
+  suppressWarnings(wb$clone_worksheet(old = "A", new = "B"))
+  wb$save(tmp)
+  got <- wb_load(tmp)
+  expect_equal(got$get_tables("A")$tab_name, "tbl_a")
+  expect_length(got$get_tables("B")$tab_name, 1)
+
+  # clone more than one table into a workbook without tables
+  from <- wb_workbook()$
+    add_worksheet("A")$
+    add_data_table(x = data.frame(a = 1), table_name = "tbl_a")$
+    add_data_table(dims = "D1", x = data.frame(b = 1), table_name = "tbl_b")
+  wb <- wb_workbook()
+  suppressWarnings(wb$clone_worksheet(old = "A", new = "A", from = from))
+  wb$save(tmp)
+  expect_equal(wb_load(tmp)$tables$tab_ref, c("A1:A2", "D1:D2"))
+
+})

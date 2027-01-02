@@ -24,6 +24,13 @@ test_that("wb_add_worksheet() is a wrapper", {
   expect_wrapper("add_worksheet", params = list(sheet = "this"))
 })
 
+# wb_remove_chartsheet() --------------------------------------------------
+
+test_that("wb_remove_chartsheet() is a wrapper", {
+  wb <- wb_workbook()$add_worksheet("sheet")$add_chartsheet("chart")
+  expect_wrapper("remove_chartsheet", wb = wb, params = list(sheet = "chart"))
+})
+
 # wb_remove_worksheet() ---------------------------------------------------
 
 test_that("wb_remove_worksheet() is a wrapper", {

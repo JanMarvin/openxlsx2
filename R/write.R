@@ -754,7 +754,11 @@ write_data2 <- function(
     sel <- grepl("<si>", cc$v)
     v <- cc$v[sel]
 
-    wb$sharedStrings <- stri_unique(c(wb$sharedStrings, stri_unique(v)))
+    # only add new strings. The position of the existing strings must not change,
+    # even if a string is stored more than once
+    new_strings <- stri_unique(v)
+    new_strings <- new_strings[!new_strings %in% wb$sharedStrings]
+    wb$sharedStrings <- c(as.character(wb$sharedStrings), new_strings)
 
     cc$v[sel] <- as.character(match(v, wb$sharedStrings) - 1L)
 
