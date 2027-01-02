@@ -1339,8 +1339,8 @@ wb_load <- function(
                                        FUN.VALUE = NA_character_, USE.NAMES = FALSE)
 
       ## worksheet_rels Id for slicer will be rId0
-      # this will add slicers to Content_Types. Ergo if worksheets with
-      # slicers are removed, the slicer needs to remain in the worksheet
+      # this will add slicers to Content_Types. If a worksheet with slicers is
+      # removed, they are removed from Content_Types as well
       cts <- c(cts,
         sprintf('<Override PartName="/xl/slicers/slicer%s.xml" ContentType="application/vnd.ms-excel.slicer+xml"/>', seq_slicer)
       )
@@ -1381,8 +1381,8 @@ wb_load <- function(
 
       ## worksheet_rels Id for timeline will be rId0
 
-      # this will add timelines to Content_Types. Ergo if worksheets with
-      # timelines are removed, the timeline needs to remain in the worksheet
+      # this will add timelines to Content_Types. If a worksheet with timelines
+      # is removed, they are removed from Content_Types as well
       cts <- c(cts,
         sprintf('<Override PartName="/xl/timelines/timeline%s.xml" ContentType="application/vnd.ms-excel.timeline+xml"/>', seq_timelines)
       )

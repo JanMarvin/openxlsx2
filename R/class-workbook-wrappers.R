@@ -1853,6 +1853,15 @@ wb_add_mschart <- function(
 }
 
 #' Remove a worksheet from a workbook
+#'
+#' @description
+#' Removes a worksheet and everything that is only used by it, such as images,
+#' charts, comments, tables, pivot tables and shared strings. Slicers and
+#' timelines on other sheets are removed too, if they are connected only to pivot
+#' tables or tables on the removed sheet. Formulas, charts and pivot tables on
+#' other sheets that refer to the removed sheet are not modified and might keep
+#' cached values.
+#'
 #' @param wb A wbWorkbook object
 #' @param sheet The sheet name or index to remove
 #' @returns The `wbWorkbook` object, invisibly.
@@ -1865,7 +1874,7 @@ wb_add_mschart <- function(
 #' wb <- wb_remove_worksheet(wb, 2)
 wb_remove_worksheet <- function(wb, sheet = current_sheet()) {
   assert_workbook(wb)
-  wb$clone()$remove_worksheet(sheet = sheet)
+  wb$clone(deep = TRUE)$remove_worksheet(sheet = sheet)
 }
 
 #' Remove a chartsheet from a workbook
@@ -1888,7 +1897,7 @@ wb_remove_worksheet <- function(wb, sheet = current_sheet()) {
 #' wb_get_sheet_names(wb)
 wb_remove_chartsheet <- function(wb, sheet = current_sheet()) {
   assert_workbook(wb)
-  wb$clone()$remove_chartsheet(sheet = sheet)
+  wb$clone(deep = TRUE)$remove_chartsheet(sheet = sheet)
 }
 
 
